@@ -23,6 +23,12 @@ With a target given (branch, range, pull request URL, files), follow "対象の�
   git diff --name-only <diff_base>...HEAD; echo ---; git diff --name-only; echo ---; git diff --name-only --cached; echo ---; git ls-files --others --exclude-standard; echo ---; git diff <diff_base>; echo ---; git diff HEAD | git hash-object --stdin; git ls-files --others --exclude-standard | git hash-object --stdin-paths
   ```
   If no target is given, review the working change. In the turn after reading the configuration, read the lens files and their catalogs (unless auto-loaded) and run the one command above verbatim, all together; braces, `xargs` or redirects can make it uncheckable and blocked.
+- **プロジェクトの検査を、変えた行についてだけ報告する。** `profile.md` の `tdd.checks` が `none` でなく、作業ツリーが対象の先頭にある
+  （指定なし、または指定したブランチを checkout している）なら、上のコマンドと同じ往復で、`tdd.checks` のコマンドを書いてあるとおりに別に実行する。
+  キットを使わずに書かれた変更では、この検査がまだ一度も走っていないことがある。`final-review.md` から呼ばれたときは走らせない（緑の確認で走っている）。
+  結果のうち、差分で足した・変えた行（差分の `@@ … +<行>,<数> @@` から分かる）を指すものだけを、要約の「検査」に書く。ほかの行を指すものは件数だけ書く。
+  観点はこの結果を指摘として繰り返さない。プルリクエストの URL のように作業ツリーが対象と違うときは走らせず、要約にそう書く。
+  If `tdd.checks` is set and the working tree is at the target's head, run it in the same turn and report only results on added or changed lines (the rest as a count); skip it under `final-review.md` and when the working tree is elsewhere.
 - `profile.md` の `code` に当てはまるファイルだけを残す。追跡外の新しいファイルも対象（中身は差分ではなくファイルとして読む）。
 - **変更した行を中心に見る。** 周りの文脈は読んでよいが、変更と関係のない既存のコードは指摘しない。 / Focus on changed lines; never flag untouched code.
 - 対象が 0 件なら、そう報告して `## LENS CLEAN` で終える。
@@ -51,6 +57,8 @@ Re-take the snapshot afterwards; if it changed, discard.
 観点の指摘のあとに、次を書く:
 
 - 観点ごと、優先度ごとの件数と、観点ごとの最後の行
+- 検査（1 で走らせたときだけ）: 変えた行を指す結果を 1 行ずつ `<file>:<line> <ルール> <内容>`、ほかの行を指すものは「変えていない行の N 件は省いた」。
+  検査の結果は `## LENS` の合計に数えない。 / Checks: one line per result on changed lines, the rest as a count; not part of the LENS total.
 - 「挙動を変えずに直せるもの」と「設計の判断が要るもの」の区別
 - security・concurrency・isolation・alerting の確信度「高」は正しさの問題として、**落ちるテストを書くところから**（`tdd-red`）直すことを勧める。「中」「低」は報告だけ。
   直すのはこの手順の仕事ではない（読むだけ）。 / High security/concurrency findings are correctness bugs: recommend starting from a failing test.
