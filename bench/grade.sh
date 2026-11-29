@@ -80,7 +80,7 @@ if code != 0 or result is None or result.get("is_error") or result.get("subtype"
 heading, expected, must, max_findings = None, [], [], None
 plugin_loaded, no_skill, no_read, tdd_order = [], [], [], []
 outer_red, outer_close, no_write_before = [], [], []
-opened, opened_before = [], []
+opened, opened_before, ran = [], [], []
 subagent_must = []
 for line in open(expect):
     key, _, value = line.strip().partition(" ")
@@ -105,6 +105,9 @@ for line in open(expect):
         opened.append(value)
     elif key == "opened-before":
         opened_before.append(value.split(" ", 1))
+    elif key == "ran":
+        # <cmd-re> [<output-re>]: a shell call matching cmd-re ran (not denied), and its output matched output-re.
+        ran.append((value.split(" ", 1) + [""])[:2])
     elif key == "tdd-order":
         tdd_order.append(value.split(" ", 1))
     elif key in ("outer-red", "outer-close", "no-write-before-green"):
@@ -199,6 +202,12 @@ def opens(path_re):
                 out.append(k)
     return out
 missed += [f"opened: no read of {p}" for p in opened if not opens(p)]
+for cmd_re, out_re in ran:
+    if not any(c.get("name") == "Bash" and re.search(cmd_re, str((c.get("input") or {}).get("command") or ""))
+               and not denied.search(results.get(c.get("id"), "")[:400])
+               and re.search(out_re, ansi.sub("", results.get(c.get("id"), "")), re.M)
+               for c in calls):
+        missed.append(f"ran: no {cmd_re} with output {out_re}")
 for path_re, paths in opened_before:
     first = min([k for k, _ in writes(paths)], default=len(calls))
     if not any(k < first for k in opens(path_re)):
