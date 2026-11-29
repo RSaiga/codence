@@ -108,11 +108,16 @@ After the loop, look for a fix made more than once; a repeated fix belongs in a 
    （`profile.md` の `examples` に関わらず、その言語のものを読む）、その道具の設定だけで書けるルールにする。
    置き換え先そのもの（時刻を取る関数の中など）は除外として書く。設定だけで書けなければ、そう書く。lint の道具が無ければ、道具が無いことを書く。
 4. **今ある違反を数える。** そのパターンを 1 回の検索で数え、件数と場所を添える（多ければ先頭の数件と件数）。
-5. **書き換えない。** lint の設定もリストも変えない。入れるかどうかはユーザーが決める（`tdd.md`「項目を勝手に足さない」）。
+5. **提案したルールを、過去の実際の誤りに当てて確かめる。** 止まるのを見たことのないルールは、何も守っていないかもしれない。
+   設定ファイルは書き換えず、道具のコマンドの引数でルールを渡し（ESLint なら `--rule`）、直す前のコミットのファイル（`git show <直す前>:<パス>` を標準入力で渡す）と、
+   除外した置き換え先に走らせる。直す前のファイルで違反が出て、置き換え先で出ないことを、1 回の往復で確かめる。
+   道具が入っていない・引数でルールを渡せないなら、走らせずにそう書く。止まらなかったら、ルールを直してから載せる（直せなければ載せない）。
+6. **書き換えない。** lint の設定もリストも変えない。入れるかどうかはユーザーが決める（`tdd.md`「項目を勝手に足さない」）。
    入れると決まったら、ルールの追加も同じ規律で回せる: 今の違反で lint が通るのを見る → ルールを足して止まるのを見る → 違反を直す。
 Use only what is already in context (this run's fixes and the refactor subjects seen before the loop); with fewer than two fixes, stop here and write nothing.
 Candidates need a fix repeated at least twice and a pattern a linter can match syntactically. Pick the tool from the root lint config,
 read the kit's `examples/<language>/lint.md`, write a configuration-only rule with the replacement exempted, count today's violations,
+run the rule (passed as an argument, config untouched) on the file as it was before a past fix and on the exempted replacement,
 and change nothing: the user decides.
 
 ## 報告 / Report
@@ -147,4 +152,5 @@ lint にできる候補:
   道具: <ESLint など>（<設定ファイル>）
   提案: <設定の断片。除外を含む>
   今の違反: <件数>（<場所>）
+  確かめ:   <走らせたコマンド> → 直す前の <コミット>:<パス> で <出た違反>、置き換え先で 0 件（走らせられなければ、その理由）
 ```
