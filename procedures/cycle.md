@@ -94,17 +94,22 @@ With `on_doubt: log`, follow `unattended.md` instead.
 
 ## lint にできる候補 / Lint candidates
 
-抜けたら（回しきった・止まった のどちらでも）、同じ直しを繰り返していないかを見る。繰り返した直しは、手順や規約の文ではなく lint のルールにすると、次からは読まなくても止まる。
-After the loop, look for a fix made more than once; a repeated fix belongs in a lint rule, which stops it without being read.
+抜けたら（回しきった・止まった のどちらでも）、同じ直しを繰り返していないかを見る。繰り返した直しは、手順や規約の文ではなく構造・型・lint のルールにすると、次からは読まなくても止まる。
+After the loop, look for a fix made more than once; a repeated fix belongs in the structure, a type or a lint rule, which stop it without being read.
 
 1. **材料は 2 つだけで、どちらも文脈にある。** この実行で refactor と受け入れの観点が直したものと、「始める前」に見た件名のうち `refactor` のコミット。
    **数える:** 始める前に見た `refactor` のコミットの件数 + この実行で直した件数。**2 に満たなければ、ここで終わる。** 2 以上なら、始める前のコミットを `git show` で読んで、同じ形の直しかを確かめる
    （始める前のコミットだけで 2 件ある場合も、この実行で直していなくても確かめる）。
-2. **候補にするのは、次をどちらも満たすものだけ。**
-   - 同じ形の直しが 2 回以上ある（同じ呼び出し・import・型・書き方を、同じ置き換え先に直した）。
-   - 字句や構文の形で見つけられる（特定の関数の呼び出し、モジュールの import、型の使用）。「長い関数」「名前が意図を語らない」のような、判断の要るものは候補にしない。
+2. **候補にするのは、同じ形の直しが 2 回以上あるものだけ**（同じ呼び出し・import・型・書き方を、同じ置き換え先に直した）。
+   「長い関数」「名前が意図を語らない」のような、判断の要るものは候補にしない。
+   **塞ぐ段は、上から順に考え、届く一番上の段で書く。**
+   - 構造: 誤りを書けない形にする（置き換え先を通らないと値を作れない、呼ぶ側でしていたことを呼ばれる関数の中でする）。
+   - 型: 置き換え先を通した値しか受け取らない型にする（例: 確かめ済みの値の型を、保存する関数の引数の型にする）。
+   - lint: 字句や構文の形で見つけられる（特定の関数の呼び出し、モジュールの import、型の使用）なら、設定だけのルールにする（3〜5）。
+   構造か型の段の候補は、変える場所（足す型か関数と、引数や中身を変える関数の名前）と、過去の誤りがどこで型の不一致や書けない形になるかを書く。
+   コードは書かない（入れると決まったら refactor で回す）。上の段で塞げても、すぐ入れられる lint の段があれば並べてよい。
    **候補が無ければ、報告にも何も書かない**（「候補なし」とも書かない。候補をひねり出さない）。
-3. **候補があるときだけ、言語に合わせて書き方を決める。** 根元の lint の設定ファイルで道具を決め、キットの `examples/<言語>/lint.md` を読んで
+3. **lint の段の候補があるときだけ、言語に合わせて書き方を決める。** 根元の lint の設定ファイルで道具を決め、キットの `examples/<言語>/lint.md` を読んで
    （`profile.md` の `examples` に関わらず、その言語のものを読む）、その道具の設定だけで書けるルールにする。
    置き換え先そのもの（時刻を取る関数の中など）は除外として書く。設定だけで書けなければ、そう書く。lint の道具が無ければ、道具が無いことを書く。
 4. **今ある違反を数える。** そのパターンを 1 回の検索で数え、件数と場所を添える（多ければ先頭の数件と件数）。
@@ -115,7 +120,9 @@ After the loop, look for a fix made more than once; a repeated fix belongs in a 
 6. **書き換えない。** lint の設定もリストも変えない。入れるかどうかはユーザーが決める（`tdd.md`「項目を勝手に足さない」）。
    入れると決まったら、ルールの追加も同じ規律で回せる: 今の違反で lint が通るのを見る → ルールを足して止まるのを見る → 違反を直す。
 Use only what is already in context (this run's fixes and the refactor subjects seen before the loop); with fewer than two fixes, stop here and write nothing.
-Candidates need a fix repeated at least twice and a pattern a linter can match syntactically. Pick the tool from the root lint config,
+Candidates need a fix repeated at least twice. Choose the highest level that rules it out: structure (the mistake cannot be written),
+then a type (only the replacement's output is accepted), then lint (a syntactic pattern); for structure or type, name what changes and
+where the past mistake would fail, writing no code. For a lint candidate, pick the tool from the root lint config,
 read the kit's `examples/<language>/lint.md`, write a configuration-only rule with the replacement exempted, count today's violations,
 run the rule (passed as an argument, config untouched) on the file as it was before a past fix and on the exempted replacement,
 and change nothing: the user decides.
@@ -153,4 +160,8 @@ lint にできる候補:
   提案: <設定の断片。除外を含む>
   今の違反: <件数>（<場所>）
   確かめ:   <走らせたコマンド> → 直す前の <コミット>:<パス> で <出た違反>、置き換え先で 0 件（走らせられなければ、その理由）
+- <直しの形>（2 回: <どの項目・どのコミット>）  段: <構造 | 型>
+  提案: <足す型か関数、引数や中身を変える関数>
+  塞がる理由: <過去の誤りが、どこで型の不一致や書けない形になるか>
 ```
+lint の段の候補には上の 5 行を、構造か型の段の候補には下の 3 行を使う。
