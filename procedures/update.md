@@ -6,11 +6,10 @@ Write only inside `<root>/.codence/`, and never change a value already chosen.
 1. **根元を決める**（`discipline.md` の「動く条件」の 1）。
 2. **キットの版を確かめる。** 根元の `.claude-plugin/plugin.json` の `version` と、公開されている最新の版
    （`https://raw.githubusercontent.com/RSaiga/codence/main/.claude-plugin/plugin.json` の `version`）を比べる。
-   - 最新より古ければ、使っている道具の更新のコマンドを示し、ユーザーの了承を得て実行する
-     （Claude Code: `claude plugin marketplace update codence` のあと `claude plugin update codence@codence`。Codex: `codex plugin marketplace upgrade codence`）。
-     走っている手順は古い版のままなので、ここで止まり、読み込み直し（Claude Code は `/reload-plugins`、Codex は新しいセッション）のあとで update をもう一度呼ぶよう伝える。
+   - 最新より古ければ、根元の `README.md` の「Update」にある、使っている道具の更新のコマンドを示し、ユーザーの了承を得て実行する。
+     走っている手順は古い版のままなので、ここで止まり、同じ節にある読み込み直し（無ければ新しいセッション）のあとで update をもう一度呼ぶよう伝える。
    - 同じか新しければ 3 へ。最新の版が取れなければ、そう書いて 3 へ。
-   Compare the kit's version with the published one. If behind, run the tool's update commands with the user's consent, then stop: the running procedure is still the old one; ask for a reload and another update. Otherwise go on.
+   Compare the kit's version with the published one. If behind, run the update commands from "Update" in README.md with the user's consent, then stop: the running procedure is still the old one; ask for a reload and another update. Otherwise go on.
 3. **設定があるか確かめる。** `profile.md` も `config.yaml` も無ければ、`init` を案内して止まる。片方だけなら、無いほうは `init.md` の 3 で下書きする。
    With no settings, point to `init` and stop.
 4. **雛形と比べて、案を作る。** 根元の `templates/profile.md`（front matter）と `templates/config.yaml` を、`.codence/` のファイルとキーで比べる。
