@@ -15,7 +15,7 @@ Read the change against the generic items below and the project's refactoring ca
 
 ## 項目 / Items
 
-カタログが無くても、カタログに載っていなくても、この 6 つは疑う。 / Always suspect these six, catalog or not.
+カタログが無くても、カタログに載っていなくても、この 10 個は疑う。 / Always suspect these ten, catalog or not.
 
 | smell | 疑うところ | 直し方 |
 |---|---|---|
@@ -25,6 +25,16 @@ Read the change against the generic items below and the project's refactoring ca
 | Mysterious Name | 何のためのものかを語らない名前 | 目的に合わせて名前を変える |
 | Data Clumps | いつも一緒に渡される値の組 | 1 つの型にまとめる |
 | Primitive Obsession | 意味と規則を持つ値が、素の文字列や数値のまま扱われている | 規則を持つ小さな型にする |
+
+次の 4 つは、次にコードを読んで書くのがエージェントでもある前提の匂い。エージェントは見つけた道をそのまま使うので、道が増えると誤りも増える。
+The next four assume the next reader and writer may be an agent, which uses whatever path it finds.
+
+| smell | 疑うところ | 直し方 |
+|---|---|---|
+| Two Ways | 同じことをする道が 2 つある（関数・経路・設定）。どちらを使うべきか、コードから決まらない | 1 つに寄せ、もう一方は消すか、それを呼ぶだけにする |
+| Leaky Internals | 内部の型や関数を、外から import できるように公開している（テストのためだけの export も含む） | 公開をやめ、外から見える入口で確かめる |
+| Hand-Synced List | 片方を変えたら、もう片方も手で直さないといけない一覧（定数と分岐、一覧と文書） | 一方から他方を導くか、型で漏れを止める |
+| Split Ownership | 1 つの規則や状態を、2 つのモジュールが書き換える | 持ち主を 1 つに決め、ほかはそれを呼ぶ |
 
 ## 読み方 / How to read
 
