@@ -4,12 +4,15 @@
 Write only inside `<root>/.codence/`, and never change a value already chosen.
 
 1. **根元を決める**（`discipline.md` の「動く条件」の 1）。
-2. **キットの版を確かめる。** 根元の `.claude-plugin/plugin.json` の `version` と、公開されている最新の版
-   （`https://raw.githubusercontent.com/RSaiga/codence/main/.claude-plugin/plugin.json` の `version`）を比べる。
-   - 最新より古ければ、根元の `README.md` の「Update」にある、使っている道具の更新のコマンドを示し、ユーザーの了承を得て実行する。
-     走っている手順は古い版のままなので、ここで止まり、同じ節にある読み込み直し（無ければ新しいセッション）のあとで update をもう一度呼ぶよう伝える。
-   - 同じか新しければ 3 へ。最新の版が取れなければ、そう書いて 3 へ。
-   Compare the kit's version with the published one. If behind, run the update commands from "Update" in README.md with the user's consent, then stop: the running procedure is still the old one; ask for a reload and another update. Otherwise go on.
+2. **キットを最新にする。** 根元の `README.md` の「Update」に、道具ごとの更新のコマンドと、読み込み直しのしかたがある。
+   - 根元の `.claude-plugin/plugin.json` の `version`（走っている版）と、公開されている最新の版
+     （`https://raw.githubusercontent.com/RSaiga/codence/main/.claude-plugin/plugin.json` の `version`）を比べる。取れなければ、そう書く。
+   - その節の道具のうち、このマシンにコマンドがあるもの（`command -v <コマンド>`）をすべて挙げ、それぞれの更新のコマンドをまとめて示し、ユーザーの了承を得て実行する。
+     走っている道具が最新でも、ほかの道具は古いことがあるので、版を比べた結果にかかわらず全部示す。最新の道具では何も変わらない。了承が無ければ走らせずに 3 へ。
+   - 走っている版が最新より古かったなら、ここで止まる。走っている手順は古い版のままなので、その節の読み込み直しのあとで update をもう一度呼ぶよう伝える。
+     ほかの道具は、次のセッションから新しい版になると伝える。走っている版が最新なら 3 へ。
+   Offer the update commands from "Update" in README.md for every tool installed on this machine, whatever the running version, and run them with consent.
+   If the running kit was behind, stop: the running procedure is still the old one; ask for a reload and another update. Otherwise go on.
 3. **設定があるか確かめる。** `profile.md` も `config.yaml` も無ければ、`init` を案内して止まる。片方だけなら、無いほうは `init.md` の 3 で下書きする。
    With no settings, point to `init` and stop.
 4. **雛形と比べて、案を作る。** 根元の `templates/profile.md`（front matter）と `templates/config.yaml` を、`.codence/` のファイルとキーで比べる。
@@ -24,5 +27,5 @@ Write only inside `<root>/.codence/`, and never change a value already chosen.
    Draft missing keys as init would; behaviour switches take the template's value (today's default). Newly offered lenses and lints are proposals with evidence. Unknown keys are listed, never dropped silently. Keep every chosen value and the notes.
 5. **差分を見せ、了承を得てから書く。** 了承のあとで `lints` を新しく入れるなら、`init.md` の 4 のとおり写す。案に何も無ければ、そう伝えて終える。
    Show the diff; write only after the user agrees.
-6. **報告する。** キットの版、足したキーと値、空のままのキー、ユーザーが決めること（選ばなかった観点・消えたキー）。
+6. **報告する。** 道具ごとのキットの版（更新のコマンドの出力から）、足したキーと値、空のままのキー、ユーザーが決めること（選ばなかった観点・消えたキー）。
    Report the version, what was added, what is still empty, and what the user still decides.

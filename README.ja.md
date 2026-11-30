@@ -88,9 +88,11 @@ codex plugin add codence@codence
 
 `review` は読むだけの git のコマンド（`git diff`・`git ls-files`・`git hash-object`）を使う。許可しておくと、確認で止まらない。
 
-**更新:** Claude Code は `claude plugin marketplace update codence` → `claude plugin update codence@codence` → セッションで `/reload-plugins`。
-`/plugin` の Marketplaces で `codence` を選び、Enable auto-update をオンにすれば自動で更新される。Codex は `codex plugin marketplace upgrade codence`。
-そのあと、プロジェクトごとに `update` を呼ぶと、新しい版が使う設定を足す。上の更新のコマンドも代わりに走らせられる。
+**更新:**
+- Claude Code: `claude plugin marketplace update codence` → `claude plugin update codence@codence`。動いているセッションでは `/reload-plugins` が要る。`/plugin` の Marketplaces で `codence` を選び、Enable auto-update をオンにすれば自動で更新される。
+- Codex: `codex plugin marketplace upgrade codence`。新しいセッションから読み込まれる。
+
+`update` を呼んでもよい。了承を得て、このマシンに入っている道具のすべてで上のコマンドを走らせ、そのあとプロジェクトに新しい版が使う設定を足す。
 
 ## プロジェクトで使う
 

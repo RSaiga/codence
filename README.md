@@ -88,9 +88,11 @@ First call: `$codence:init` (the namespace is required)
 
 `review` runs read-only git commands (`git diff`, `git ls-files`, `git hash-object`); allow them to avoid permission prompts.
 
-**Update:** Claude Code: `claude plugin marketplace update codence`, then `claude plugin update codence@codence`, then `/reload-plugins` in the session.
-Or turn on auto-update once: `/plugin` → Marketplaces → `codence` → Enable auto-update. Codex: `codex plugin marketplace upgrade codence`.
-Then invoke `update` in each project to add the settings the new version expects; it can also run the update commands above for you.
+**Update:**
+- Claude Code: `claude plugin marketplace update codence`, then `claude plugin update codence@codence`; a running session needs `/reload-plugins`. Or turn on auto-update once: `/plugin` → Marketplaces → `codence` → Enable auto-update.
+- Codex: `codex plugin marketplace upgrade codence`; a new session loads it.
+
+Or invoke `update`: with your consent it runs these for every tool installed on the machine, then adds the settings the new version expects to the project.
 
 ## Use it in a project
 
