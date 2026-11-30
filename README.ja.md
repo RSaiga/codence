@@ -48,6 +48,7 @@ TDD は、内側のテストだけで回す **単層** と、受け入れテス�
 |---|---|
 | `go` | どの依頼もここから。目的・問題・期待する変化の 3 行に言い直し、下の入口を 1 つ選び、その手順を todo に写して実行する |
 | `init` | プロジェクトを読んで `.codence/` を下書きし、了承を得てから書く |
+| `update` | キットを最新にし、新しい版が使う設定を `.codence/` に足す。決めてある値は変えず、了承を得てから書く |
 | `review` | 作業中の変更、ブランチか範囲、プルリクエストの URL、ファイルかディレクトリを観点で読む。読むだけ |
 | `refactor` | TDD の外で構造だけを直す。structure の観点で匂いを挙げ、既存のテストが守っている場所だけを 1 つずつ直す |
 | `tdd-plan` | テストのリスト（モード、シナリオ、内側の項目、影響を受ける既存のテスト）を作る。大きな依頼は先にストーリーに分ける。承認のあとで書く |
@@ -89,6 +90,7 @@ codex plugin add codence@codence
 
 **更新:** Claude Code は `claude plugin marketplace update codence` → `claude plugin update codence@codence` → セッションで `/reload-plugins`。
 `/plugin` の Marketplaces で `codence` を選び、Enable auto-update をオンにすれば自動で更新される。Codex は `codex plugin marketplace upgrade codence`。
+そのあと、プロジェクトごとに `update` を呼ぶと、新しい版が使う設定を足す。上の更新のコマンドも代わりに走らせられる。
 
 ## プロジェクトで使う
 

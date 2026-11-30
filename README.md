@@ -48,6 +48,7 @@ TDD runs as a **single layer** (inner tests only) or a **double loop** (acceptan
 |---|---|
 | `go` | One entry for any request: restates it as goal, problem and expected change, picks one of the entries below, copies its steps to a todo and runs it |
 | `init` | Reads the project, drafts `.codence/`, and writes it after you agree |
+| `update` | Updates the kit, then adds what newer versions expect to `.codence/` without changing the values you chose; writes after you agree |
 | `review` | Reads the working change, a branch or range, a pull request URL, or files and directories through the lenses. Read-only |
 | `refactor` | Restructures outside TDD: finds smells with the structure lens and fixes, one at a time, only what existing tests guard |
 | `tdd-plan` | Plans the test list (mode, scenarios, inner items, affected tests), splitting large requests into stories first; writes after approval |
@@ -89,6 +90,7 @@ First call: `$codence:init` (the namespace is required)
 
 **Update:** Claude Code: `claude plugin marketplace update codence`, then `claude plugin update codence@codence`, then `/reload-plugins` in the session.
 Or turn on auto-update once: `/plugin` → Marketplaces → `codence` → Enable auto-update. Codex: `codex plugin marketplace upgrade codence`.
+Then invoke `update` in each project to add the settings the new version expects; it can also run the update commands above for you.
 
 ## Use it in a project
 
