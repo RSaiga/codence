@@ -29,6 +29,7 @@ Write goal, problem and expected change before anything else; never wait for con
 | 条件 | 入口 |
 |---|---|
 | `profile.md` か `config.yaml` が無い | `init`（依頼は設定のあとに持ち越すと伝える） |
+| キットや設定を新しくする依頼（最新にする、設定を今の版に合わせる） | `update` |
 | 振り返り・記録の依頼（何が起きたかを残す、対策が効いたか確かめる） | `retro` |
 | レビューの依頼（作業中の差分・ブランチ・コミットの範囲・PR の URL・ファイルを見てほしい） | `review` |
 | 振る舞いを変えない整理の依頼（リファクタ、重複を減らす、名前や置き場所を直す） | `refactor` |
@@ -68,6 +69,7 @@ An entry not in the table (a single TDD stage): read `skills/<entry>/SKILL.md` a
 | `refactor` | `procedures/review.md`、`procedures/review-more.md`、`procedures/refactor-only.md`、`procedures/refactor.md`、`procedures/commit.md`、`lenses/structure.md` | `lenses.structure.catalog`、`tdd.rules` の規約 | `procedures/refactor-only.md` |
 | `retro` | `procedures/retro.md` | なし | `procedures/retro.md` |
 | `init` | `procedures/init.md` | なし | `procedures/init.md` |
+| `update` | `procedures/update.md` | なし | `procedures/update.md` |
 
 **`tdd-plan` を選んだときの続き:** リストが承認されて書かれたら、止まらずに `tdd-cycle` に進む（この入口では、計画の承認が実行の合図を兼ねる）。
 承認の返事か依頼が「書くだけ」「書いたら止まって」と言うときは進まない。承認の無いまま書かない（`plan.md` の 5）。
