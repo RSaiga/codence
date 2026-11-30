@@ -58,7 +58,7 @@ TDD runs as a **single layer** (inner tests only) or a **double loop** (acceptan
 
 | Lens | What it checks |
 |---|---|
-| structure | Code smells: six generic ones always, and the project's refactoring catalog first when it has one |
+| structure | Code smells: ten generic ones always (four of them for code an agent will read next), and the project's refactoring catalog first when it has one |
 | security | Authorization, tenancy, input bounds, internal leaks, secrets, injection, webhook verification (SEC-1–7) |
 | concurrency | Check-then-write races, idempotency, transactions, multiple instances, shared state (CON-1–8) |
 | isolation | Data that mixes: tenant filters, cross-tenant aggregates, cache and session keys, async hand-offs; and tests that share data or resources (ISO-1–8) |
