@@ -1,15 +1,15 @@
 # plan — テストのリストを作る / Plan the test list
 
-テストも実装も書かない。書いてよいのは、そのブランチのリスト（`tdd.md`「テストのリスト」の置き場）と、ストーリーに分けたときのバックログ（下の「ストーリーに分ける」）だけで、**承認を得てから**書く。
-`profile.md`・`config.yaml` は書かない。コミットしない。
-Write no code and no tests. The only file you may write is this branch's test list, and only after approval.
+テストも実装も書かない。書いてよいのは、そのブランチのリスト（`tdd.md`「テストのリスト」の置き場）と、ストーリーに分けたときのバックログ（下の「ストーリーに分ける」）だけ。
+承認は待たずに書く（下書きは報告で見せる）。`profile.md`・`config.yaml` は書かない。コミットしない。
+Write no code and no tests. The only files you may write are this branch's test list and the backlog; write them without waiting for approval.
 
 ## 1. 書く前に確かめる / Before anything
 
 - **すでにリストがあれば、** 中身と進み具合（`[x]`・`[~]` の数）を示し、置き換える・足す・やめるのどれにするかを聞いて止まる。
   依頼に「承認済み」とあっても、それは新しい下書きの承認であって、今あるリストを置き換える承認ではない。`[x]`・`[~]` の項目を黙って消さない。
   If a list exists, show it with its progress and ask whether to replace, extend, or stop. Approval of a new draft is not approval to replace it.
-- 対象が依頼に書かれていなければ、作業中の差分とブランチ名から推定して示し、確かめる。
+- 対象が依頼に書かれていなければ、作業中の差分とブランチ名から推定し、推定したことを報告に書いて進める。どちらからも推定できなければ、聞いて止まる。
 
 ## 2. 材料を集める / Gather
 
@@ -71,11 +71,17 @@ Write no code and no tests. The only file you may write is this branch's test li
 
 呼び出しに `--second` があれば、見せる前に `second-opinion.md` の「tdd-plan で」に従う（別の AI の指摘と、それへの返答を下書きと合わせて見せる）。
 
-**承認を待つ。** 承認がなければ、書かずに止まる。承認の範囲は見せた下書きそのもので、見せていない変更を足さない。
-依頼の中で、確認を待たずに書くよう明示されていれば、それを承認とみなす（`discipline.md` の優先順位の 1）。
-Wait for approval; without it, stop without writing. An explicit instruction in the request to write without waiting counts as approval.
+**承認を待たずに 6 へ進む。** 下書きは 7 の報告に載せ、書いたリストと同じ中身にする。
+依頼が「書く前に見せて」「承認してから書いて」のように待つことを求めたときだけ、書かずに止まる（`discipline.md` の優先順位の 1）。そのあとの承認の範囲は見せた下書きそのもの。
+Go on to 6 without waiting; the report carries the draft. Stop without writing only when the request asks to see the draft first.
 
-## 6. 承認のあとで書く / After approval
+## 6. 書く / Write
+
+**ブランチを決める。** 今のブランチが `diff_base` と同じか、ブランチを持たない（detached）ときは、今の位置から新しいブランチを作って切り替える（`git switch -c <名前>`）。
+名前は振る舞いから付け、`git branch -a` に見える既存の名前の形（`feat/` などの接頭辞、区切り）に合わせる。作業中の変更はそのまま持ち越す。
+同じ名前のブランチがすでにあれば、別の名前にする（既存のブランチに切り替えない）。作れなければ、止まって報告する。
+On `diff_base` or detached, create a branch named after the behaviour in the repo's naming style and switch to it; never reuse an existing one.
+
 
 `tdd.md` の形式で書く。**洗い出した既存のテストは、リストにも残す**（下書きで見せただけでは、次の段階から見えない）。
 `## 今回やらない` の前に、次の節を置く。既存の振る舞いに触れない作業でも、何を検索して見つからなかったかを書く:
@@ -105,17 +111,17 @@ Keep the existing-test inventory in the list itself, with a reason for every "un
    層や作業（画面・API・DB）で分けない。内部の構造の準備だけのストーリーは、直後のストーリーに要る分だけ置き、そのストーリーの直前に並べる。
 2. **価値の順に並べる。** 前のストーリーだけで止めても使える順にする（どこで止めても、終えた数に見合う価値が残る）。
 3. **名前は振る舞いで付ける。** 段階の番号や作業の順番を名前にしない。
-4. **下書きを見せ、承認を得てから書く。** 書き先は `config.yaml` の `backlog`:
+4. **書いて、下書きを報告に載せる**（待つのは 5 と同じく、依頼が求めたときだけ）。書き先は `config.yaml` の `backlog`:
    - `file`: `.codence/backlog.md` に、ストーリーごとに見出し（名前）と、前提・きっかけ・結果、出典を書く。すでにあれば、置き換えずに足す案を聞く。
    - `none`（既定）: どこにも書かず、下書きを報告に残す。
-5. **最初のストーリーだけ、続けて 3 以降でリストを作る**（承認が別に要る）。ほかのストーリーは、そのストーリーを始めるときに `tdd-plan` を呼ぶ。
+5. **最初のストーリーだけ、続けて 3 以降でリストを作る。**ほかのストーリーは、そのストーリーを始めるときに `tdd-plan` を呼ぶ。
 Split by externally observable behaviour (pre-condition, trigger, post-condition), order by value so stopping anywhere still leaves value,
-name stories by behaviour, write them to the backlog only after approval, then plan only the first story's list.
+name stories by behaviour, write them to the backlog, then plan only the first story's list.
 
 ## 7. 止まる / Stop
 
-「モード / シナリオ n 本 / 内側 m 件 / 今回やらない k 件」と完了の条件、リストの置き場を報告する。
+「モード / シナリオ n 本 / 内側 m 件 / 今回やらない k 件」と完了の条件、リストの置き場、ブランチ（作ったなら、作ったこと）を報告し、5 の下書きを載せる。
 次は `tdd-cycle`（通し）。段階ごとに進めるなら、単層は `tdd-red`、二重ループは `tdd-accept`。
 
 **しないこと / Never:** テストや実装を書くこと、実装の方針を決め込むこと（設計は green と refactor で決まる）、境界や例外の変種を外側に積むこと、
-使われていない経路をリストに入れること、出典の無い項目、承認の前に書くこと、今あるリストを聞かずに置き換えること。
+使われていない経路をリストに入れること、出典の無い項目、見せてと頼まれたのに見せる前に書くこと、今あるリストを聞かずに置き換えること、`diff_base` の上にリストを書くこと。

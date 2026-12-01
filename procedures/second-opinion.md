@@ -67,6 +67,6 @@ An unverified second-only finding counts as UNVERIFIED. If the second stopped, s
 返事は `- [P<番号>] <指摘> — <根拠（依頼・材料・下書きの場所）>` の行で書かせ、最後の行を `## PLAN REVIEW <件数>` にさせる。
 
 1 人目は、指摘ごとに `採用`（下書きをどう直したか）か `不採用`（理由）を付ける。直した下書きと、指摘と返答の表を合わせて見せ、
-いつもどおり承認を待つ（`plan.md`「下書きを見せる」）。2 人目が止まったときは、そう書いて、1 人目の下書きだけを見せる。
+いつもどおり `plan.md` の 6 へ進む（待つのは、依頼が求めたときだけ）。2 人目が止まったときは、そう書いて、1 人目の下書きだけを見せる。
 Run after the draft exists. The second looks for gaps and errors against the list above; the first answers each point (adopted: how / rejected: why),
-shows the revised draft with the table, and waits for approval as usual.
+shows the revised draft with the table, and goes on to write as usual.

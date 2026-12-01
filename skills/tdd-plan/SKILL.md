@@ -1,6 +1,6 @@
 ---
 name: tdd-plan
-description: Plan the TDD test list for a change (mode, scenarios, inner items, existing tests to change). Writes only the list, after approval. Add --second for a second opinion from another AI.
+description: Plan the TDD test list for a change (mode, scenarios, inner items, existing tests to change). Writes only the list (and a branch when on the base branch), without waiting for approval. Add --second for a second opinion from another AI.
 disable-model-invocation: true
 ---
 
