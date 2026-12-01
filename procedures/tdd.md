@@ -16,14 +16,14 @@ Handles both the single layer and the double loop, stage by stage or end to end 
 1. **呼ばれた段階だけを行う。** 次の段階を「ついでに」やらない（`tdd-cycle` は段階の境界だけを越える。中身の規律は緩めない）。
    Do only the stage you were called for. `tdd-cycle` crosses stage boundaries, nothing else.
 2. **テストを消さない・飛ばさない・期待値を緩めない。** 落ちているテストは情報である。例外は、リストの `[change]`・`[remove]` の項目だけ
-   （承認された仕様の変更を出典に、red で既存のテストを書き換える・消す）。
-   Never delete, skip, or weaken a test. Only `[change]` / `[remove]` items, backed by an approved spec change, may, in RED.
+   （依頼か仕様に出典のある仕様の変更を出典に、red で既存のテストを書き換える・消す）。
+   Never delete, skip, or weaken a test. Only `[change]` / `[remove]` items, backed by a spec change sourced in the request or spec, may, in RED.
    ほかの例外は、外側が緑になった直後の**外側の棚卸し**と、type 2 での**未コミットの新しいテスト 1 本の取り消し**（どちらも `refactor.md`）。
 3. **その段階に要るファイルだけを触る。** / Touch only what the stage needs.
 4. **段階の最後に、実際にテストを走らせて、生の結果を報告する。** 「通るはず」で終えない。走らせる範囲は下の「どこまで走らせるか」。
    End every stage with a real test run and its actual output.
 5. **期待値を発明しない。** アサーションの値は、(1) 置き換え元・参照の実装の実際の振る舞いと既存のテスト、(2) 仕様・スキーマ・文書、
-   (3) ユーザーの明示の指示（承認されたリストを含む）の順に取り、どこから取ったかを報告に書く。どれからも取れなければ、聞いて止まる。
+   (3) ユーザーの明示の指示（書かれたリストを含む）の順に取り、どこから取ったかを報告に書く。どれからも取れなければ、聞いて止まる。
    Every expected value has a source, in that order; name it. If none gives the value, ask and stop.
 6. **迷ったら止まる。** 回しきることは目的ではない。 / When in doubt, stop.
 7. **失敗の原因を推測しない。** 意図しない失敗（赤のはずが別の理由で落ちた、緑のはずが落ちた、外側が赤のまま）は、直し方を考える前に、失敗が残した記録を見る。
@@ -88,9 +88,9 @@ Project-specific facts come from the profile's `tdd` block; never guess what it 
   シナリオの印: `[ ]` 未着手、`[~]` 進行中のタグを付けて書き、振る舞いで落ちるのを見た、`[x]` 緑になってタグを外した。**進行中の `[~]` のシナリオは常に 1 本だけ。**
   内側の項目は、進行中のシナリオの下から取る。
 - **項目を勝手に足さない。** 新しく要る振る舞いに気づいたら、報告して、足すかどうかはユーザーが決める。例外は 2 つ:
-  承認されたシナリオの外側の失敗が示す、足りない振る舞いを 1 件、そのシナリオの内側に足す（`accept.md`。出典は「シナリオ A<n> の失敗」）。
+  リストのシナリオの外側の失敗が示す、足りない振る舞いを 1 件、そのシナリオの内側に足す（`accept.md`。出典は「シナリオ A<n> の失敗」）。
   もう 1 つ、リストが尽きたあとの観点の読み直しが、振る舞いの間違いを示す指摘を 1 件ずつ `[fix]` として足す（`final-review.md`）。
-  Never add items yourself — except the one inner item `accept.md` derives from an approved scenario's outer failure, and the `[fix]` items `final-review.md` adds from lens findings.
+  Never add items yourself — except the one inner item `accept.md` derives from a listed scenario's outer failure, and the `[fix]` items `final-review.md` adds from lens findings.
 
 ## テストの無いコードを変えるとき / Changing untested code
 

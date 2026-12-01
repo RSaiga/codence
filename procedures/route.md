@@ -71,9 +71,9 @@ An entry not in the table (a single TDD stage): read `skills/<entry>/SKILL.md` a
 | `init` | `procedures/init.md` | なし | `procedures/init.md` |
 | `update` | `procedures/update.md` | なし | `procedures/update.md` |
 
-**`tdd-plan` を選んだときの続き:** リストが承認されて書かれたら、止まらずに `tdd-cycle` に進む（この入口では、計画の承認が実行の合図を兼ねる）。
-承認の返事か依頼が「書くだけ」「書いたら止まって」と言うときは進まない。承認の無いまま書かない（`plan.md` の 5）。
-After `tdd-plan`, once the list is approved and written, go on to `tdd-cycle`: here the plan's approval is also the go-ahead. Stop instead if the approval or the request says to stop after writing.
+**`tdd-plan` を選んだときの続き:** リストを書いたら、止まらずに `tdd-cycle` に進む。
+依頼が「計画だけ」「書いたら止まって」と言うとき、または `plan.md` が止まったとき（下書きを先に見せるよう頼まれた、今あるリストの扱いを聞いた）は進まない。
+After `tdd-plan`, once the list is written, go on to `tdd-cycle`. Stop instead if the request says to plan only, or `plan.md` stopped.
 
 **しないこと / Never:** 選んだ入口の手順を省く・書き換えること、入口を 2 つ以上並べて回すこと（上の `tdd-plan` の続きは例外）、
 依頼に無い作業を足すこと、言い直しで推測を事実として書くこと。

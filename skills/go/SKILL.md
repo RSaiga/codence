@@ -1,6 +1,6 @@
 ---
 name: go
-description: One entry for any request. Restates the goal, picks the right codence entry from the request and the project's state (plan, cycle, review, refactor, retro, init, or one TDD stage), copies its steps to a todo, and runs it. After an approved plan, goes on into the cycle.
+description: One entry for any request. Restates the goal, picks the right codence entry from the request and the project's state (plan, cycle, review, refactor, retro, init, or one TDD stage), copies its steps to a todo, and runs it. After writing a plan, goes on into the cycle.
 disable-model-invocation: true
 ---
 
