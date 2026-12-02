@@ -38,9 +38,17 @@ Handles both the single layer and the double loop, stage by stage or end to end 
 テストを書くとき（red、accept）は、お手本や隣のテストより先に、次を守る。プロジェクトの規約が別のことを決めていれば、規約に従う。
 When writing tests (red, accept), these come before the example and the neighbours; the project's rules win where they say otherwise.
 
-1. **長さの境界は、多バイトの文字でも確かめる。** 文字数の上限のテストには、日本語や絵文字の入力も入れる。ASCII だけでは、文字数・バイト数・コード単位の数の違いが出ない。
+1. **外から観察できることを、面の入口から確かめる。** 面は、外から見える応答や表示を確かめる境界（API の応答、画面、外への連携の口など）で、
+   `tdd.tests` の `surface: true` の種類がそれにあたる。テストは、変える関数を直接呼ばずに、面の入口から実際の経路を通して確かめる。
+   内部の構造をなぞるテスト（内部の関数をテストのためだけの引数で呼ぶ、内部の部品を差し替える）は書かない。
+   **例外:** 純粋な関数（整形・計算の入出力）、エラーの文言、端の入力の細かい変種は、その関数を直接確かめてよい（`surface: false` の種類）。
+   面では主な振る舞いを確かめ、変種を面に積まない。面の入口から届かないもの（入口が無い、依存を差し替えないと観察できない）も、直接確かめる。
+   `surface` が書かれていなければ、種類の名前・置き場所・お手本が何を呼んでいるかで決め、決めたことを報告に書く。
+   Test what an outsider observes, through a surface's entry point (`surface: true`), never by calling the code under change directly
+   or mirroring internals. Exceptions, tested directly (`surface: false`): pure functions, error text, fine-grained edge variants, and what no entry point reaches.
+2. **長さの境界は、多バイトの文字でも確かめる。** 文字数の上限のテストには、日本語や絵文字の入力も入れる。ASCII だけでは、文字数・バイト数・コード単位の数の違いが出ない。
    Test length limits with multibyte input too (Japanese, emoji); ASCII alone cannot tell characters, bytes and code units apart.
-2. **固定の時間だけ待たない。** 待つなら、条件（表示された、応答が来た、ファイルができた）を待つ。
+3. **固定の時間だけ待たない。** 待つなら、条件（表示された、応答が来た、ファイルができた）を待つ。
    Wait for a condition, never for a fixed time.
 
 ## プロジェクトの情報 / Project facts
@@ -52,7 +60,7 @@ Project-specific facts come from the profile's `tdd` block; never guess what it 
 |---|---|
 | `tdd.suites` | スイートごとに `name`、全体を走らせるコマンド `all`、1 本に絞るコマンド `one`（`<path>` と `<name>` を置き換える）、`speed`（`fast` / `slow`。無ければ `tdd-cycle` が最初の全体の実行で決め、単独の段では `slow` として扱う） |
 | `tdd.checks` | テストとは別に、緑の確認で走らせるもの（型の確認など）。無ければ `none` |
-| `tdd.tests` | テストの置き場所と、倣うお手本のファイル（種類ごと） |
+| `tdd.tests` | テストの置き場所と、倣うお手本のファイル（種類ごと）。`surface` は、その種類が面の入口から確かめるもの（`true`）か、関数を直接確かめるもの（`false`）か |
 | `tdd.known_failures` | 最初から落ちていて構わないテスト（スイート・テストの名前・条件）。**ここに名前のあるものだけ**を除く。無ければ `none` |
 | `tdd.hooks` | コミットのフックがすること（lint・整形・整形したファイルのステージのし直しなど）。無ければ `none` |
 | `tdd.rules` | 着手の前に一度だけ読む、プロジェクトの規約。自動で読み込まれるものは書かない |
@@ -94,12 +102,13 @@ Project-specific facts come from the profile's `tdd` block; never guess what it 
 
 ## テストの無いコードを変えるとき / Changing untested code
 
-- 変更する関数を守るテストが無ければ、変更の項目より先に `[pin]` の項目を置き、関数全体を今の動きのまま固定する。
+- 変更する関数を守るテストが無ければ、変更の項目より先に `[pin]` の項目を置き、その関数の今の動きを、関数を通る面の入口から固定する
+  （「テストの書き方」の 1）。入口から届かない分岐と、入口の無い関数だけ、関数を直接呼んで固定する。
   期待値は対象を実際に動かした出力から写す（絶対の規則 5 の (1)）。最初から緑でよい。
 - おかしな動きを見つけても直さずに固定し、報告する。直すかどうかは、ユーザーが別の項目として決める。
 - 入口からも依存の差し替えでも観察できないときは、依存の切り方を提案して止まる。テストを走らせる仕組みが無いときも、作らずに止まる。
-If no test guards the function you are changing, pin the whole function as it behaves today (`[pin]`, expected values copied
-from actual output, green from the start) before any change item. Pin odd behaviour as is and report it; never fix it.
+If no test guards the function you are changing, pin its behaviour today through the surface that reaches it (`[pin]`, expected values copied
+from actual output, green from the start) before any change item; call the function directly only where no entry point reaches. Pin odd behaviour as is and report it; never fix it.
 If it cannot be observed from an entry point or by substituting a dependency, propose how to cut the dependency and stop;
 with no way to run tests, stop without building one.
 

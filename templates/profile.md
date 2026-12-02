@@ -15,9 +15,14 @@ tdd:
       speed: fast
   checks: none
   tests:
-    - kind: unit
-      path: tests/**/*.test.ts
-      example: tests/example.test.ts
+    - kind: http api          # through the entry point an outsider sees
+      surface: true           # true: tests go through a surface (API response, screen, outgoing call)
+      path: tests/api/**/*.test.ts
+      example: tests/api/example.test.ts
+    - kind: pure function     # pure functions, error text, edge variants, what no entry point reaches
+      surface: false          # false: tests call the function directly
+      path: tests/unit/**/*.test.ts
+      example: tests/unit/example.test.ts
   known_failures: none
   hooks: none
   rules: none
