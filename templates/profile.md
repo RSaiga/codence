@@ -19,7 +19,7 @@ tdd:
       surface: true           # true: tests go through a surface (API response, screen, outgoing call)
       path: tests/api/**/*.test.ts
       example: tests/api/example.test.ts
-    - kind: pure function     # pure functions, error text, edge variants, what no entry point reaches
+    - kind: library           # code with no surface of its own (no entry point reaches it from outside)
       surface: false          # false: tests call the function directly
       path: tests/unit/**/*.test.ts
       example: tests/unit/example.test.ts
