@@ -15,7 +15,8 @@ With a target given (branch, range, pull request URL, files), follow "対象の�
   2 で選んだ観点の分だけ、そのあとでまとめて読む。読んでから飛ばしても節約にならない）:
   - `config.yaml` の観点ごとに `lenses/<観点>.md` を読む。
   - 観点ごとの基準のファイル（`profile.md` の `lenses.<観点>.catalog`）を読む。`catalog_auto_loaded: true` の観点は除く。
-    `profile.md` の `examples` が `none` 以外なら、挙げた言語パックごとに、キットの `examples/<言語>/<観点>.md` もあれば読む（直し方の見本。要件ではない）。
+    `profile.md` の `examples` が `none` 以外なら、挙げた言語パックごとに、キットの `examples/<言語>/<観点>.md` を読む（直し方の見本。要件ではない）。
+    見本があるのは `security`・`concurrency`・`isolation`・`alerting` だけ。ほかの観点の見本は探さない（探す 1 回が無駄になる）。
     言語パックが複数あるときは、対象のファイルの言語に合うものだけを読む（変更が TypeScript だけなら `typescript` だけ）。
   - 次の 1 つのコマンドを、**このとおりに**実行する（最後の `---` のあとが作業ツリーの指紋。追跡外のファイルも含む）。
     形を変えない。波括弧・`xargs`・リダイレクトを足すと、実行の前に許可を確かめられず止められることがある。
@@ -30,6 +31,8 @@ With a target given (branch, range, pull request URL, files), follow "対象の�
   観点はこの結果を指摘として繰り返さない。プルリクエストの URL のように作業ツリーが対象と違うときは走らせず、要約にそう書く。
   If `tdd.checks` is set and the working tree is at the target's head, run it in the same turn and report only results on added or changed lines (the rest as a count); skip it under `final-review.md` and when the working tree is elsewhere.
 - `profile.md` の `code` に当てはまるファイルだけを残す。追跡外の新しいファイルも対象（中身は差分ではなくファイルとして読む）。
+  `datamodel` を使うときは、スキーマのファイル（マイグレーション、`.sql`、スキーマの定義）を `code` に当てはまらなくても残し、`datamodel` だけに渡す。
+  With `datamodel`, keep schema files (migrations, `.sql`) even outside `code`, for that lens only.
 - **変更した行を中心に見る。** 周りの文脈は読んでよいが、変更と関係のない既存のコードは指摘しない。 / Focus on changed lines; never flag untouched code.
 - 対象が 0 件なら、そう報告して `## LENS CLEAN` で終える。
 - 呼び出しに `--second` があれば、`second-opinion.md` の「review で」に従い、別の AI にも同じ対象を読ませて突き合わせる。

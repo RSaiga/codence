@@ -65,6 +65,7 @@ TDD runs as a **single layer** (inner tests only) or a **double loop** (acceptan
 | isolation | Data that mixes: tenant filters, cross-tenant aggregates, cache and session keys, async hand-offs; and tests that share data or resources (ISO-1–8) |
 | alerting | Failures the provider would first hear of from users, or never: swallowed errors, error responses that skip reporting, jobs that only log, silent degradation (ALR-1–7) |
 | logging | Logs that cannot lead from a failure to its cause, or that leak or can be forged; where an important event has no log, asks whether to keep one and why not (LOG-1–5) |
+| datamodel | Schema shapes that breed update rules or leave integrity to code: events with several timestamps, an updated-at hiding events, comma lists and numbered columns, polymorphic references, missing foreign keys, money as float, capped or random primary keys (DM-1–17) |
 | acceptance | Whether the implementation really keeps a green scenario's promise, judged in a fresh context that never saw the author's conclusion |
 
 Only structure is on by default; add others under `lenses` in `config.yaml`.

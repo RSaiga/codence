@@ -32,20 +32,21 @@
 ## 観点を選ぶ / Route
 
 `config.yaml` の `router` が `inert` のときだけ行う（既定の `none` では、すべての観点を実行する）。観点のファイルを読む前に、1 の差分だけで決める。
-- **security・concurrency・isolation・alerting・logging を飛ばしてよいのは、変更したすべての行が次のどれかに当たるときだけ。** 1 行でも当たらなければ、すべて実行する。迷ったら実行する。
+- **security・concurrency・isolation・alerting・logging・datamodel を飛ばしてよいのは、変更したすべての行が次のどれかに当たるときだけ。** 1 行でも当たらなければ、すべて実行する。迷ったら実行する。
   - コメントか空行だけの変更。
   - テストのファイル（`tdd.tests` の置き場所）に、新しいテストのケースを足すだけ。共有の準備・環境変数・時刻・モジュールの変数・ファイルに触れない。
     この場合も `isolation` は飛ばさない（テスト同士のデータの独立は、この観点が見るもの）。
   - 1 つの関数の中だけで、名前を変えるだけ（ほかの字句は同じ）。
 - `structure` は常に実行する。`acceptance` はリストで決まる（`router` に関わらない）。プロジェクトが足した項目（`catalog`）を持つ観点は飛ばさない。
 - 飛ばした観点と、当たった条件を報告に書く（「飛ばした: security, concurrency — コメントだけの変更」）。飛ばした観点は `CLEAN` ではない。
-Run only with `router: inert`: skip security, concurrency, isolation, alerting and logging only when every changed line is a comment, a new test case that touches no
+Run only with `router: inert`: skip security, concurrency, isolation, alerting, logging and datamodel only when every changed line is a comment, a new test case that touches no
 shared state (isolation still runs on test changes), or a rename inside one function; otherwise run everything. Report what was skipped and why; a skipped lens is not CLEAN.
 
 ## 別の文脈で動かす / Fresh-context runners
 
 - **`subagent`**: 観点を新しい文脈で動かす。ツールに `lens-runner` の担当があればそれを、無ければ新しい文脈の担当を使う。
   渡すのは、観点のファイルの絶対パス・基準のファイル・見本のファイル・プロジェクトの根元・`diff_base`・対象のファイルの一覧（追跡外を含む）だけ。
+  `datamodel` を渡すときは、対象のファイルの一覧に、`code` に当てはまらないスキーマのファイル（`review.md` の 1 で残したもの）も入れる。
   担当は差分を `git diff <diff_base>` で自分で読む（読むだけのコマンドに限る）。
   - `runner_mode: parallel`（既定）: 観点ごとに 1 つずつ、同時に起動する。
   - `runner_mode: combined`: 1 つの担当にすべての観点を渡す。返事は観点ごとに `### 観点: <名前>` の節に分け、節ごとに最後の行を書かせる。

@@ -22,6 +22,7 @@ Issues and pull requests are welcome, in Japanese or English.
    bench/tests/outer-order.sh   # 外側のループの順番の採点 / the outer-loop order grader
    bench/tests/subagent-must.sh # 新しい文脈で読んだ担当の返事の採点 / grading what a fresh-context lens returned
    bench/tests/readme-sync.sh   # 英語と日本語の README の節・入口・観点がそろうか / the English and Japanese READMEs match
+   bench/tests/examples-list.sh # review.md が見本ありとする観点と、言語パックのファイルがそろうか / review.md's example list matches the packs
    bench/codex-stream.py        # Codex の出力を採点が読む形にする（bench の版を Codex で走らせるとき）/ converts Codex events for the grader
    bench/fixtures/              # 外側の段階を確かめる練習用のプロジェクト / a practice project for the outer-loop stages
    ```
