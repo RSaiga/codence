@@ -7,7 +7,7 @@
 | 指定 | 型 | いつ使うか |
 |---|---|---|
 | なし | type 1 — 散らかりを片づける | green の直後に、直近の差分の匂いを取る |
-| `type2` | type 2 — 変更を簡単にしてから、簡単な変更をする | green が「通すのに大きな構造の変更が要る」と止まったあと |
+| `type2` | type 2 — 変更を簡単にしてから、簡単な変更をする | green が「足すだけでは通せない」と止まったあと |
 | `outer` | 外側の棚卸し | 外側のシナリオが緑になった直後 |
 
 ## 何のために整えるか / Why, how, what
@@ -60,17 +60,18 @@ Say which principle each change moves toward.
 
 ## type 2 — 変更を簡単にしてから、簡単な変更をする / Make the change easy, then make the easy change（`type2`）
 
-green が「通すのに大きな構造の変更が要る」と止まったあとに使う。 / Use after green stopped because passing needs a big structural change.
+green が「足すだけでは通せない」と止まったあとに使う。 / Use after green stopped because it cannot pass by adding alone.
 
 1. **落ちている新しいテストを取り消す。** 取り消すのは、まだコミットしていない、green が通せなかったテスト 1 本の追加分だけ。ほかの変更には触らない。
-   取り消したテストのファイル・名前・中身を報告に残す（red で書き直すため）。取り消す 1 本が特定できない（複数ある、コミット済み）なら止まる。
-   Undo only the single uncommitted failing test green could not pass, keeping its file, name and body in the report.
+   そのテスト 1 本の分だけを消し、ファイル・名前・中身を報告に残す（あとで同じ中身をそのまま戻す。考え直して書き直さない）。
+   stash や checkout は使わない（許可を求められて止まることがある）。取り消す 1 本が特定できない（複数ある、コミット済み）なら止まる。
+   Undo only the single uncommitted failing test green could not pass, keeping its file, name and body to put back verbatim later; don't use stash or checkout.
 2. **緑に戻ったことを確かめる。** 戻らなければ止まる。
 3. **直すのは「取り消したテストを通しやすくする構造」だけ。** green が報告した「変更を難しくしているもの」から始める。
    継ぎ目は、そのテストが実際に求めている場所に置き、それより先回りしない（Protected Variation）。直し方は type 1 の 3〜6 と同じ。
    Restructure only as far as that test needs; put the seam where it asks, no further.
-4. **リストの該当項目を `[~]` から `[ ]` に戻す。**
-5. **止まる。** 報告し、構造の変更は `refactor` の 1 コミットにすること、次は red でその項目を書き直すことを伝える。
+4. **止まる。** 報告し、構造の変更は `refactor` の 1 コミットにすること（構造のファイルだけを add する）、次は取り消したテストをそのまま戻し、落ちるのを見てから green に進むことを伝える。
+   リストの項目は `[~]` のまま。 / Stop; the restructure is one `refactor` commit of the structural files only; then put the test back verbatim, watch it fail, and go to green. The item stays `[~]`.
 
 ## 外側の棚卸し / Outer inventory（`outer`）
 

@@ -18,7 +18,7 @@ Used instead of "when in doubt, stop" when `on_doubt` is `log`. No rule is relax
 Stop for anything irreversible, anything not yours, anything that keeps the loop from starting, and after three parks in a row.
 
 **保留して次へ** — `cycle.md` の止まる条件のうち、上に無いもの（出典が無い・食い違う、意図した理由で落ちない、テストが間違っていると判断した、
-大きな構造の変更が要る、既存のテストが落ちてリストに無い、どのシナリオにも無い振る舞いを求める、観点が `STOPPED` か 3 回目の `FINDINGS`、同じ項目で 2 周しても進まない）。
+同じ項目で 2 度目の「足すだけでは通せない」、既存のテストが落ちてリストに無い、どのシナリオにも無い振る舞いを求める、観点が `STOPPED` か 3 回目の `FINDINGS`、同じ項目で 2 周しても進まない）。
 1. 記録に書く（2）。
 2. その項目（二重ループではそのシナリオ）の、最後のコミットのあとの変更を `git stash push -u -m "codence D<n>"` で退避する。捨てない。何も変えていなければしない。
 3. 最後のコミットの状態で、触った範囲の `fast` のスイートが緑であることを確かめる。赤なら止まる。
