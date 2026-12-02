@@ -51,6 +51,15 @@ Compare the mean total cost per run. The baseline spread is up to ±16% (structu
 - **平均だけで判定しない。** 版ごとに中央値と最小・最大を並べる。差が出たら、何が増えた・減ったか（往復の回数、読んだ量、走らせたテスト）を内訳で名指す。
   名指せなければ判定しない（回数を増やす）。費用が下がったときは、比べた作業が実際に行われたか（テストを走らせた、観点が動いた）を記録で確かめる。
   Show median and range per variant; name what drove a difference, or don't judge it. When cost drops, confirm from the transcript that the work actually happened.
+- **上がったら、判定の前に、増えた分を減らせないか確かめる。** 新旧の記録で道具を呼んだ順番を並べ、変更が足した手数を特定する。
+  そこに次の 3 つを当てはめ、減らせるなら直して測り直す。
+  - 一度した作業をやり直させない。消して書き直す代わりに、脇へ置いて戻す（取り消したテストを書き直さず、`git stash` で退けて戻す、など）。
+  - 状態を行って戻させない。途中で戻してまた進める書き換え（リストの項目を未着手に戻し、また進行中にする、など）を省く。
+  - 区切りの作業は 1 回のコマンドにまとめる（コミットして、テストを戻して、落ちるのを見る、を続けて実行する、など）。
+  手順の文が長くなったことによる読み込みの費用は、ふつう手数より小さい。削るのは手数を見たあとにする。
+  If cost rises, before judging, line up the tool-call sequences of both versions and name the calls the change added.
+  Then try three things and remeasure: don't make work be redone (set it aside and restore it instead of rewriting),
+  don't make state go back and forth, and batch the steps at a boundary into one command. Trim the procedure text only after the calls.
 
 ## 4. 振る舞い — 採点の外を読む / Behavior — read beyond the grader
 
