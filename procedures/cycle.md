@@ -32,7 +32,10 @@ With `on_doubt: log`, follow `unattended.md` instead.
 項目ごとに、未着手が無くなるまで（二重ループでは、進行中のシナリオの内側が尽きるまで）:
 
 1. **red** — `red.md`。
-2. **green** — `green.md`。
+2. **green** — `green.md`。「足すだけでは通せない」で止まったら、止まらずに `refactor.md` の type 2 を行う（テスト 1 本を消し、構造だけを直し、項目は `[~]` のまま）。
+   緑を確かめたら、消したテストを同じ中身のまま戻し、構造のファイルだけを add した `refactor` のコミットと、戻したテストを走らせて落ちるのを見ることを、1 回のコマンドで続けて行う。
+   red からはやり直さず、そのまま green に戻る。同じ項目で 2 度目の type 2 に当たったら止まる。
+   When green stops for type 2, run refactor type 2; once green, put the test back verbatim, then commit the structural files and watch the test fail in one command, and return to green. A second type 2 on the same item stops.
 3. **コミット（振る舞い）** — `commit.md`。`feat` か `fix`。直前の green の結果を緑の確かめに使い、`slow` の全体はループのあとで 1 回にする。
 4. **refactor** — `refactor.md`。直すものが無ければ何もしない。
 5. **コミット（リファクタ）** — 4 で変えたときだけ。`refactor`。空のコミットを作らない。
@@ -66,7 +69,7 @@ With `on_doubt: log`, follow `unattended.md` instead.
 - 外側: 直しても振る舞いで落ちない（step や準備の問題が解けない）。スタックが用意できない。ポートが他のプロセスに使われている。走らせ方が 0 件を選ぶ。
   失敗が、どのシナリオにも無い振る舞いを求めている。同じシナリオで同じ失敗が続いて進まない。
 - red: 出典が無い・読めない・実際と食い違う。直しても意図した理由で落ちない（前の項目や共通の仕組みですでに成り立っていると示せる場合を除く。`red.md` の 6）。
-- green: テストが間違っていると判断した。大きな構造の変更が要る（`refactor` の type 2 を勧める）。1 つの責務に収まらない（最初の通り道を除く）。**既存のテストが落ち、リストに載っていない。**
+- green: テストが間違っていると判断した。同じ項目で 2 度目の「足すだけでは通せない」。1 つの責務に収まらない（最初の通り道を除く）。**既存のテストが落ち、リストに載っていない。**
 - refactor: 振る舞いや期待値を変えないと直せない。バグを見つけた。
 - コミット: 赤のまま。フックが落ちる。触っていないファイルを切り分けられない。
 - 同じ項目で 2 周しても進まない。
