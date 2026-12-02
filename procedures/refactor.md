@@ -55,6 +55,10 @@ Say which principle each change moves toward.
 3. **バグを見つけたら直さない。** 報告し、落ちるテストを書く red からやり直すことを伝える。
 4. **1 つずつ直し、そのたびにその手が触った範囲のテストを走らせる。**
 5. **アサーションか期待値を変えないと緑にならないなら、それは設計の変更。** 止まって報告する。
+   期待値は変えずに、テストの呼び出し（関数の名前・引数・import）を直さないと緑にならないなら、そのテストは内部の形に縛られている。
+   呼び出しは直してよいが、そのテストを名指しで、面の入口から確かめる形に寄せる候補として報告に挙げる（寄せるかはユーザーが決める）。
+   当たるかは、消した・名前や引数を変えた関数をテストが呼んでいるかで分かる（走らせて確かめなくてよい）。呼び出しは、ファイルごとに 1 回の編集でまとめて直す。
+   A test that needs its calls (names, arguments, imports) edited to stay green is pinned to internals: edit the calls, and report it by name as a candidate to move to a surface.
 6. **段階の最後に、green と同じ範囲で緑を確かめる。**
 7. **止まる。** 報告し、次の段階を伝える（直したものがあればコミット、未着手が残っていれば red、無ければ完了）。
 

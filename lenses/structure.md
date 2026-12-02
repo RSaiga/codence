@@ -15,7 +15,7 @@ Read the change against the generic items below and the project's refactoring ca
 
 ## 項目 / Items
 
-カタログが無くても、カタログに載っていなくても、この 10 個は疑う。 / Always suspect these ten, catalog or not.
+カタログが無くても、カタログに載っていなくても、この 11 個は疑う。 / Always suspect these eleven, catalog or not.
 
 | smell | 疑うところ | 直し方 |
 |---|---|---|
@@ -24,7 +24,8 @@ Read the change against the generic items below and the project's refactoring ca
 | Long Function | いくつものことを順にしている関数 | 段ごとに名前を付けて切り出す |
 | Mysterious Name | 何のためのものかを語らない名前 | 目的に合わせて名前を変える |
 | Data Clumps | いつも一緒に渡される値の組 | 1 つの型にまとめる |
-| Primitive Obsession | 意味と規則を持つ値が、素の文字列や数値のまま扱われている | 規則を持つ小さな型にする |
+| Primitive Obsession | 意味と規則を持つ値が、素の文字列や数値のまま扱われている | 作るときに規則を確かめる小さな型にし、正しくない値を作れなくする |
+| Wrong Direction | 内側（業務の規則・型）が、外側（画面・API・保存・外のサービス）のモジュールを import している | 規則が頼る値や型を内側に置き、外側から内側を呼ぶ向きにする |
 
 次の 4 つは、次にコードを読んで書くのがエージェントでもある前提の匂い。エージェントは見つけた道をそのまま使うので、道が増えると誤りも増える。
 The next four assume the next reader and writer may be an agent, which uses whatever path it finds.
