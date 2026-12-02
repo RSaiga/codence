@@ -104,9 +104,3 @@ Read schema changes against the items below and the project's additions; point o
 ```
 
 最後の行は `## LENS CLEAN` か `## LENS FINDINGS <件数>`（`discipline.md`「観点の約束」）。
-
-## 出典 / Sources
-
-- kawasima「イミュータブルデータモデル」 https://scrapbox.io/kawasima/イミュータブルデータモデル （DM-1〜5・DM-16）
-- RFC 9562 Universally Unique IDentifiers (UUIDs) https://www.rfc-editor.org/rfc/rfc9562 （DM-17 の UUID の版）
-- Bill Karwin『SQLアンチパターン 第2版』オライリー・ジャパン、2025 （DM-6〜15・DM-13 の NOT NULL・DM-16 の予約語・DM-17 の主キーの型と複合キー）
