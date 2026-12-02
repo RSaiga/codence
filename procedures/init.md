@@ -17,7 +17,8 @@ Write only inside `<root>/.codence/`. Never change Git config, `.gitignore`, or 
    - `lenses.structure.catalog_auto_loaded`: その規約が、フォルダを対象にして自動で読み込まれる設定になっているなら `true`。分からなければ `false`。
    - `tdd.suites`: プロジェクトが実際に使っているテストのコマンド（README、タスクランナー、パッケージの scripts など）。全体と 1 本に絞る形を、試さずに書けるものだけ書く。
      `speed` は分からなければ書かず、そのことを伝える（`tdd-cycle` が最初の全体の実行で決める。単独の段では `slow` として扱う）。
-   - `tdd.tests`: 既存のテストの置き場所と、倣うお手本にできるテストのファイル。
+   - `tdd.tests`: 既存のテストの置き場所と、倣うお手本にできるテストのファイル。種類ごとに `surface` を、お手本のテストが何を呼んでいるかで決める
+     （API・画面・外への連携の口を通すなら `true`、関数を直接呼ぶなら `false`）。面と直接のテストが同じ置き場所に混ざっていれば、種類を分ける。
    - `tdd.checks`・`tdd.known_failures`・`tdd.hooks`・`tdd.rules`: プロジェクトから読み取れたものだけ。無ければ `none`。既知の失敗は推測で書かない。
    - `tdd.acceptance`・`tdd.stack`: 受け入れテスト（外からスタックを動かして確かめるテスト）があれば、`tdd.md`「プロジェクトの情報」の表のキーを
      すべて埋める。無ければ `acceptance: none`。とくに次を、走らせ方のスクリプトや設定を読んで確かめる:

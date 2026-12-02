@@ -79,7 +79,7 @@ Run only when `acceptance` is in `lenses`, always in a fresh context, never inli
 ## 失敗の読み方 / Reading the failure
 
 最初の通り道のあとは全部の層がつながっているので、外側の失敗は「層が無い」ではなく、**つながった経路の上でどの振る舞いが足りないか**を示す。
-- 項目は振る舞いで書き、それを最も直接に確かめられる境界（`tdd.tests` の種類）に置く。層ごとに割らない。
+- 項目は振る舞いで書き、その振る舞いが外から見える面（`tdd.md`「テストの書き方」の 1）に置く。層ごとに割らない。
 - 1 件だけ足す。先回りして並べない。
 
 ## 止まる条件 / Stop and report
