@@ -5,6 +5,8 @@ Every entry reads this first. If a condition below is not met, stop.
 
 **互いに依存しない読み込みとコマンドは、1 回の往復でまとめて行う。** 往復のたびに、それまでの文脈をすべて読み直すことになる。
 Batch independent reads and commands into one turn; every turn re-reads the whole context.
+キットのファイル（手順・観点・見本）は Read で読む。複数あれば、同じ往復で Read を並べる。シェルの `cat` でまとめない（プロジェクトの外にあるので、許可を求められて止まる）。
+Read the kit's files with Read, several in one turn; never batch them with `cat` — they sit outside the project and the shell asks for permission.
 
 **読む量を絞る。** 場所を探すときは、まず検索（grep の類い）で絞り、要るファイルだけを開く。周りを確かめるときは、前後の行を付けた検索で足りることが多い。
 ファイルを開くと、そのフォルダを対象にしたプロジェクトの規約がまとめて読み込まれることがある。一度読んだ規約や手順は、読み直さない。
