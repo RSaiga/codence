@@ -76,12 +76,12 @@ green が「足すだけでは通せない」と止まったあとに使う。 /
 ## 外側の棚卸し / Outer inventory（`outer`）
 
 外側のシナリオが緑になった直後に、そのシナリオの内側で書いたテストを見直す。
-1. **残す:** 面のテスト（`tdd.tests` の `surface: true` の種類）と、`tdd.md`「テストの書き方」の 1 の例外にあたるテスト（純粋な関数、エラーの文言、端の入力の変種、入口から届かないもの）。
+1. **残す:** 面のテスト（`tdd.tests` の `surface: true` の種類）と、面を持たないコードのテスト（`surface: false` の種類）。
 2. **消してよい:** 内部の構造を固定しているだけで、外側のシナリオか境界のテストが同じことを守っているテスト。
    消すものごとに、**同じことを守っているテストの名前**を報告に書く。迷ったら残す。
 3. 消したら速いスイートを全体で走らせ、緑を確かめる。消すものが無ければ何もしない。
 4. 消したテストは、振る舞いの変更と分けて `test` の 1 コミットにする（`commit.md`）。
-Keep boundary tests and pure-function, error-text and edge tests; delete only tests that pin internals already guarded elsewhere,
+Keep surface tests and tests of code with no surface; delete only tests that pin internals already guarded elsewhere,
 naming the guard for each. When in doubt, keep it.
 
 **しないこと / Never:** テストの追加・削除・期待値の変更、機能の追加、「ついで」の周りの修正、まとめて直して最後に 1 回だけ走らせること。
