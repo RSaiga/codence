@@ -27,7 +27,8 @@ Write no code and no tests. The only files you may write are this branch's test 
 | 既存の機能の変更 | 二重ループ | 最初の通り道を置かない（既存の経路がそれにあたる） |
 | 不具合の修正、画面の流れを変えない小さな変更、1 つの境界だけの変更 | 単層 | 外側を持たない |
 
-- 判断が割れるなら、聞く。 / If the choice is unclear, ask.
+- 判断が割れても、聞いて止まらない。外から見える経路が変わるかで一方を選んで書き、選んだモードと理由を 7 の報告に書く。
+  If the choice is unclear, pick one by whether the observable flow changes, write the list, and say which and why in the report.
 - `tdd.acceptance` が `none` なら、二重ループは選べない。そう伝え、単層で組めるかを示す。
 - **既存の機能の変更なら、古い振る舞いを確かめている既存のテストを洗い出す。** 変わる値・文言・条件でテストを検索し、
   変わるものを `[change]`、廃止するものを `[remove]` の項目にする（受け入れテストも同じ）。変わらない振る舞いのテストは入れない。
