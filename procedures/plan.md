@@ -42,7 +42,7 @@ Write no code and no tests. The only files you may write are this branch's test 
 
 急いでリストを出さない。このフェーズの価値は分け方にある。 / Don't rush the list; the value of this stage is the decomposition.
 
-- **外側（二重ループのとき）:** 受け入れ条件を、外から見える具体例にする。1 シナリオ = 1 つの受け入れ例。主要な行動だけを載せ、
+- **外側（二重ループのとき）:** 受け入れ条件を、外から見える具体例にする。1 シナリオ = 1 つの受け入れ例（確かめる振る舞いは 1 つ。それに関係する確かめはまとめる）。主要な行動だけを載せ、
   境界と例外の細かい変種は内側に回す。並べ順は Zero → One → Many。
 - **内側:** シナリオごと（単層ならリスト全体）に、ZOMBIES で洗い出す。
   - Z → O → M の順に一般化し、Boundary と Exceptional は意味を持つ段に挟む（末尾にまとめない）。Interface（引数と応答の形）は Zero の項目で決める。
