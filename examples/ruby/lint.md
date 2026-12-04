@@ -1,21 +1,17 @@
-# Ruby — lint の見本 / Lint examples
+# Ruby — Lint examples
 
-繰り返した直しを、lint の設定だけで止めるときの書き方。`cycle.md`「lint にできる候補」が、候補があるときだけ読む。
-How to stop a repeated fix with lint configuration alone; read only when `cycle.md` has a lint candidate.
+How to write it when you stop a repeated fix with lint configuration alone. `cycle.md` "Lint candidates" reads this only when there is a candidate.
 
-**道具を決める:** `.rubocop.yml`（RuboCop）。 / RuboCop.
+**Choose the tool:** `.rubocop.yml` (RuboCop).
 
-RuboCop には、任意のメソッドの呼び出しを設定だけで禁止する汎用の cop が無い。止める方法は 2 つで、どちらも設定だけでは済まない。
-RuboCop has no generic built-in cop to ban an arbitrary method call; both ways below take more than configuration.
+RuboCop has no generic cop that bans an arbitrary method call through configuration alone. There are two ways to stop it, and neither is configuration alone.
 
-- **既存の cop が当てはまるとき:** rubocop-rails の `Rails/TimeZone`（`Time.now` を止める）、`Rails/Date` など。プロジェクトが rubocop-rails を入れていれば、`.rubocop.yml` で有効にするだけで済む。
-  If an existing cop fits (rubocop-rails `Rails/TimeZone`, `Rails/Date`), enabling it is enough.
-- **当てはまらないとき:** 自作の cop（Ruby のコード）が要る。設定だけでは書けないと書き、作るかどうかはユーザーに任せる。
-  Otherwise a custom cop is needed; say so and leave the decision to the user.
+- **When an existing cop fits:** rubocop-rails' `Rails/TimeZone` (stops `Time.now`), `Rails/Date`, and so on. If the project has rubocop-rails installed, enabling it in `.rubocop.yml` is enough.
+- **When none fits:** a custom cop (Ruby code) is needed. Write that it cannot be done with configuration alone, and leave whether to build one to the user.
 
 ```yaml
-# .rubocop.yml（rubocop-rails があるとき）— 時刻はタイムゾーン付きで取る
-plugins:        # 古い版は require:
+# .rubocop.yml (when rubocop-rails is present) — take the time with a time zone
+plugins:        # older versions: require:
   - rubocop-rails
 Rails/TimeZone:
   Enabled: true

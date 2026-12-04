@@ -1,15 +1,17 @@
 ---
-name: 不具合 / Bug
-about: 入口が期待どおりに動かない / An entry did not behave as expected
+name: Bug
+about: An entry did not behave as expected
 labels: bug
 ---
 
-**呼んだ入口 / Entry**: （例 `/codence:tdd-cycle`）
+<!-- English or Japanese is fine. -->
 
-**ツールと版 / Tool and version**: （Claude Code x.y.z / Codex x.y.z、プラグイン 0.x.y）
+**Entry you invoked**: (e.g. `/codence:tdd-cycle`)
 
-**期待したこと / Expected**:
+**Tool and version**: (Claude Code x.y.z / Codex x.y.z, plugin 0.x.y)
 
-**起きたこと / What happened**: （止まった理由・報告の該当部分をそのまま）
+**Expected**:
 
-**設定の該当部分 / Relevant settings**: （`profile.md`・`config.yaml` のうち関係するところ。社外に出せない内容は伏せる）
+**What happened**: (why it stopped; the relevant part of the report, as is)
+
+**Relevant settings**: (the related parts of `profile.md` and `config.yaml`; leave out anything that must not go public)

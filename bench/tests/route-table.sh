@@ -14,8 +14,7 @@ if not rows:
     sys.exit("FAIL: no entry rows in the route table")
 bad = []
 for entry, rest in rows:
-    skill = open(f"{kit}/skills/{entry}/SKILL.md").read().split("\n\n")
-    want = files("\n".join(p for p in skill if not p.startswith("In the first turn")))
+    want = files(open(f"{kit}/skills/{entry}/SKILL.md").read())
     got = files(rest)
     if want != got:
         bad.append(f"{entry}: table {sorted(got)} != SKILL.md {sorted(want)}")

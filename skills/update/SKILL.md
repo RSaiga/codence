@@ -4,7 +4,6 @@ description: Bring codence up to date: update the kit, then bring .codence/ in l
 disable-model-invocation: true
 ---
 
-プラグインの根元 / Plugin root: `${CLAUDE_PLUGIN_ROOT}`（置き換わっていなければ、この SKILL.md の 2 つ上のディレクトリ / if not substituted, two directories above this SKILL.md）。以下のパスはすべてここからの相対パス。 / All paths below are relative to it.
+Plugin root: `${CLAUDE_PLUGIN_ROOT}` (if it has not been substituted, the directory two levels above this SKILL.md). All paths below are relative to it.
 
-`procedures/update.md` を実行する。`procedures/discipline.md` の「動く条件」は確かめない（設定が無いときの扱いは手順が決める）。
-Run `procedures/update.md`. Skip the activation check in `procedures/discipline.md`; the procedure handles missing settings.
+Run `procedures/update.md`. Do not check the activation conditions in `procedures/discipline.md` "Activation" (the procedure decides what to do when settings are missing).

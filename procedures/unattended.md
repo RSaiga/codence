@@ -1,52 +1,48 @@
-# unattended — 人が見ていない回の迷い方 / When no one is watching
+# unattended — When no one is watching
 
-`on_doubt` が `log` の回（`discipline.md` の任意の項目。その回の依頼の明示が設定に勝つ）に、`cycle.md` の「判断に迷ったら止まる」の代わりに使う。
-規律は緩めない。変わるのは、迷ったときに止まるか、記録して進むかだけ。
-Used instead of "when in doubt, stop" when `on_doubt` is `log`. No rule is relaxed; only what happens on doubt changes.
+Use this instead of `cycle.md`'s "when in doubt, choose to stop" in a run where `on_doubt` is `log` (an optional key in `discipline.md`; an explicit statement in that run's request wins over the setting).
+No discipline is loosened. The only thing that changes is whether, when in doubt, you stop or record it and go on.
 
-## 1. 迷いを 3 つに分ける / Three kinds of doubt
+## 1. Three kinds of doubt
 
-上から順に当てる。どれか分からなければ、上の側に入れる。
+Apply them from the top. If you cannot tell which it is, put it in the upper one.
 
-**止まる（人がいなくても止まる）** — 次のどれかに当たる、またはそうしないと進めないとき。`cycle.md` のとおり報告して止まる。
-- 戻せない操作: 作業ブランチの外を変える（push、履歴の書き換え、別のブランチ）。`tdd.stack` の `reset` のほかの方法でデータを消す。自分が作っていないファイルを消す。
-- 自分のものでないプロセスやポート（`tdd.md`「スタック」）。
-- 最初が緑でない。作業と関係のない差分がある。リストが無い・書けない。スタックが用意できない。テストのスイートが走らない。
-- コミットのフックが落ちる。触っていないファイルを切り分けられない。
-- 設定・CI・フック・権限・依存するパッケージを変えないと進めない。
-- 保留が続けて 3 件になった（同じ原因で詰まっている見込みが高い）。
-Stop for anything irreversible, anything not yours, anything that keeps the loop from starting, and after three parks in a row.
+**Stop (stop even with no one watching)** — when it matches any of the following, or you cannot go on without doing one of them. Report and stop as `cycle.md` says.
+- An operation that cannot be undone: changing anything outside the working branch (push, rewriting history, another branch). Deleting data by any means other than `tdd.stack`'s `reset`. Deleting a file you did not create.
+- A process or port that is not yours (`tdd.md` "The stack").
+- You do not start green. There are changes unrelated to the work. The list is missing or cannot be written. The stack cannot be prepared. A test suite does not run.
+- A commit hook fails. You cannot separate out files you did not touch.
+- You cannot go on without changing settings, CI, hooks, permissions or package dependencies.
+- Three parks in a row (most likely stuck on the same cause).
 
-**保留して次へ** — `cycle.md` の止まる条件のうち、上に無いもの（出典が無い・食い違う、意図した理由で落ちない、テストが間違っていると判断した、
-同じ項目で 2 度目の「足すだけでは通せない」、既存のテストが落ちてリストに無い、どのシナリオにも無い振る舞いを求める、観点が `STOPPED` か 3 回目の `FINDINGS`、同じ項目で 2 周しても進まない）。
-1. 記録に書く（2）。
-2. その項目（二重ループではそのシナリオ）の、最後のコミットのあとの変更を `git stash push -u -m "codence D<n>"` で退避する。捨てない。何も変えていなければしない。
-3. 最後のコミットの状態で、触った範囲の `fast` のスイートが緑であることを確かめる。赤なら止まる。
-4. リストの印を `[ ]` に戻し、その行の末尾に ` — 保留 D<n>` を足す。進行中のタグを付けてコミットしたシナリオは、タグを残す（既定の実行から外れたまま）。
-5. その項目に頼る項目（同じシナリオの残り、それを前提にする項目）も、同じ番号で保留にする。頼らない次の項目かシナリオへ進む。
-Park: log it, stash the item's uncommitted work, confirm green at the last commit, mark the line, park what depends on it, move on.
+**Park and move on** — the stop conditions in `cycle.md` that are not above (the source is missing or disagrees, it does not fail for the intended reason, you judged the test to be wrong,
+a second "It cannot be passed by adding alone" on the same item, an existing test fails and is not on the list, the failure asks for a behaviour no scenario has, a lens returns `STOPPED` or a third `FINDINGS`, two rounds on the same item without progress).
+1. Write it in the log (2).
+2. Set aside that item's changes since the last commit (in a double loop, that scenario's) with `git stash push -u -m "codence D<n>"`. Do not throw them away. If you changed nothing, skip this.
+3. In the state of the last commit, confirm that the `fast` suites in the range you touched are green. If red, stop.
+4. Set the list's mark back to `[ ]` and add ` — parked D<n>` to the end of that line. For a scenario committed with the in-progress tag, keep the tag (it stays out of the default run).
+5. Park the items that depend on that item (the rest of the same scenario, items that assume it) under the same number too. Go on to the next item or scenario that does not depend on it.
 
-**決めて進む** — 上の 2 つに当たらないが迷うとき（手順に書かれていない状況で、やり方が 2 つある など）。
-戻せる方を選ぶ: データを消さない方、既存の振る舞いを変えない方、変更の小さい方、近くの書き方に合わせる方。記録に書いてから進む。
-Otherwise pick the reversible option, log it, and go on.
+**Decide and go on** — when none of the above two applies but you are in doubt (a situation the procedure does not cover, two ways to do it, and so on).
+Choose the side that can be undone: the one that does not delete data, the one that does not change existing behaviour, the one with the smaller change, the one that follows how the surrounding work is written. Write it in the log, then go on.
 
-## 2. 判断の記録 / The decision log
+## 2. The decision log
 
-`.codence/decisions/<ブランチ>.md`（ブランチ名の `/` は `-`）。無ければ作る。決めた・保留したそのときに 1 件ずつ書き足し、前の件を書き換えない（中断しても残る）。
+`.codence/decisions/<branch>.md` (a `/` in the branch name becomes `-`). Create it if it is missing. Append one entry at the moment you decide or park; never rewrite earlier entries (so it survives an interruption).
 ```
-## D<n> <決めた | 保留> — <項目かシナリオ>
-- 迷ったこと: <何と何で迷ったか。当たった止まる条件があれば、その条件>
-- 選んだもの: <選んだやり方。保留なら「保留」と、同じ番号で保留にした項目>
-- 理由: <その方を選んだ根拠と、見たもの（ファイル・出力）>
-- 戻し方: <revert するコミット、または stash の "codence D<n>">
-- 確かめ方: <人があとで見るもの（テスト・ファイル・コマンド）>
+## D<n> <decided | parked> — <item or scenario>
+- Doubt: <what you were torn between; the stop condition met, if any>
+- Chosen: <the way chosen; if parked, "parked" and the items parked under the same number>
+- Reason: <why that one, and what you looked at (files, output)>
+- Undo: <the commit to revert, or the stash "codence D<n>">
+- How to check: <what a person looks at later (tests, files, commands)>
 ```
 
-## 3. 報告 / Report
+## 3. Report
 
-`cycle.md` の報告の最後の塊に、次の 1 行を足す。止まった理由が「リストが尽きた」でも、保留があれば「リストが尽きた（保留 <n> 件）」と書く。
+Add the following line to the last block of `cycle.md`'s report. Even when the reason you stopped is "list ran out", if there are parked items, write "list ran out (<n> parked)".
 ```
-判断:     D1 決めた <1 行> / D2 保留 <1 行>（記録: .codence/decisions/<ブランチ>.md。無ければ「なし」）
+Decisions: D1 decided <one line> / D2 parked <one line> (log: .codence/decisions/<branch>.md; "none" if there are none)
 ```
 
-**しないこと / Never:** 「止まる」に当たるものを決めて進むこと。保留した変更を捨てること。進むために規律（落ちるのを見てから実装、緑からだけコミット など）を緩めること。
+**Never:** decide and go on with something that falls under "Stop"; throw away parked changes; loosen the discipline in order to go on (implement only after watching it fail, commit only from green, and so on).

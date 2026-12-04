@@ -1,106 +1,101 @@
-# datamodel — データモデルの観点 / Data model lens
+# datamodel — Data model lens
 
-変更のうち、スキーマ（テーブル・列・制約の定義、マイグレーション、ORM のモデルの宣言）を、下の汎用の項目と、プロジェクトが足した項目
-（`profile.md` の `lenses.datamodel.catalog`。無くてよい）に照らして読み、あとで更新の規則を増やす形や、データの整合をコードに預ける形を指摘する。
-クエリの書き方・性能（インデックス）・注入は扱わない（注入は `security` の SEC-6）。
-Read schema changes against the items below and the project's additions; point out shapes that breed update rules or leave integrity to code. Queries, indexes and injection are out of scope.
+Read the schema in the change (table, column and constraint definitions, migrations, ORM model declarations) against the generic items below and the items the project added
+(`profile.md`'s `lenses.datamodel.catalog`; it may be absent), and point out shapes that will breed more update rules later or that leave data integrity to code.
+Query style, performance (indexes) and injection are out of scope (injection is `security`'s SEC-6).
 
-## 考え方 / The idea
+## The idea
 
-- **更新がいちばん複雑さを生む。** 1 つの行を何度も書き換える形には、「この時はこの列だけ」という規則が付き、その規則はスキーマから読めない。
-  起きたことは 1 回書いて変えない行（イベント）にし、書き換えるのは本当に今の状態を持つものだけにする。
-  UPDATE breeds rules the schema can't show; record what happened as rows written once.
-- **リソースとイベントを分ける。** 「〜する」と言えるもの（注文する、入金する）がイベントで、それが起きた日時を 1 つ持つ。
-  言えないもの（会員、商品、店）がリソース。将来の予定（請求予定日）や有効期間（適用開始日）は、ここでいう日時ではない。
-  Events can take "to do" (order, pay) and carry the one time they happened; resources can't. Planned dates and validity periods are not that time.
-- **整合はデータベースに守らせる。** 参照・一意・必須は制約で宣言する。コードが完璧である前提に立たない。
-  Declare references, uniqueness and required values as constraints.
+- **Updates create the most complexity.** A shape that rewrites one row again and again gathers rules like "at this point, only this column", and those rules cannot be read from the schema.
+  Record what happened as rows written once and never changed (events); rewrite only what truly holds the current state.
+- **Separate resources from events.** What you can put as "to do X" (to order, to pay) is an event, and it holds one time: when it happened.
+  What you cannot (a member, a product, a store) is a resource. A future plan (a scheduled billing date) or a validity period (an effective-from date) is not the time meant here.
+- **Let the database guard integrity.** Declare references, uniqueness and required values as constraints. Do not assume the code is perfect.
 
-## 項目 / Items
+## Items
 
-番号は指摘の根拠に使う。プロジェクトの項目があれば、それを先に疑う。 / Cite the id; suspect the project's items first.
+Use the ids as the basis of a finding. If the project has items, suspect those first.
 
-### 更新を減らす / Fewer updates
+### Fewer updates
 
-| 番号 | 項目 | 疑うところ | 直し方 |
+| Id | Item | Where to suspect | How to fix |
 |---|---|---|---|
-| DM-1 | 日時が 2 つ以上あるイベント | イベントの表に、別々の出来事の日時が並ぶ（注文日時・確認日時・発送日時）。あとから UPDATE で埋まる列がある | 日時ごとに、1 回書いて変えないイベントの表に分ける。全体の今の状態が要るなら、長い出来事を表す表 1 つだけが状態を持ち、細かな出来事はそれぞれ表にする |
-| DM-2 | 更新日時を持つリソース | リソースの表に更新日時（更新者）を足している | それを書き換える場面を挙げ、場面ごとにイベントの表にする（会員の情報の変更、強制退会、復会）。場面ごとに記録したい列が違うことが多い |
-| DM-3 | 一律の登録日時・更新日時 | すべての表に同じ登録日時・更新日時を付ける規則や、それを自動で入れる設定を足している | 何のために使うかを言えないなら付けない。原因を追うためなら、変更前の値を持つ別の表が要る（更新日時だけでは 1 世代分しか分からない） |
-| DM-4 | 削除フラグ・削除日時 | 論理削除の列を足している | 削除の裏にある出来事（退会、取り下げ）をイベントにする。扱いが変わるものは区分の列とサブタイプで表す（在籍・退職）。残してはいけない値は消せる形にする |
-| DM-5 | あとから埋める外部キー | どちらが無くても成り立つ関係を、NULL を許す外部キーで持つ（配属前の社員の部署 ID）。登録の順番が変わると「NULL で入れてあとで更新」が生まれる | 交差の表にする |
-| DM-6 | 時点の値を持たない | 起きた時の値を、今の値の参照で済ませている（注文の行が商品の今の価格を引く） | 起きた時の値をイベントの行に写して持つ |
+| DM-1 | An event with two or more times | An event table lines up the times of separate happenings (ordered at, confirmed at, shipped at). Some columns are filled in later by UPDATE | Split each time into its own event table, written once and never changed. If the overall current state is needed, let only one table, the one that stands for the long-running happening, hold the state, and give each smaller happening its own table |
+| DM-2 | A resource with an updated-at time | A resource table gets an updated-at time (updated-by) | List the situations that rewrite it, and make an event table for each situation (a member's details changed, forced withdrawal, rejoining). Each situation often wants different columns recorded |
+| DM-3 | Blanket created-at / updated-at | A rule that puts the same created-at and updated-at on every table, or a setting that fills them in automatically, is added | If you cannot say what they are used for, do not add them. To trace causes, you need a separate table holding the values before the change (an updated-at time tells you only one generation) |
+| DM-4 | A deleted flag / deleted-at time | A logical-delete column is added | Make the happening behind the deletion (withdrawal, retraction) an event. Express things whose handling changes with a category column and subtypes (employed, retired). Make values that must not be kept deletable |
+| DM-5 | A foreign key filled in later | A relationship where each side can exist without the other is held as a nullable foreign key (the department id of an employee not yet assigned). When the order of registration changes, "insert NULL, update later" appears | Make it an intersection table |
+| DM-6 | Not holding the value at the time | The value at the time something happened is left to a reference to the current value (an order line looks up the product's current price) | Copy the value at the time into the event row and hold it there |
 
-### 1 か所に 1 つの事実 / One fact in one place
+### One fact in one place
 
-| 番号 | 項目 | 疑うところ | 直し方 |
+| Id | Item | Where to suspect | How to fix |
 |---|---|---|---|
-| DM-7 | 区切った値の列 | 1 つの列にカンマなどで区切った複数の値を入れる（`tag_ids = '3,7,12'`） | 交差の表にする |
-| DM-8 | 同じ種類の列を並べる | `tag1`・`tag2`・`tag3` のように、同じ意味の列に番号を振る | 従属の表にし、1 つの値を 1 行にする |
-| DM-9 | 汎用の属性の表 | 属性名と値を行で持つ表（`attr_name`・`attr_value`）。型・必須・参照が宣言できない | サブタイプにする（1 つの表・サブタイプごとの表・共通の表と固有の表）。本当に形が決まらないものだけ、半構造化の列にする |
-| DM-10 | 種類の列で指す参照 | 種類の列と ID の組で、複数の表のどれかを指す（`target_type`・`target_id`）。外部キーが張れない | 参照を逆向きにする（それぞれの親から交差の表で指す）か、共通の親の表を作ってそれを指す |
-| DM-11 | 表や列の複製 | 年や店ごとに表や列を増やす（`orders_2025`・`sales_q1`） | 1 つの表にし、年や店を列で持つ。量が問題ならデータベースの分割の機能を使う |
+| DM-7 | A column of delimited values | One column holds several values separated by commas or the like (`tag_ids = '3,7,12'`) | Make it an intersection table |
+| DM-8 | Repeated columns of the same kind | Columns with the same meaning are numbered, like `tag1`, `tag2`, `tag3` | Make it a dependent table, one value per row |
+| DM-9 | A generic attribute table | A table holding attribute names and values as rows (`attr_name`, `attr_value`). Types, required values and references cannot be declared | Make subtypes (one table, a table per subtype, or a common table plus specific tables). Use a semi-structured column only for what truly has no fixed shape |
+| DM-10 | A reference pointed by a type column | A pair of a type column and an id points to one of several tables (`target_type`, `target_id`). No foreign key can be declared | Reverse the reference (each parent points through an intersection table), or make a common parent table and point to it |
+| DM-11 | Duplicated tables or columns | Tables or columns are added per year or per store (`orders_2025`, `sales_q1`) | Make one table and hold the year or store as a column. If volume is the problem, use the database's partitioning feature |
 
-### 整合を宣言する / Declare integrity
+### Declare integrity
 
-| 番号 | 項目 | 疑うところ | 直し方 |
+| Id | Item | Where to suspect | How to fix |
 |---|---|---|---|
-| DM-12 | 外部キーが無い・誤っている | 他の表の ID を持つ列に外部キーが無い。張っていても、型が参照先と違う、一意でない列を指す、複合キーの順番が違う | 外部キーを宣言し、型と参照先をそろえる |
-| DM-13 | NULL を許す列 | 列は NOT NULL を基本にする。NULL を許す列について、何が無い状態なのかを言えるか。あとで UPDATE で埋める列なら、まだ起きていない出来事が隠れている（DM-1・DM-5）。「無い」を 0 や空文字のような普通の値で表していないか | NOT NULL にする。あとで埋まる列は、その出来事をイベントの表に分ける。任意の項目で、あとから足されるものは別の表にする。本当に「無い」がありうる列だけ NULL を許し、普通の値と混ぜない |
-| DM-14 | 金額を浮動小数点で持つ | 金額や数量に FLOAT・DOUBLE を使う | 固定小数点（NUMERIC・DECIMAL）か、最小単位の整数にする |
-| DM-15 | 変わりうる値の一覧を列の定義に固定する | 増え・減りする値の一覧（状態、種類）を ENUM や CHECK の列挙で決める | 値の一覧を表にし、外部キーで指す。廃止した値は表の列で表す |
+| DM-12 | A missing or wrong foreign key | A column holding another table's id has no foreign key. Or it has one, but the type differs from the referenced column, it points to a non-unique column, or a composite key's column order differs | Declare the foreign key, and match the type and the referenced column |
+| DM-13 | A nullable column | Columns are NOT NULL by default. For a nullable column, can you say what state "absent" stands for? If it is a column filled in later by UPDATE, a happening that has not yet occurred is hiding in it (DM-1, DM-5). Is "absent" expressed with an ordinary value such as 0 or an empty string? | Make it NOT NULL. Split a column filled in later into an event table for that happening. Put an optional item that is added later into a separate table. Allow NULL only for columns where "absent" truly can occur, and do not mix it with ordinary values |
+| DM-14 | Money held as floating point | FLOAT or DOUBLE is used for amounts of money or quantities | Use fixed point (NUMERIC, DECIMAL) or an integer of the smallest unit |
+| DM-15 | A list of changeable values fixed in the column definition | A list of values that grows and shrinks (statuses, kinds) is set with ENUM or a CHECK enumeration | Make the list of values a table and point to it with a foreign key. Express retired values with a column of that table |
 
-### キー / Keys
+### Keys
 
-| 番号 | 項目 | 疑うところ | 直し方 |
+| Id | Item | Where to suspect | How to fix |
 |---|---|---|---|
-| DM-17 | 上限のある連番・並ばない主キー | 増え続ける表（特にイベント）の主キーが 32 ビットの INT の連番。ランダムな UUID（v4）を主キーにしている。すべての表に一律の `id` 連番を付けている。主キーをそのまま外に見せている | BIGINT にする。親の中の番号で識別できるものは複合キーにする（番号は一意の制約で守り、「最大値 + 1」の取り合いに備える）。UUID を主キーにするなら、ランダムな v4 ではなく、時刻の順に並ぶもの（v7 など）にする。並ぶ ID は時刻か件数を含むので、外に見せる ID から件数・順番・作った時刻を読まれては困るなら、主キーとは別に、外に見せる ID の列（一意の制約つき、ランダムな値）を持つ |
+| DM-17 | A sequence with an upper limit / a primary key that does not sort | The primary key of an ever-growing table (events especially) is a 32-bit INT sequence. A random UUID (v4) is the primary key. Every table gets a blanket `id` sequence. The primary key is exposed outside as is | Make it BIGINT. Where something can be identified by a number within its parent, use a composite key (guard the number with a unique constraint, and prepare for contention over "max + 1"). If a UUID is the primary key, use one that sorts by time (v7 or the like), not a random v4. A sortable id contains a time or a count, so if it would hurt for the count, the order or the creation time to be read from the id shown outside, hold a separate column for the outward id (with a unique constraint, a random value) apart from the primary key |
 
-### 名前 / Names
+### Names
 
-| 番号 | 項目 | 疑うところ | 直し方 |
+| Id | Item | Where to suspect | How to fix |
 |---|---|---|---|
-| DM-16 | 意味を足さない語の名前 | 表や列の名前に、無くても意味が通る語が付いている（情報・データ・管理・マスタ・履歴・記録・〜物、`_info`・`_data`・`_master`）。「マスタ」「トランザクション」で表を分けている。予約語を名前にしている | 語を外す。リソースかイベントかで分ける。予約語は避ける |
+| DM-16 | Names with words that add no meaning | Table or column names carry words the name makes sense without (information, data, management, master, history, record, "-thing"; `_info`, `_data`, `_master`). Tables are split into "master" and "transaction". A reserved word is used as a name | Remove the word. Split by resource or event. Avoid reserved words |
 
-## 読み方 / How to read
+## How to read
 
-- **変更そのものは差分から読む。** スキーマに当たるもの（マイグレーション、DDL、ORM のモデル・エンティティの宣言、スキーマのファイル）だけを対象にする。
-  スキーマに触れていなければ、そう書いて `## LENS CLEAN` で終える。 / Only schema changes; none → CLEAN.
-- **表ごとに、リソースかイベントかを先に決める。** 決め方は「考え方」のとおり。決められないなら、その表について DM-1・DM-2 は出さない。
-- **周りは検索で確かめる。** 参照先の表の型、既存の同じ形の表、その列を書き換えるコード（UPDATE の有無）を、前後の行を付けた検索でまとめて見る。
-  確かめたいことを洗い出してから、検索を 1 回の往復で出す。追加は多くても 1 往復まで。
-- **確かめずに判断しない。** 「あとから UPDATE される」「参照先と型が違う」と書くなら、その場所を実際に見てから書く。
+- **Read the change itself from the diff.** Cover only what counts as schema (migrations, DDL, ORM model or entity declarations, schema files).
+  If the change does not touch the schema, say so and end with `## LENS CLEAN`.
+- **For each table, decide first whether it is a resource or an event.** Decide as in "The idea". If you cannot decide, do not raise DM-1 or DM-2 for that table.
+- **Check the surroundings with searches.** Look together at the referenced table's types, existing tables of the same shape, and the code that rewrites the column (whether there is an UPDATE), with searches that include the lines around each hit.
+  List what you want to confirm first, then send the searches in one turn. At most one more turn for follow-ups.
+- **Do not judge without checking.** Before writing "this is UPDATEd later" or "the type differs from the referenced column", look at that place.
 
-## 判定の心得 / How to judge
+## How to judge
 
-- **変えた行だけを指摘する。** 既存の表の形は、変更が同じ形を広げているとき（その表に列を足す、同じ形の表を新しく作る）だけ指摘する。
-  Flag only changed lines; an existing shape only when the change extends it.
-- **確信度「高」は、形がそのまま見えるもの:** DM-7・DM-8・DM-10・DM-12・DM-14、DM-1（UPDATE で埋まる日時の列を確かめたとき）、DM-5（あとから更新するコードを確かめたとき）、
-  DM-6（価格のように、起きた時の値が業務の意味を持つと分かるとき）、DM-17 の INT の連番（増え続ける表のとき）。
-  DM-17 の v4 の主キーは「中」（表の本体が主キーの順に並ぶデータベースなら「高」）。一律の `id` と、主キーを外に見せていることは「低」で、問いの形にする。
-  NULL を許す列をあとから UPDATE で埋めるコードを確かめたら、DM-13 ではなく DM-1 か DM-5 として「高」で出す。値が無いと業務が成り立たない列が NULL を許すのは DM-13 の「中」、
-  理由の見えない NULL を許す列は DM-13 の「低」で、問いの形にする。そのほかは「中」以下。DM-3・DM-16 は「低」から始める。
-- **推測できない ID は守りではない。** ID を推測されて他人のデータが読めるかは、権限の確認の問題（`security` の SEC-1）として扱い、この観点では指摘しない。
-  Unguessable ids are not access control; that is SEC-1, not this lens.
-- **指摘しない条件。** 次に当たるなら、その項目は出さない。
-  - DM-1〜4: 監査や履歴を別の仕組み（変更をすべて記録する表、イベントの記録）がすでに持っている。その場所を確かめたうえで。
-  - DM-7・DM-9: 値を分けて検索も参照もしない（外から受け取ったものをそのまま保存するだけ）。
-  - DM-10: 参照先が外のシステムで、外部キーが張れない。
-  - DM-12: データベースが外部キーを持たない、または別のデータベースの表を指している。
-  - DM-14: 測った値のように、誤差を許す数値。
-  - DM-15: 値がデータベースの外で決まり、変わらない（曜日など）。
-- **プロジェクトの規約が勝つ。** カタログや規約が、この観点の項目と違う形を決めているなら（すべての表に更新日時を付ける、など）、規約に従い、その項目は出さない。
-  The project's catalog or rules win over these items.
-- **出典の無い要件を作らない。** 業務の意味（その値が起きた時に固定されるべきか）が差分と文書から分からないなら、断定せず「中」か「低」で問いの形にする。
-- **誤検出を出さない。** 指摘の数より、指摘の正しさを優先する。
+- **Flag only the changed lines.** Flag an existing table's shape only when the change extends that same shape (adds a column to that table, creates a new table of the same shape).
+- **Confidence high is for shapes that are plainly visible:** DM-7, DM-8, DM-10, DM-12, DM-14; DM-1 (when you confirmed a time column filled in by UPDATE); DM-5 (when you confirmed the code that updates it later);
+  DM-6 (when you know the value at the time carries business meaning, as a price does); DM-17's INT sequence (when the table grows without end).
+  DM-17's v4 primary key is medium (high on a database whose table body is ordered by the primary key). A blanket `id` and an exposed primary key are low, written as a question.
+  When you confirm code that fills a nullable column later by UPDATE, raise it as DM-1 or DM-5 with high, not as DM-13. A nullable column the business cannot do without a value in is DM-13 medium;
+  a nullable column with no visible reason is DM-13 low, written as a question. Everything else is medium or lower. DM-3 and DM-16 start at low.
+- **An unguessable id is not protection.** Whether guessing an id lets someone read another person's data is a matter of permission checks (`security`'s SEC-1); do not flag it in this lens.
+- **When not to flag.** If one of the following applies, do not raise that item.
+  - DM-1 to DM-4: another mechanism already holds the audit or history (a table that records every change, an event log), and you have confirmed where.
+  - DM-7, DM-9: the values are never split for search or reference (what is received from outside is only stored as is).
+  - DM-10: the referenced side is an outside system, and no foreign key can be declared.
+  - DM-12: the database does not support foreign keys, or the column points to a table in another database.
+  - DM-14: a number that tolerates error, such as a measured value.
+  - DM-15: the values are decided outside the database and do not change (days of the week and the like).
+- **The project's rules win.** If the catalog or the project's rules set a shape different from this lens's items (an updated-at time on every table, say), follow the rules and do not raise that item.
+- **Do not invent requirements without a source.** If the business meaning (whether the value should be fixed at the time it happened) cannot be learned from the diff and the documents, do not assert; write it as a question with medium or low.
+- **No false positives.** Put the correctness of findings before their number.
 
-## 指摘の形 / Finding format
+## Finding format
+
+Confidence is written high/medium/low.
 
 ```
-### [DM-<番号> <項目>] — <file>:<line>  (確信度: 高/中/低)
-- 何が問題か: <その行がなぜその項目か。1〜2 行>
-- 提案する手当て: <具体的に。表をどう分けるか、何を宣言するか>
-- 確かめたこと: <高のときは必須。見た場所（参照先の型、UPDATE しているコード）>
+### [DM-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
+- Problem: <why that line is that item. 1–2 lines>
+- Proposed fix: <concrete. how to split the table, what to declare>
+- Checked: <required for high. the places looked at (the referenced type, the code that UPDATEs)>
 ```
 
-最後の行は `## LENS CLEAN` か `## LENS FINDINGS <件数>`（`discipline.md`「観点の約束」）。
+The last line is `## LENS CLEAN` or `## LENS FINDINGS <count>` (`discipline.md` "The lens contract").

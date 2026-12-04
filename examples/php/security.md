@@ -1,28 +1,28 @@
-# PHP — security の見本 / Security examples（bench では未検証 / not yet validated by the bench）
+# PHP — Security examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
 
 
-## SEC-1 認可
+## SEC-1 Authorization
 ```php
-// ❌ 受け取った ID の注文を、誰のものか確かめずに返す
+// ❌ Returns the order with the received ID without checking whose it is
 public function show(int $id) { return Order::findOrFail($id); }
-// ✅ 呼び出した人の注文の中から探す（無ければ 404。存在を漏らさない）
+// ✅ Look it up among the caller's own orders (404 if absent; do not leak that it exists)
 public function show(Request $request, int $id) { return $request->user()->orders()->findOrFail($id); }
 ```
 
-## SEC-4 エラーで内部を漏らさない
+## SEC-4 No internals leaked through errors
 ```php
-// ❌ 例外のメッセージとトレースを応答に入れる
+// ❌ Puts the exception's message and trace into the response
 catch (\Throwable $e) { return response()->json(['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()], 500); }
-// ✅ 中はログに、外には決まった文言だけ（本番では APP_DEBUG=false）
-catch (\Throwable $e) { Log::error('order failed', ['exception' => $e]); return response()->json(['error' => '注文を受け付けられませんでした'], 500); }
+// ✅ Details go to the log; outside gets only a fixed message (APP_DEBUG=false in production)
+catch (\Throwable $e) { Log::error('order failed', ['exception' => $e]); return response()->json(['error' => 'We could not accept your order'], 500); }
 ```
 
-## SEC-6 組み立ての注入
+## SEC-6 Injection through construction
 ```php
-// ❌ 外からの値を SQL に連結する
+// ❌ Concatenates an outside value into SQL
 DB::select("SELECT * FROM seedlings WHERE name LIKE '%$q%'");
-// ✅ バインドする
+// ✅ Bind it
 DB::select('SELECT * FROM seedlings WHERE name LIKE ?', ["%{$q}%"]);
 ```

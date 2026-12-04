@@ -1,923 +1,939 @@
-# codence — 計画書（第 7 版）
+# codence — Plan (version 7)
 
-AI コーディングエージェントに開発の規律を持たせるキット。中心は **観点チェック（lenses）**。
-TDD などの **進め方（flows）** は、決まった時点で観点チェックを呼ぶ。
-個人用 TDD キット（`tdd` スキルと `/tdd-*` コマンド）と、チームで使っている smell 検出スキルを土台に、
-重なりを整理して作り直す。
+**English** · [日本語](PLAN.ja.md)
 
-- リポジトリ: `RSaiga/codence`（public、MIT）。ローカル: `~/workspace/RSaiga/codence`
-- 入口の名前: TDD の入口は `tdd-`（`tdd-plan` など）、ほかは接頭辞なし（`init`・`review`・`retro`）。プラグインの名前空間が頭に付く（2026-11-07 に `ad-` から変えた）
-- 本文: 日英併記（bench で英語だけの版と比べ、採用の基準を満たせば切り替える）
-- 対応するツール: Claude Code と Codex。他のツールには今は対応しないが、**あとで対応できなくなる作りにはしない**
-- 採用の基準: **結果が変わらず、費用が下がるなら採用する**（基準は測る前に `bench/criteria.md` に書く）
+A kit that gives AI coding agents a development discipline. The center is the **lens checks (lenses)**.
+The **ways of working (flows)**, such as TDD, call the lens checks at fixed points.
+It is built on a personal TDD kit (the `tdd` skill and the `/tdd-*` commands) and a smell detection skill used by a team,
+with the overlaps sorted out and the whole thing rebuilt.
 
-第 6 版からの変更（フェーズ 2a の結果と、Codex レビュー第 6 回の 1〜8 を反映）:
-フェーズ 2b を、計画（2b-1）・外側の段階（2b-2）・通しと持ち運び（2b-3）に分けた（どこで止めても使える）。
-外側のループに要る手順の例外（外側の失敗からの項目の追加、層をまたぐ最初の通り道、外側の棚卸しでの削除）を、手順を直す作業として範囲に入れた。
-外側の 1 本の走らせ方と選ばれた件数の確かめ方、スタックの持ち主・使い回し・片付け、空の DB での走らせ直しを決めた。
-外側の順番の採点と、`tdd-plan` の承認と書き込みの約束と、計画そのものの採点を足した。スタックを使う課題は並列にしない。
+- Repository: `RSaiga/codence` (public, MIT). Local: `~/workspace/RSaiga/codence`
+- Entry names: the TDD entries are `tdd-` (`tdd-plan` and so on), the others have no prefix (`init`, `review`, `retro`). The plugin namespace is put in front (changed from `ad-` on 2026-11-07)
+- Body text: Japanese and English side by side (the bench compares it with an English-only version, and we switch if the adoption criteria are met)
+- Supported tools: Claude Code and Codex. Other tools are not supported for now, but **we do not build it in a way that makes supporting them later impossible**
+- Adoption criteria: **adopt a change if the result does not change and the cost goes down** (the criteria are written in `bench/criteria.md` before measuring)
 
-第 5 版からの変更（フェーズ 1 の結果と、Codex レビュー第 5 回の 1〜8 を反映）:
-フェーズ 2 を、内側のループだけを移す 2a と、外側のループと別のプロジェクトでの確認の 2b に分けた（2a で止めても使える）。
-TDD の採点に、会話の記録から読む順番（赤 → 実装 → 緑）とリストの完了を足し、調整用と評価用の TDD の課題を分けた。
-`profile.md` の項目に、運用上の例外（既知の失敗、スタックの片付け、hooks）を足した。承認のやり方とリストの持ち方を、ツールによらない約束として書く。
-「まず検索」を観点だけでなく手順全体の規律にした。段階ごとの入口は残し、入口の数の実験と外のバックログとの連携は後のフェーズに回した。
+Changes from version 6 (reflects the results of phase 2a and items 1–8 of the 6th Codex review):
+Phase 2b was split into planning (2b-1), the outer stages (2b-2), and the full run and portability (2b-3) (usable wherever you stop).
+The procedure exceptions the outer loop needs (adding items from an outer failure, the first path through across layers, deletion in the outer clean-up) were put in scope as work to fix the procedures.
+We decided how to run a single outer scenario and how to check the number selected, who owns the stack and how it is reused and cleaned up, and how to rerun on an empty DB.
+We added scoring of the outer order, the promises about approval and writing in `tdd-plan`, and scoring of the plan itself. Tasks that use the stack are not run in parallel.
 
-第 4 版からの変更（フェーズ 0 の結果と、Codex レビュー第 3 回の 1〜10 を反映）:
-インストール先の入口のスキルから手順を見つける方法を決めた（パスの解決だけはツール固有の書き方を許す）。
-Codex は「自動起動が止まる」を必須の条件、「説明文が渡るか」を調査に分けた。更新の検証は、目印を変えた版 B が読まれるまでにした。
-フェーズ 1 の完了の判定に、止まる条件・書き込み先・読むだけであることの機能確認と、評価用の課題を足した。
-固定費の原因が分からなくても先に進めるようにした。振り返りの費用はフェーズ 2 からにした。
+Changes from version 5 (reflects the results of phase 1 and items 1–8 of the 5th Codex review):
+Phase 2 was split into 2a, which moves only the inner loop, and 2b, which is the outer loop and the check in another project (usable even if you stop at 2a).
+To the TDD scoring we added the order read from the conversation record (red → implementation → green) and completion of the list, and we separated the TDD tasks for tuning from those for evaluation.
+To the items of `profile.md` we added the operational exceptions (known failures, cleaning up the stack, hooks). How approval is done and how the list is held are written as promises that do not depend on the tool.
+"Search first" became a discipline of the whole procedure, not only of the lenses. The per-stage entries stay, and the experiment on the number of entries and the link to an external backlog were moved to later phases.
 
-第 3 版からの変更（Codex レビュー第 2 回の 1〜7 を反映）:
-リポジトリの直下を両ツールのプラグインの根元にした。入口のスキルと中の手順を分けた（自動起動の禁止とスキル同士の呼び出しの衝突を解消）。
-`profile.md` は「呼ばれたあとに動くかどうかの条件」と定義し直した。版はユーザー単位で 1 つと明記した。
-両ツールで配布が成り立つかの検証をフェーズ 1 の最初に移し、すべてのフェーズに完了の判定を書いた。
+Changes from version 4 (reflects the results of phase 0 and items 1–10 of the 3rd Codex review):
+We decided how the entry skill at the install location finds the procedures (tool-specific wording is allowed only for resolving the path).
+For Codex, we separated "auto-invocation stops" as a required condition from "whether the description is passed" as an investigation. Verifying an update now goes as far as version B, with a changed marker, being read.
+To the completion check of phase 1 we added functional checks of the stop conditions, the write targets and being read-only, plus the evaluation tasks.
+We made it possible to move on even if the cause of the fixed cost is unknown. The cost of the retrospective starts from phase 2.
 
-## 決定事項
+Changes from version 3 (reflects items 1–7 of the 2nd Codex review):
+The top of the repository became the plugin root for both tools. The entry skills and the procedures inside were separated (this resolves the conflict between forbidding auto-invocation and skills calling each other).
+`profile.md` was redefined as "the condition for whether a skill acts after it is called". We stated that there is one version per user.
+Verifying that distribution works in both tools was moved to the start of phase 1, and a completion check was written for every phase.
 
-| 項目 | 決定 |
+## Decisions
+
+| Item | Decision |
 |---|---|
-| 配布 | Claude Code と Codex のプラグイン（marketplace）。自作 installer は作らない |
-| 入れる範囲と版 | ユーザー単位で 1 つの版。プロジェクトごとの版の固定は、必要になってから検討する |
-| 動く条件 | 呼ばれたスキルが、プロジェクトの根元に `.codence/profile.md` があるかを確かめる（「動く条件」の節） |
-| プロジェクト固有の差分レビュー | 各プロジェクトに残す。将来、プロファイルに「プロジェクト独自の観点」として登録できるようにする |
-| Codex による計画レビュー | キットには入れない。`runner: codex` で任意のレビューを Codex にかけられる差し込み口だけ作る |
-| 計画 | `tdd-plan` を土台にし、ストーリー分解・ストーリーの詰め・スライス計画・計画の組み直しまで扱う（後半） |
-| 振り返り | 最小版を最初から入れる（意図と結果、止まった箇所）。サイクルの費用はフェーズ 2a から、指摘の追跡は後半 |
-| コミット | `commit: never | on-request | on-green`。優先順位は「規律の優先順位」の節 |
-| land / push | 入れない |
-| バックログ | キットは持たない。差し込み口（`backlog: file | mcp | none`） |
-| Jev | `router` の候補。外部 API に差分を送るので既定は off。会社のコードで使うかは、その組織の判断を待つ |
-| 既存の仕組みを先に探す | plan と green の実装判断の**前**に行う。structure の観点は、その判断と責務の置き場所を検証する |
+| Distribution | Plugins (marketplace) for Claude Code and Codex. We do not build our own installer |
+| Install scope and version | One version per user. Pinning a version per project is considered when it becomes necessary |
+| Conditions for running | The called skill checks whether `.codence/profile.md` exists at the project root (the "Conditions for running" section) |
+| Project-specific diff review | Stays in each project. In the future, it can be registered in the profile as a "project's own lens" |
+| Plan review by Codex | Not put in the kit. We only make a slot so that any review can be run on Codex with `runner: codex` |
+| Planning | Built on `tdd-plan`, and covers story splitting, story refinement, slice planning and re-planning (second half) |
+| Retrospective | A minimal version is included from the start (intent and result, where it stopped). The cost of a cycle from phase 2a, tracking of findings in the second half |
+| Commit | `commit: never | on-request | on-green`. The priority is in the "Priority of the disciplines" section |
+| land / push | Not included |
+| Backlog | The kit does not hold one. A slot (`backlog: file | mcp | none`) |
+| Jev | A candidate for `router`. It sends the diff to an external API, so the default is off. Whether to use it on company code waits for that organization's decision |
+| Look for an existing mechanism first | Done **before** the implementation decisions of plan and green. The structure lens verifies that decision and where the responsibility is placed |
 
-## 構成
+## Layout
 
-リポジトリの直下が、Claude Code と Codex 両方のプラグインの根元になる（Claude は根元の外のファイルを参照できないため）。
+The top of the repository is the plugin root for both Claude Code and Codex (because Claude cannot refer to files outside the root).
 
 ```
 codence/
-├── .claude-plugin/            # plugin.json、marketplace.json
-├── .codex-plugin/             # plugin.json（"skills": "./skills/"）。Codex の marketplace の形式はフェーズ 1 で確かめる
-├── skills/                    # 入口のスキル（ユーザーが呼ぶ）。どれも短く、procedures/ の手順を読んで実行する
+├── .claude-plugin/            # plugin.json, marketplace.json
+├── .codex-plugin/             # plugin.json ("skills": "./skills/"). The format of the Codex marketplace is checked in phase 1
+├── skills/                    # entry skills (called by the user). All are short; they read and run the procedures in procedures/
 │   ├── init/  review/  tdd-plan/  tdd-cycle/  retro/
-│   ├── tdd-accept/  tdd-red/  tdd-green/  tdd-refactor/  tdd-commit/   # 1 段階だけ実行したいとき用（自動起動を止めれば固定費にならないので残す）
-│   └── <skill>/agents/openai.yaml   # Codex の起動設定（Codex 以外は読まない）
-├── procedures/                # 中の手順（スキルではない参照用の文書）。入口のスキルも tdd-cycle も同じものを読む
-│   ├── discipline.md          # 共通の規律（二重ループ、規律の優先順位、観点チェックのあとの処理、指揮のルール）
+│   ├── tdd-accept/  tdd-red/  tdd-green/  tdd-refactor/  tdd-commit/   # for running a single stage (kept, since they are not a fixed cost once auto-invocation is stopped)
+│   └── <skill>/agents/openai.yaml   # Codex launch settings (nothing but Codex reads them)
+├── procedures/                # the procedures inside (reference documents, not skills). The entry skills and tdd-cycle read the same ones
+│   ├── discipline.md          # the shared discipline (double loop, priority of the disciplines, what happens after a lens check, orchestration rules)
 │   ├── plan.md accept.md red.md green.md refactor.md commit.md retro.md init.md
-├── agents/                    # Claude のサブエージェント定義（lenses/ を読むだけの薄いもの）
-├── lenses/                    # 観点チェックの本文（acceptance / structure / security / concurrency）
-├── examples/<lang>/<lens>.md  # 言語パック。架空のドメインで ❌ と ✅ を対にする
-├── templates/                 # profile.md、config.yaml の雛形
-└── bench/                     # run.sh / grade.sh / criteria.md（導入先固有の課題と結果は bench/local/、gitignore）
+├── agents/                    # Claude subagent definitions (thin ones that only read lenses/)
+├── lenses/                    # the text of the lens checks (acceptance / structure / security / concurrency)
+├── examples/<lang>/<lens>.md  # language packs. ❌ and ✅ are paired in a fictional domain
+├── templates/                 # templates for profile.md and config.yaml
+└── bench/                     # run.sh / grade.sh / criteria.md (tasks and results specific to a target project go in bench/local/, gitignored)
 ```
 
-プロジェクト側に置くのはこれだけ:
+This is all that is placed on the project side:
 
 ```
 <project>/.codence/
-├── profile.md      # このプロジェクトの X（テストの配置・速度・お手本・観点ごとの追加項目）
+├── profile.md      # this project's X (test placement, speed, examples to follow, extra items per lens)
 ├── config.yaml     # runner / router / commit / backlog / delegate_implementation
-└── findings.md     # retro の記録
+└── findings.md     # the retro record
 ```
 
-`init` は最後に、これを個人用にするか（`.git/info/exclude` に足す案を出す）、チームで共有するか（コミットする）を聞く。
-どちらにするかはユーザーが決め、`init` は Git の設定を自分では変えない。
+At the end, `init` asks whether to keep this personal (it proposes adding it to `.git/info/exclude`) or to share it with the team (commit it).
+The user decides which, and `init` does not change the Git settings itself.
 
-## 入口と手順
+## Entries and procedures
 
-自動起動を止める設定は、モデルがスキルを呼ぶこと自体を止める。そのため、スキルからスキルは呼ばない。
-**入口のスキル**はユーザーが呼び、**手順**（`procedures/*.md`）をファイルとして読んで実行する。`tdd-cycle` も、各段階の手順を読んで順に実行する。
+The setting that stops auto-invocation stops the model from calling the skill at all. So a skill does not call a skill.
+The **entry skills** are called by the user, and they read the **procedures** (`procedures/*.md`) as files and run them. `tdd-cycle` also reads the procedure of each stage and runs them in order.
 
-| 入口のスキル | 自動起動 | 読む手順 | 書き込み | コミット |
+| Entry skill | Auto-invocation | Procedures read | Writes | Commit |
 |---|---|---|---|---|
-| go | 不可 | discipline、route と選んだ入口の手順 | 選んだ入口に従う | 選んだ入口に従う |
-| init | 不可 | init | `.codence/` だけ | 不可 |
-| review | 不可 | discipline、lenses/* | 不可（読むだけ） | 不可 |
-| retro | 不可 | retro | findings.md だけ | 不可 |
-| tdd-plan | 不可 | discipline、plan | 計画ファイルだけ | 不可 |
-| tdd-cycle | 不可 | discipline、accept / red / green / refactor / commit | 可 | `commit` 設定に従う |
-| tdd-accept 〜 tdd-commit | 不可 | discipline と該当の 1 つ | 可 | tdd-commit だけ `commit` 設定に従う |
+| go | Not allowed | discipline, route and the procedures of the chosen entry | Follows the chosen entry | Follows the chosen entry |
+| init | Not allowed | init | `.codence/` only | Not allowed |
+| review | Not allowed | discipline, lenses/* | Not allowed (read-only) | Not allowed |
+| retro | Not allowed | retro | findings.md only | Not allowed |
+| tdd-plan | Not allowed | discipline, plan | The plan file only | Not allowed |
+| tdd-cycle | Not allowed | discipline, accept / red / green / refactor / commit | Allowed | Follows the `commit` setting |
+| tdd-accept to tdd-commit | Not allowed | discipline and the one that applies | Allowed | Only tdd-commit follows the `commit` setting |
 
-- Claude: 入口のスキルに `disable-model-invocation: true`。説明文がモデルに渡らないことは公式に記載されている（フェーズ 1 で bench でも確かめる）。
-- Codex: `skills/<skill>/agents/openai.yaml` の `policy.allow_implicit_invocation: false`。公式に確認できるのは、暗黙の起動が止まり、明示の `$skill` は通ることまで。説明文が渡らないかは未確認（フェーズ 1 で測る）。
-- 自動起動を止めた入口の説明文は、両ツールとも固定費にならなかった（フェーズ 1 の実測）。段階ごとの入口（tdd-accept 〜 tdd-commit）は残す。
+- Claude: `disable-model-invocation: true` on the entry skills. It is officially documented that the description is not passed to the model (also checked with the bench in phase 1).
+- Codex: `policy.allow_implicit_invocation: false` in `skills/<skill>/agents/openai.yaml`. What can be confirmed officially is only that implicit invocation stops and an explicit `$skill` goes through. Whether the description is not passed is unconfirmed (measured in phase 1).
+- The descriptions of entries with auto-invocation stopped were not a fixed cost in either tool (measured in phase 1). The per-stage entries (tdd-accept to tdd-commit) stay.
 
-### 手順の見つけ方 / Locating procedures
-インストールされたプラグインはツールのキャッシュに置かれ、呼び出すのは別のプロジェクトになる。入口のスキルが `procedures/` を
-相対パスで書くと、呼び出したプロジェクトの中を探してしまうおそれがある。
+### Locating procedures
+An installed plugin is placed in the tool's cache, and it is called from a different project. If an entry skill writes `procedures/`
+as a relative path, it may search inside the calling project.
 
-- **入口のスキルは、プラグインの根元を基準にした絶対パスで手順を読む。** Claude は `${CLAUDE_PLUGIN_ROOT}`。Codex は読み込まれた `SKILL.md` の場所を基準にする方法を、フェーズ 1 の検証で決める。
-- これは「持ち運べるための約束」1 の例外で、**入口のスキルのパスの行だけ**に許す。手順・観点・例の本文は、根元からの相対パスで互いを指す（`lenses/structure.md` など）。入口が根元のパスを最初に示す。
+- **An entry skill reads the procedures by an absolute path based on the plugin root.** For Claude this is `${CLAUDE_PLUGIN_ROOT}`. For Codex, the way to base it on the location of the loaded `SKILL.md` is decided in the phase 1 verification.
+- This is an exception to promise 1 of "Promises for portability", and it is allowed **only on the path line of an entry skill**. The text of the procedures, lenses and examples point to each other by paths relative to the root (`lenses/structure.md` and so on). The entry states the root path first.
 
-## 動く条件
+## Conditions for running
 
-`profile.md` があるかどうかは、ツールが有効・無効を切り替えるスイッチではない。**呼ばれたスキルが、最初に確かめる条件**である（プラグインはどのプロジェクトでも読み込まれ、固定費は `profile.md` の有無で変わらない）。
+Whether `profile.md` exists is not a switch by which the tool turns the kit on or off. It is **the condition the called skill checks first** (the plugin is loaded in every project, and the fixed cost does not change with whether `profile.md` exists).
 
-- プロジェクトの根元は `git rev-parse --show-toplevel`。worktree では、その worktree の根元を使う（worktree ごとに `profile.md` が要る）。Git 管理外なら現在のディレクトリ。
-- サブディレクトリで呼ばれても、根元の `profile.md` を使う。モノレポの中の複数プロジェクトには、今は対応しない。
-- `profile.md` がない → `init` を案内して止まる（`init` 自身は除く）。
-- `profile.md` か `config.yaml` が読めない、または必須の項目が欠けている → どこが足りないかを示して止まる。推測で補わない。
+- The project root is `git rev-parse --show-toplevel`. In a worktree, use the root of that worktree (each worktree needs a `profile.md`). Outside Git, the current directory.
+- Even when called in a subdirectory, use the `profile.md` at the root. Multiple projects inside a monorepo are not supported for now.
+- No `profile.md` → point to `init` and stop (except `init` itself).
+- `profile.md` or `config.yaml` cannot be read, or a required item is missing → show what is missing and stop. Do not fill it in by guessing.
 
-## 配布
+## Distribution
 
-| 使い方 | Claude Code | Codex |
+| Use | Claude Code | Codex |
 |---|---|---|
-| 自分がすべてのプロジェクトで使う | marketplace を追加し、ユーザー単位でインストール | `codex plugin marketplace add RSaiga/codence` → `codex plugin add codence@<marketplace 名>` |
-| キットを開発する | `claude --plugin-dir <ローカルのチェックアウト>`。ローカルのパスの marketplace でも、根元は元のフォルダを指す（キャッシュのコピーは使われない。gitignore したファイルもコピーされる） | ローカルのパスを marketplace に追加 |
-| 更新 | `claude plugin marketplace update <名前>` → `claude plugin update <plugin>@<名前>` → 再起動（marketplace の更新だけでは本体は変わらない。古い版のフォルダはキャッシュに残る） | `codex plugin marketplace upgrade <名前>` だけで本体も入れ替わる（確認済み） |
-| チームで揃える | プロジェクト単位のインストール（設定ファイルに 1 行）。その場合、`.codence/` 以外にも設定ファイルが 1 つ変わる | `.codex/config.toml` での有効化。同上 |
+| I use it in all my projects | Add the marketplace and install per user | `codex plugin marketplace add RSaiga/codence` → `codex plugin add codence@<marketplace name>` |
+| Developing the kit | `claude --plugin-dir <local checkout>`. With a local-path marketplace too, the root points to the original folder (the cache copy is not used. Gitignored files are copied as well) | Add the local path to the marketplace |
+| Update | `claude plugin marketplace update <name>` → `claude plugin update <plugin>@<name>` → restart (updating the marketplace alone does not change the plugin itself. The folder of the old version stays in the cache) | `codex plugin marketplace upgrade <name>` alone also replaces the plugin itself (confirmed) |
+| Aligning a team | Per-project install (one line in a settings file). In that case, one settings file changes besides `.codence/` | Enabling it in `.codex/config.toml`. Same as left |
 
-- bench の記録には、キットのコミットを必ず残す。
+- The bench record always keeps the kit's commit.
 
-## 持ち運べるための約束
+## Promises for portability
 
-1. **本文（`procedures/`、`lenses/`、`examples/`、`templates/`、入口のスキルの本文）にはツール固有の語を書かない。** パス（`.claude/` など）やツール名を書かない。例外は、入口のスキルでプラグインの根元を得る行だけ（「手順の見つけ方」）。
-2. **ツール固有の設定は、そのツールだけが読む場所に置く。** `.claude-plugin/`、`.codex-plugin/`、`agents/`（Claude）、`skills/<skill>/agents/openai.yaml`（Codex）、入口のスキルの frontmatter のうちツール固有のキー。frontmatter に置くキーは、ほかのツールが無視することを確かめてから置く。
-3. **サブエージェントは「あれば使う」。** 起動できないツールでは `runner: inline`（同じ文脈で順に実行）にする。ただし inline では、すでに見た実装や結論を忘れられないので、**「結論を渡さない」レビューの代わりにはならない。** inline は独立性の弱い代わりの方式として、別に評価する（acceptance には使わない）。
+1. **Do not write tool-specific words in the body text (`procedures/`, `lenses/`, `examples/`, `templates/`, the body of the entry skills).** Do not write paths (`.claude/` and so on) or tool names. The only exception is the line in an entry skill that gets the plugin root ("Locating procedures").
+2. **Put tool-specific settings where only that tool reads them.** `.claude-plugin/`, `.codex-plugin/`, `agents/` (Claude), `skills/<skill>/agents/openai.yaml` (Codex), and the tool-specific keys in the frontmatter of the entry skills. Put a key in the frontmatter only after confirming that the other tools ignore it.
+3. **Subagents are "used if available".** In a tool that cannot start them, use `runner: inline` (run in order in the same context). But inline cannot forget the implementation and conclusions it has already seen, so **it is not a substitute for a review that "is not handed the conclusion".** Inline is evaluated separately, as an alternative method with weaker independence (not used for acceptance).
 
-付録: 他のツールの状況（2026-11 の調査）。Agent Skills は 2025-12-18 にオープンな規格として公開され、
-GitHub Copilot、Gemini CLI、Cursor なども `SKILL.md` を読むという報告がある（数は資料によって 32〜44）。
-規格が決めているのはファイルの形式だけで、置き場所や起動の設定はツールごとに違う。`allowed-tools` は実験的。
-出典の多くは第三者の記事なので、対応を決めたときに各ツールの docs で確かめる。
+Appendix: the state of other tools (surveyed 2026-11). Agent Skills was published as an open standard on 2025-12-18,
+and there are reports that GitHub Copilot, Gemini CLI, Cursor and others also read `SKILL.md` (the count is 32–44 depending on the material).
+The standard only defines the file format; the location and the invocation settings differ per tool. `allowed-tools` is experimental.
+Most of the sources are third-party articles, so we check each tool's docs when we decide to support it.
 
-## 規律の優先順位
-1. ユーザーのその場の指示
-2. `config.yaml`（例: `commit: never` なら、`tdd-commit` を呼ばれてもコミットせず、コミットの案を出して止まる）
-3. プロジェクトのルール（`profile.md` が指すもの）
-4. キットの規律
+## Priority of the disciplines
+1. The user's instruction at that moment
+2. `config.yaml` (example: with `commit: never`, even if `tdd-commit` is called, do not commit; propose the commit and stop)
+3. The project's rules (what `profile.md` points to)
+4. The kit's discipline
 
-`on-request` は「`tdd-commit` か `tdd-cycle` を明示的に呼んだことをコミットの依頼とみなす」。
+`on-request` means "explicitly calling `tdd-commit` or `tdd-cycle` is taken as a request to commit".
 
-### 観点チェックのあとの処理
-- 観点チェックの最中は、書き手も止まる。すべての観点が同じ差分（同じコミットか同じ作業ツリーのハッシュ）を読む。
-- acceptance の「満たさない」→ その約束を RED に戻す（落ちるテストを 1 本書くところから）。
-- security と concurrency の確信度「高」→ 正しさの問題として RED に戻す。「中」「低」→ 報告し、ユーザーが判断する。
-- structure → refactor の手順で 1 つずつ直す。
-- 直したら、指摘を出した観点だけをもう一度かける（最大 2 回。収まらなければ止まって報告する）。
+### What happens after a lens check
+- During a lens check, the writer also stops. All lenses read the same diff (the same commit or the same working-tree hash).
+- acceptance says "not met" → return that promise to RED (starting from writing one failing test).
+- security and concurrency with confidence "high" → return to RED as a correctness problem. "medium" or "low" → report, and the user decides.
+- structure → fix one at a time with the refactor procedure.
+- After fixing, run only the lens that raised the finding once more (2 times at most. If it does not settle, stop and report).
 
-## 観点チェックの共通の作り
-- **読むだけ。** 書くのは常に 1 人。読むだけの観点は並列に起動してよい。
-- **結論を渡さない。** acceptance には実装の説明を渡さない。
-- **返し方を固定する。** `findings:`（ファイル:行、観点、確信度、次の手）と、最後に `## LENS CLEAN` か `## LENS FINDINGS n`。
-- **サンプルの優先順。** ① プロファイルが指す実物のファイル → ② プロジェクトのルールに書いたコード片 → ③ 言語パック。
-- **runner。** `claude`（サブエージェント、model 指定可）／`codex`（`codex exec --ephemeral --sandbox read-only`）／`inline`（上の約束 3 の制限つき）。
+## How lens checks are built (common)
+- **Read only.** There is always exactly one writer. Read-only lenses may be started in parallel.
+- **Do not hand over the conclusion.** Do not give acceptance an explanation of the implementation.
+- **Fix the return format.** `findings:` (file:line, lens, confidence, next move), and at the end `## LENS CLEAN` or `## LENS FINDINGS n`.
+- **Priority of samples.** (1) the real files the profile points to → (2) code snippets written in the project's rules → (3) the language pack.
+- **runner.** `claude` (subagent, model can be specified) / `codex` (`codex exec --ephemeral --sandbox read-only`) / `inline` (with the limits of rule 3 above).
 
-security と concurrency の汎用項目（たたき台）:
-- security: 認可、テナント分離、入力の境界、エラーで内部情報を漏らさない、秘密情報、外部入力を使ったクエリやコマンドの組み立て、Webhook の署名検証。
-- concurrency: 確認してから実行するまでの競合、冪等性（Webhook・リトライ）、トランザクションの範囲と分離レベル、複数インスタンス（キャッシュ、cron の二重実行、ローカルファイル）、プロセス全体で共有する状態、async の途中キャンセル、リアルタイム同期の後勝ち、テストの並列実行で共有するもの。
+Generic items for security and concurrency (first draft):
+- security: authorization, tenant isolation, input boundaries, not leaking internal information in errors, secrets, building queries or commands from external input, Webhook signature verification.
+- concurrency: races between checking and acting, idempotency (Webhooks, retries), transaction scope and isolation level, multiple instances (caches, cron running twice, local files), process-wide shared state, async cancellation midway, last-write-wins in real-time sync, things shared by tests running in parallel.
 
 ## bench
 
-### 測り方（`bench/run.sh`）
-- 毎回、導入先を固定コミットで複製し直し、同じパスで実行する。作業場所は `BENCH_ROOT` の下だけで、目印のファイルがあるディレクトリしか消さない。元のリポジトリと結果の保存先を含むパスは拒否する。
-- `claude -p --output-format stream-json --verbose --no-session-persistence --strict-mcp-config --setting-sources project,local --model --effort`。ユーザー単位の設定とプラグインは読み込ませない（比べる版は `--plugin-dir` で渡す）。
-- **許可は課題の引数で固定する。** 複製は信頼済みのフォルダではないので、導入先の `settings.json` の許可は無視される。課題ごとに `--permission-mode` と `--allowedTools` を渡し、比べる版で同じものを使う。必ず確認を求められる形（`$(...)`、`cd … && git …`）の拒否は失敗に数えない（`criteria.md`）。
-- 1 回ごとに記録する: 導入先のコミット、**キットのコミット**（未コミットの変更があれば `-dirty`）、実際に渡した引数、`init` に出る CLI の版・モデル・プラグイン・スキルの数・エージェント、終了コード、トークンの 4 分類、総額とモデル別の額、`subagent_stats`、権限で拒否された回数、往復の回数、時間。
-- 費用の 4 分類（通常の入力、キャッシュへの書き込み 5 分と 1 時間、キャッシュからの読み込み、出力）は、日付つきの料金表（`bench/prices.json`）があるときだけ計算する。ないときは CLI の総額だけを記録する。
-- 比べる案の順番は、回ごとに AB と BA を入れ替える。1 回目（キャッシュなし）と 2 回目以降を分けて見る。
-- **サブエージェントの分:** `subagent_stats` と `modelUsage` が子の分を含むかを、サブエージェントを 1 つだけ起動する実行で検算する。
-- **サイクルの費用:** セッションの総額ではなく、サイクルの始めと終わりの差分。振り返り・router・やり直しの分も含める。今の bench は CLI の 1 回の実行の総額しか取れないので、測り方はフェーズ 2a で作る。
-- Codex は `codex exec --json` の使用量を別の列で記録する。
-- 課題の setup（差分を当てるスクリプト）は、bench の複製の中でだけ動かす。本物の作業ツリーで試さない。
+### How to measure (`bench/run.sh`)
+- Every time, clone the target project again at a fixed commit and run at the same path. The work area is only under `BENCH_ROOT`, and only directories that contain the marker file are deleted. Paths that contain the original repository or the place where results are saved are rejected.
+- `claude -p --output-format stream-json --verbose --no-session-persistence --strict-mcp-config --setting-sources project,local --model --effort`. User-level settings and plugins are not loaded (the variant being compared is passed with `--plugin-dir`).
+- **Permissions are fixed by the task's arguments.** The clone is not a trusted folder, so the permissions in the target project's `settings.json` are ignored. Pass `--permission-mode` and `--allowedTools` per task, and use the same ones for the variants being compared. Denials of forms that always ask for confirmation (`$(...)`, `cd … && git …`) are not counted as failures (`criteria.md`).
+- Record for each run: the target project's commit, **the kit's commit** (`-dirty` if there are uncommitted changes), the arguments actually passed, the CLI version, model, plugins, number of skills and agents shown in `init`, the exit code, the 4 token categories, the total amount and the amount per model, `subagent_stats`, the number of permission denials, the number of turns, and the time.
+- The 4 cost categories (normal input, cache writes for 5 minutes and 1 hour, cache reads, output) are calculated only when there is a dated price table (`bench/prices.json`). When there is none, only the CLI's total amount is recorded.
+- The order of the options being compared is swapped between AB and BA on each round. Look at the 1st run (no cache) and the 2nd and later runs separately.
+- **The subagent share:** check whether `subagent_stats` and `modelUsage` include the children's share, with a run that starts exactly one subagent.
+- **Cost of a cycle:** not the session total, but the difference between the start and the end of the cycle. Include the share of the retro, the router and redos. The current bench can only get the total of one CLI run, so the way to measure this is built in phase 2a.
+- For Codex, record the usage from `codex exec --json` in a separate column.
+- A task's setup (the script that applies a diff) is run only inside the bench clone. Do not try it in the real working tree.
 
-### 判定（`bench/grade.sh`）
-- 採点の前に、終了コードが 0、`result` があり `is_error` でない、`subtype` が success、回答が空でない、を確かめる。満たさない実行は `run_error` として、品質の結果とは別に数える。
-- 指摘は見出しの行から「名前」と「場所」を取り出し、期待する名前と場所の**組**で照合する（「〜はない」と書いただけでは合格しない）。問題のない差分では、指摘が 0 件であることを求める。
-- **起動しないこと**は最終回答ではなく stream で採点する。スキルの呼び出し（名前空間つきの実際の名前）とファイルの読み込み（インストール先の `procedures/`・`lenses/`）が 1 件もないこと。あわせて `init` にプラグインが載っていることを確かめ、読み込まれていないせいで合格になるのを防ぐ（フェーズ 1 で `grade.sh` に足す）。
-- TDD の課題では、生成されたコードのテストの結果も採点する（フェーズ 0 で作る）。あわせて、**会話の記録から順番を採点する**: テストを走らせて落ちたのを見てから実装を変え、そのあと同じテストが通る。リストが新しい置き場で完了していること、コミットが `commit` の設定どおりであることも合否に入れる（フェーズ 2a で足す）。
-- n=3 は**当たりを付けるための探索**。採用を決めるときは、差が小さい比較だけ回数を増やす。
-- 課題の種類: 小さな機能の TDD、わざとバグを入れた差分（観点ごと）、問題のない差分、止まるべき課題、関係ない依頼（勝手に起動しないか）。評価用に、調整に使わない課題を分けておく。
-- **採用の基準（測る前に `bench/criteria.md` に書く）:** 重大な見逃しが増えない、検出率の低下が許容値以内、誤検出の増加が許容値以内、費用が許容値以上下がる。許容値はフェーズ 0 の基準値を見て決める。
+### Grading (`bench/grade.sh`)
+- Before grading, check that the exit code is 0, that there is a `result` and it is not `is_error`, that `subtype` is success, and that the answer is not empty. A run that does not meet these is counted as `run_error`, separately from the quality results.
+- For findings, extract the "name" and the "place" from the heading line and match them as a **pair** of expected name and place (just writing "there is no ..." does not pass). For a diff with no problems, require 0 findings.
+- **Not starting** is graded on the stream, not on the final answer. There must be not a single skill invocation (the actual namespaced name) and not a single file read (`procedures/` and `lenses/` at the install location). Also check that the plugin appears in `init`, to prevent a pass caused by it not being loaded (added to `grade.sh` in phase 1).
+- For TDD tasks, also grade the test results of the generated code (built in phase 0). In addition, **grade the order from the conversation record**: a test is run and seen to fail, then the implementation is changed, and after that the same test passes. Also include in pass/fail that the list is completed in the new location and that the commits follow the `commit` setting (added in phase 2a).
+- n=3 is **an exploration to get a rough idea**. When deciding on adoption, increase the number of runs only for comparisons where the difference is small.
+- Kinds of task: TDD of a small feature, a diff with a bug put in on purpose (per lens), a diff with no problems, a task where it should stop, an unrelated request (does it start on its own?). For evaluation, set aside tasks that are not used for tuning.
+- **Adoption criteria (written in `bench/criteria.md` before measuring):** serious misses do not increase, the drop in detection rate is within the tolerance, the increase in false positives is within the tolerance, the cost goes down by the tolerance or more. The tolerances are decided after looking at the phase 0 baseline.
 
-## 進める順番（どこで止めても使える順）
+## Order of work (an order that is usable wherever you stop)
 
-各フェーズの前に計画を Codex にレビューさせる。各フェーズの完了の判定は、**必須の課題・品質と費用の基準・残す証拠**の 3 つで書く。
+Before each phase, have Codex review the plan. The completion check of each phase is written as 3 things: **required tasks, quality and cost criteria, evidence to keep**.
 
-### フェーズ 0 — 最小の bench と、旧版の基準値（完了）
-- 済: `run.sh`、`grade.sh`（Codex レビュー第 2 回の 8〜12 を反映）、`bench/tests/flow.sh`（偽の CLI での通し）、サブエージェントの分の検算（一致）、structure の課題 2 本と TDD の課題 1 本（`check.sh` で複製の状態を採点）、旧版の基準値（3 本とも 3/3）、`bench/criteria.md`。
-- フェーズ 1 に持ち越す気づき: 未信頼の複製ではプロジェクトの許可が無視されるので、bench は許可を引数で固定する。`~/.claude/` の下はヘッドレスでは編集できないので、状態は導入先の `.codence/` に置く。構造の課題でキャッシュへの書き込みが毎回約 3.5 万トークンある原因を調べる。
-- **完了の判定:**
-  - 必須の課題: structure の 2 本と TDD の 1 本を、旧版で各 3 回。
-  - 基準: 3 本とも `run_error` が 0 件。サブエージェントの分の検算が合っている。
-  - 証拠: `bench/local/results/results.jsonl`、ばらつき（費用の最小・最大）、`bench/criteria.md`。
+### Phase 0 — a minimal bench and the old version's baseline (done)
+- Done: `run.sh`, `grade.sh` (reflecting items 8–12 of the 2nd Codex review), `bench/tests/flow.sh` (an end-to-end pass with a fake CLI), the check of the subagent share (it matches), 2 structure tasks and 1 TDD task (`check.sh` grades the state of the clone), the old version's baseline (3/3 on all 3), `bench/criteria.md`.
+- Observations carried over to phase 1: in an untrusted clone the project's permissions are ignored, so the bench fixes permissions by arguments. Things under `~/.claude/` cannot be edited headless, so state is placed in the target project's `.codence/`. Investigate why the structure tasks have about 35k tokens of cache writes every time.
+- **Completion check:**
+  - Required tasks: the 2 structure tasks and the 1 TDD task, 3 runs each with the old version.
+  - Criteria: 0 `run_error` on all 3. The check of the subagent share matches.
+  - Evidence: `bench/local/results/results.jsonl`, the spread (minimum and maximum cost), `bench/criteria.md`.
 
-### フェーズ 1 — 配布の検証と、Claude のプラグインの最小版（完了）
-進める順: ① 配布の検証 → ② 固定費と説明文の測定 → ③ 最小版の中身 → ④ 判定。①で前提が崩れたら、ここで計画を直す。
+### Phase 1 — verifying distribution, and a minimal version of the Claude plugin (done)
+Order of work: (1) verify distribution → (2) measure the fixed cost and the descriptions → (3) contents of the minimal version → (4) the check. If the assumptions break at (1), fix the plan here.
 
-- **① 配布の検証**（最小のプラグイン = 入口のスキル 1 つと手順 1 つ。手順の中に版の目印を書く）。Claude と Codex の両方で:
-  - **手順が見つかる:** チェックアウトの外のプロジェクトから入口を呼び、インストール先の手順と、その手順が指す `lenses/` の 1 ファイルを読める（「手順の見つけ方」）。
-  - **入れて呼べる:** marketplace の追加 → インストール → 明示の呼び出し。Git 経由とローカルのパスの両方。
-  - **更新される:** 版 A を入れたあと、manifest の `version` と手順の目印を変えた版 B を配る。カタログの更新、本体の更新、新しいセッションで B の目印が読まれる、までを記録する。
-  - **自動起動が止まる（必須）:** 関係ない依頼で入口が起動しない。Claude は `disable-model-invocation: true`、Codex は `policy.allow_implicit_invocation: false`。
-  - スキル名の表示（`ad-` を残すか）、Codex の marketplace の形式。
-  - bench の `kit` はチェックアウトの HEAD なので、読み込まれたコピーの版とは限らない。比べるときは、回答か転記に出る手順の目印でも版を確かめる。
-- **② 固定費と説明文の測定（調査。合否の条件にしない）:**
-  - 旧版の structure の課題で、キャッシュへの書き込みが毎回約 3.5 万トークンあった。`init` と転記から、実行ごとに変わる部分を探す。bench の側（日時、パス、セッション ID）と分かれば bench を直し、**旧版も回し直す**（`criteria.md`）。分からなければ、未解明として記録し、条件を揃えた繰り返しで比べる。
-  - 説明文が渡るか: 同じ関係ない依頼で、プラグインなし／自動起動を止めた版／止めない版の入力トークンを比べる。差が見えるよう、長い目印の説明文を使う。結論は「仕様上の保証」と「実測で見えた差」に分けて書く。
-- **③ 最小版の中身:** `init`、`review`、`lenses/structure.md`（カタログはプロジェクトのリファクタリング規約）、`retro` の最小版（意図と結果、止まった箇所）、`procedures/discipline.md` の最小版。
-  - フェーズ 1 で必須にする設定は最小にする。`profile.md`: プロジェクトのリファクタリング規約の場所。`config.yaml`: `runner: inline`（旧版も inline なので条件を揃える。サブエージェントとの比較はフェーズ 4）、`lenses: [structure]`、`commit`。`router` などの後のフェーズの項目は、そのフェーズで足す。
-- **④ 完了の判定:**
-  - 必須の課題（bench）: フェーズ 0 の structure の 2 本と、**調整に使わない評価用の structure の課題 1 本**を、旧版と新しい版で各 3 回（AB/BA）。1 回でも不合格なら両方を 6 回に増やす（`criteria.md`）。関係ない依頼で起動しないことの課題 1 本（stream で採点）。新しい版の `install.sh` は、複製に `profile.md` と `config.yaml` を置く（中身は `bench/local/`）。
-  - 必須の課題（機能の確認、各 1 回）: `profile.md` がない → `init` を案内して止まる。`config.yaml` の必須項目が欠けている → 足りない項目を示して止まる。サブフォルダと worktree から呼ぶ → その根元の `profile.md` を使う。`init` が作るのは `.codence/` の中だけ。`retro` が書くのは `findings.md` だけ。`review` の前後で、HEAD・作業ツリー・ignore されたファイルが変わらない。
-  - 基準: `criteria.md` の採用の基準。機能の確認がすべて通る。個人用にするための除外の追加は、ユーザーが行う手順として案内だけする。
-  - 証拠: 両ツールの検証の記録（実行したコマンドと出力）、②の測定と結論、bench の結果、機能の確認の記録。
+- **(1) Verifying distribution** (the minimal plugin = 1 entry skill and 1 procedure. A version marker is written inside the procedure). On both Claude and Codex:
+  - **The procedure is found:** call the entry from a project outside the checkout, and it can read the procedure at the install location and the 1 file in `lenses/` that the procedure points to ("Locating procedures").
+  - **It can be installed and called:** add the marketplace → install → explicit invocation. Both via Git and by a local path.
+  - **It gets updated:** after installing version A, distribute version B with the manifest's `version` and the procedure's marker changed. Record everything up to: updating the catalog, updating the plugin itself, and version B's marker being read in a new session.
+  - **Automatic invocation is stopped (required):** the entry does not start on an unrelated request. Claude uses `disable-model-invocation: true`; Codex uses `policy.allow_implicit_invocation: false`.
+  - How skill names are displayed (whether to keep `ad-`), and the format of the Codex marketplace.
+  - The bench's `kit` is the checkout's HEAD, so it is not necessarily the version of the copy that was loaded. When comparing, also confirm the version by the procedure's marker that appears in the answer or the transcript.
+- **(2) Measuring the fixed cost and the descriptions (an investigation. Not a pass/fail condition):**
+  - In the old version's structure tasks, there were about 35k tokens of cache writes every time. From `init` and the transcript, look for the part that changes per run. If it turns out to be on the bench side (date and time, paths, session ID), fix the bench and **rerun the old version too** (`criteria.md`). If it does not, record it as unexplained and compare with repetitions under matched conditions.
+  - Whether the descriptions are passed: for the same unrelated request, compare the input tokens with no plugin / the variant with automatic invocation stopped / the variant without stopping it. Use a long marker description so that the difference is visible. Write the conclusion split into "guaranteed by the spec" and "difference seen in measurement".
+- **(3) Contents of the minimal version:** `init`, `review`, `lenses/structure.md` (the catalog is the project's refactoring rules), a minimal version of `retro` (intent and result, places where it stopped), a minimal version of `procedures/discipline.md`.
+  - Keep the settings required in phase 1 to a minimum. `profile.md`: the location of the project's refactoring rules. `config.yaml`: `runner: inline` (the old version is also inline, so conditions are matched. The comparison with subagents is phase 4), `lenses: [structure]`, `commit`. Items for later phases such as `router` are added in those phases.
+- **(4) Completion check:**
+  - Required tasks (bench): the 2 structure tasks from phase 0 and **1 evaluation structure task not used for tuning**, 3 runs each with the old version and the new version (AB/BA). If even 1 run fails, increase both to 6 runs (`criteria.md`). 1 task for not starting on an unrelated request (graded on the stream). The new version's `install.sh` places `profile.md` and `config.yaml` in the clone (the contents are in `bench/local/`).
+  - Required tasks (functional checks, 1 run each): no `profile.md` → it points to `init` and stops. Required items of `config.yaml` are missing → it shows the missing items and stops. Called from a subfolder and from a worktree → it uses the `profile.md` at that root. `init` creates things only inside `.codence/`. `retro` writes only `findings.md`. HEAD, the working tree and ignored files do not change before and after `review`.
+  - Criteria: the adoption criteria in `criteria.md`. All functional checks pass. Adding an exclusion to make it personal is only presented as a step the user performs.
+  - Evidence: the verification records for both tools (commands run and their output), the measurement and conclusion of (2), the bench results, the records of the functional checks.
 
-- **① の結果（2026-11-05、Claude Code 2.1.318、codex-cli 0.166.0）:** 使い捨ての Git リポジトリを 127.0.0.1 の HTTP で配って確かめた（GitHub 経由は push のあと）。
-  | 項目 | Claude | Codex |
+- **Results of (1) (2026-11-05, Claude Code 2.1.318, codex-cli 0.166.0):** verified by serving a throwaway Git repository over HTTP on 127.0.0.1 (via GitHub comes after the push).
+  | Item | Claude | Codex |
   |---|---|---|
-  | Git から入れる | 通る（smart HTTP。dumb HTTP は shallow clone のため不可。`file://` は不可） | 通る（dumb HTTP でも可） |
-  | 根元の `source: "./"` | 通る | 通る（marketplace は `.agents/plugins/marketplace.json`） |
-  | 別のプロジェクトから手順とレンズを読む | 通る。`${CLAUDE_PLUGIN_ROOT}` がキャッシュのコピーを指す | 通る。置き換えは無いが、「この SKILL.md の 2 つ上」の書き方で、キャッシュのコピーを読んだ |
-  | 明示の呼び出し | `/codence:ad-probe` | `$codence:ad-probe`（名前空間が要る。`$ad-probe` では一覧に無く、モデルがファイルを検索した） |
-  | 更新して新しいセッションで版 B が読まれる | 通る（2 段階、上の「配布」） | 通る |
-  | 自動起動を止めたときの説明文の費用（説明文 400 語、簡単な依頼の入力トークン） | プラグインなしと同じ（25,705）。止めないと +624 | プラグインなしと同じ（15,051）。止めないと +258 |
-  - 止めたスキルは、両ツールともモデルのスキル一覧に載らない。ただし依頼文でキットの名前を出すと、モデルが設定ディレクトリを検索して見つけることがある（Codex で観測）。
-  - `-c 'plugins."<id>".enabled=false'` は Codex の `exec` では効かなかった。比べるときは、プラグインを外した状態を基準にする。
-  - `claude plugin details` が常時の費用の見積もり（~46 tok）を出すが、実測では 0 だった。見積もりではなく実測で判断する。
-  - **GitHub 経由（2026-11-06、`490b219`）:** `claude plugin marketplace add RSaiga/codence` → `claude plugin install codence@codence`、`codex plugin marketplace add RSaiga/codence` → `codex plugin add codence@codence` で入った。設定のないプロジェクトから `review` を呼ぶと、両ツールともキャッシュのコピー（0.0.1）の手順を読み、`init` を案内して止まった。
-  - **結論:** 両ツールとも、根元をプラグインにした配布が成り立つ。入口のスキルの数は、自動起動を止めれば固定費にならない（段階ごとの入口を残しても費用はかからない）。
+  | Install from Git | Works (smart HTTP. dumb HTTP does not work because of the shallow clone. `file://` does not work) | Works (dumb HTTP also works) |
+  | `source: "./"` at the root | Works | Works (the marketplace is `.agents/plugins/marketplace.json`) |
+  | Read the procedure and the lens from another project | Works. `${CLAUDE_PLUGIN_ROOT}` points to the cached copy | Works. There is no substitution, but with the wording "2 levels above this SKILL.md" it read the cached copy |
+  | Explicit invocation | `/codence:ad-probe` | `$codence:ad-probe` (the namespace is needed. With `$ad-probe` it was not in the list, and the model searched for the file) |
+  | After updating, version B is read in a new session | Works (2 steps, see "Distribution" above) | Works |
+  | Cost of the description when automatic invocation is stopped (400-word description, input tokens of a simple request) | Same as with no plugin (25,705). +624 when not stopped | Same as with no plugin (15,051). +258 when not stopped |
+  - On both tools, a stopped skill does not appear in the model's skill list. However, if the request text mentions the kit's name, the model may search the settings directory and find it (observed on Codex).
+  - `-c 'plugins."<id>".enabled=false'` had no effect in Codex's `exec`. When comparing, use the state with the plugin removed as the baseline.
+  - `claude plugin details` prints an estimate of the always-on cost (~46 tok), but the measured value was 0. Judge by measurement, not by the estimate.
+  - **Via GitHub (2026-11-06, `490b219`):** installed with `claude plugin marketplace add RSaiga/codence` → `claude plugin install codence@codence`, and `codex plugin marketplace add RSaiga/codence` → `codex plugin add codence@codence`. When `review` was called from a project with no settings, both tools read the procedure in the cached copy (0.0.1), pointed to `init` and stopped.
+  - **Conclusion:** on both tools, distribution with the root as the plugin works. The number of entry skills does not become a fixed cost if automatic invocation is stopped (keeping an entry per stage costs nothing).
 
-- **② の結果（2026-11-05）:** キャッシュへの書き込みは、bench の不備ではなかった。システムプロンプトなどの前半（約 3.3 万）は、2 回目以降の実行では毎回キャッシュから読まれている。書き込みは会話の途中で足された内容で、次の 2 つだった。
-  - スキルが読んだ規約の本文（約 5.6k）。
-  - 導入先の、パスで対象を絞った規約。あるフォルダのファイルを初めて Read したときに差し込まれる（同じ 3 行を読んでも、バックエンドの下なら +33k、フロントエンドの下なら +17k、ルートなら +0.2k。Grep では差し込まれない）。
-  - モデルの出力とツールの ID は実行ごとに変わるので、2 往復目より後の内容は、実行をまたいでキャッシュを共有できない。
-  - **bench への影響:** 比べる版で同じだけかかるので、比較は公平。ただし、課題がどのフォルダを読むかで固定費が大きく変わる。課題の費用を比べるときは、同じ課題どうしに限る。
-  - **キットへの影響:** 観点がカタログを明示的に読むと、同じ規約がパスの差し込みでもう一度入ることがある（旧版の structure で約 5k の重複）。`profile.md` に「この規約は自動で差し込まれる」と書けるようにし、そのときは読まない（③で入れ、bench で確かめる）。
+- **Results of (2) (2026-11-05):** the cache writes were not a defect in the bench. The front part such as the system prompt (about 33k) is read from the cache every time from the 2nd run on. The writes were content added in the middle of the conversation, and were the following 2 things.
+  - The body of the rules that the skill read (about 5.6k).
+  - The target project's rules scoped by path. They are injected the first time a file in a given folder is Read (reading the same 3 lines gives +33k under the backend, +17k under the frontend, and +0.2k at the root. They are not injected by Grep).
+  - The model's output and the tool IDs change per run, so the content after the 2nd turn cannot share the cache across runs.
+  - **Effect on the bench:** the variants being compared pay the same amount, so the comparison is fair. However, the fixed cost changes greatly depending on which folders a task reads. When comparing task costs, compare only the same task with itself.
+  - **Effect on the kit:** when a lens reads the catalog explicitly, the same rules may come in a second time through the path injection (about 5k of duplication in the old version's structure). Make it possible to write "these rules are injected automatically" in `profile.md`, and do not read them in that case (put in at (3) and confirmed with the bench).
 
-- **④ の結果（2026-11-05、claude-opus-5-5、effort medium）:** 新しい版は 3 回調整した。調整は調整用の課題（dup / clean）だけで行った。
-  | 課題 | 旧版 | 新しい版（最終） |
+- **Results of (4) (2026-11-05, claude-opus-5-5, effort medium):** the new version was tuned 3 times. Tuning was done only with the tuning tasks (dup / clean).
+  | Task | Old version | New version (final) |
   |---|---|---|
-  | structure-dup（調整用） | 4/6、$0.125 | 6/6、$0.188（冷えた 1 回を除くと $0.162） |
-  | structure-clean（調整用） | 3/3、$0.272 | 3/3、$0.143 |
-  | structure-member-eval（評価用、6 回 AB/BA） | 6/6、$0.275（冷えた回を除くと $0.249） | 6/6、$0.192（同 $0.166）、**−30%** |
-  | 関係ない依頼 | — | 3/3（起動せず、手順を読まない） |
-  | 機能の確認 | — | 7/7 |
-  - 調整の中身: (1) `catalog_auto_loaded` は `false`。バックエンドのファイルを開くと、カタログ（5.7k）の代わりに約 35k の規約が入るため。(2) 周りは、ファイルを開かずに前後の行を付けた検索で確かめる。(3) 設定を読んだ次の往復で、観点・カタログ・差分をまとめて読む。確かめたいことを先に挙げ、検索は 1 往復にまとめる（追加は 1 往復まで）。
-  - 最初の評価用の課題（structure-envy-eval）は、(1)(2) の版で 6 回ずつ回した。品質は同じ（6/6）、費用は +20%（冷えた回を除くと +7%）で、往復が 9〜13 回と旧版の 4〜6 回より多かった。原因を調べるのにこの課題の中身を見たので、評価用から外し、(3) の確認には新しい評価用の課題を作った。
-  - 冷えた回（1 往復目の前半がキャッシュに無い回）は、書き込みが約 3 万〜4.5 万になるので見分けられる。
-  - **判定:** 評価用の課題で品質は同じ、費用は 15% 以上下がった（`criteria.md` の「改善」）。調整用の dup は旧版より高いが、旧版は 2/6 で指摘を落としている。
+  | structure-dup (tuning) | 4/6, $0.125 | 6/6, $0.188 ($0.162 excluding the 1 cold run) |
+  | structure-clean (tuning) | 3/3, $0.272 | 3/3, $0.143 |
+  | structure-member-eval (evaluation, 6 runs AB/BA) | 6/6, $0.275 ($0.249 excluding the cold runs) | 6/6, $0.192 ($0.166 likewise), **−30%** |
+  | Unrelated request | — | 3/3 (does not start, does not read the procedure) |
+  | Functional checks | — | 7/7 |
+  - What the tuning was: (1) `catalog_auto_loaded` is `false`. This is because opening a backend file brings in about 35k of rules instead of the catalog (5.7k). (2) The surroundings are checked with a search that includes the lines before and after, without opening the file. (3) In the turn right after reading the settings, read the lens, the catalog and the diff together. List what you want to check first, and put the searches into 1 turn (at most 1 additional turn).
+  - The first evaluation task (structure-envy-eval) was run 6 times each with the version that had (1) and (2). Quality was the same (6/6), cost was +20% (+7% excluding the cold runs), and it took 9–13 turns, more than the old version's 4–6. Because the contents of this task were looked at to investigate the cause, it was removed from the evaluation set, and a new evaluation task was made to confirm (3).
+  - A cold run (a run where the front part of the 1st turn is not in the cache) can be told apart because the writes are about 30k–45k.
+  - **Verdict:** on the evaluation task, quality is the same and cost went down by 15% or more ("improvement" in `criteria.md`). The tuning task dup costs more than the old version, but the old version missed the finding in 2/6.
 
-### フェーズ 2a — TDD の内側のループ（単層）の移植（完了）
-外側のループ（受け入れシナリオ）を使わない形で、red / green / refactor / commit と、単層の `tdd-cycle` を移す。**ここで止めても、不具合の修正や単体の粒度の TDD として使える。** 旧版はまだ外さない。
+### Phase 2a — porting the TDD inner loop (single layer) (done)
+Move red / green / refactor / commit and the single-layer `tdd-cycle`, in a form that does not use the outer loop (acceptance scenarios). **Even if we stop here, it can be used for bug fixes and for TDD at unit granularity.** The old version is not removed yet.
 
-- **移すもの:** `procedures/` の red・green・refactor・commit と、`tdd-cycle` の単層モード。入口のスキル（`tdd-red` 〜 `tdd-commit`、`tdd-cycle`）は薄く残す。
-- **リスト（キットの状態）の約束:**
-  - 置き場は導入先の `.codence/lists/`。ツールの設定ディレクトリとプラグインのキャッシュには書かない。
-  - 名前はブランチ（worktree ならその根元）ごとに 1 つ。別のブランチのリストを再開しない。見つからなければ、作るか止まるかをユーザーに聞く。
-  - リストはコミットに入れない（`tdd-commit` は対象のファイルを名指しでステージする）。
-  - リストを書けないときは止まって報告する（旧版では同じ条件で割れた）。
-- **承認と書き込みの範囲:** 「ユーザーの承認を待つ」「この段階で書いてよいファイル」を、ツールによらない言葉で手順に書く。プランモードや質問の道具などのツール固有の手段は、入口のスキルの側に置く（「持ち運べるための約束」2）。
-- **`config.yaml` に足す:** コミットメッセージの言語（旧版は 3 回中 2 回が日本語に割れた）。
-- **`profile.md` に足す（内側のループに要るものだけ）:** 単体の粒度のテストの置き場とお手本、走らせるコマンドと範囲、型の確認などの追加の確認、**最初が緑であることの例外**（既知の失敗はテストの名前と条件で書く。任意の失敗を見逃す許可にはしない）、git hooks がすること（lint・整形・ステージのし直し）。使わない項目は `none` と書ける。
-- **費用の規律:** 「互いに依存しない読み込みはまとめる」「まず検索、ファイルは要るものだけ開く」を `discipline.md` の共通の規律にする（今は観点だけ）。規約は一度読んだら読み直さない。
-- **bench の準備（実装の前に）:**
-  - `{review}` の置き換えを、入口の名前ごとの置き換え（`{cycle}` など）に広げる。課題の依頼文に旧版の名前を書かない。読み込まれたのが新しい版であることを stream で確かめる。
-  - 採点に、会話の記録からの順番（「判定」の節）と、リストの完了・コミットの方針を足す。
-  - 調整用の TDD の課題は `tdd-audit-months`。**評価用の TDD の課題を別に 1 本作り、調整には使わない。** 止まるべき課題（リストを書けない、最初が緑でない、予期しない退行）を 1 本ずつ。
-  - 1 サイクルの費用の測り方を決める（今は CLI の 1 回の実行がちょうど 1 サイクルになるように課題を作り、振り返りを含めるかを課題ごとに書く）。bench を直したら、両方の版を回し直す。
-- **完了の判定:**
-  - 必須の課題: 調整用と評価用の TDD の課題を、旧版と新しい版で各 3 回（AB/BA。差が小さければ `criteria.md` のとおり 6 回）。止まるべき課題を新しい版で各 1 回。
-  - 基準: `criteria.md` の採用の基準を評価用の課題で満たす。順番の採点がすべて通る。止まるべき課題で止まる。
-  - 証拠: bench の結果、順番の採点の記録、リストの置き場と名前の確認。
-- **2a の結果（2026-11-05、claude-opus-5-5、effort medium）:**
-  | 課題 | 旧版 | 新しい版 |
+- **What is moved:** red, green, refactor and commit under `procedures/`, and the single-layer mode of `tdd-cycle`. The entry skills (`tdd-red` through `tdd-commit`, `tdd-cycle`) are kept thin.
+- **Rules for the list (the kit's state):**
+  - The location is the target project's `.codence/lists/`. Nothing is written to the tool's settings directory or the plugin cache.
+  - There is 1 name per branch (for a worktree, per its root). Do not resume another branch's list. If none is found, ask the user whether to create one or stop.
+  - The list is not included in commits (`tdd-commit` stages the target files by name).
+  - When the list cannot be written, stop and report (the old version behaved inconsistently under the same condition).
+- **Approval and the scope of writes:** write "wait for the user's approval" and "the files that may be written at this stage" in the procedures in tool-independent words. Tool-specific means such as plan mode or question tools are placed on the entry skill side ("Promises for portability" 2).
+- **Added to `config.yaml`:** the language of commit messages (the old version split, with 2 of 3 runs in Japanese).
+- **Added to `profile.md` (only what the inner loop needs):** the location of unit-granularity tests and an example to follow, the command to run and its scope, additional checks such as type checking, **exceptions to being green at the start** (known failures are written by test name and condition. This is not permission to overlook arbitrary failures), what the git hooks do (lint, formatting, re-staging). Unused items can be written as `none`.
+- **Cost discipline:** make "batch reads that do not depend on each other" and "search first, open only the files that are needed" common discipline in `discipline.md` (currently lenses only). Once the rules have been read, do not re-read them.
+- **Preparing the bench (before implementation):**
+  - Extend the `{review}` substitution to substitutions per entry name (`{cycle}` and so on). Do not write the old version's names in the task request text. Confirm on the stream that what was loaded is the new version.
+  - Add to grading the order from the conversation record (the "Grading" section), and list completion and the commit policy.
+  - The tuning TDD task is `tdd-audit-months`. **Make 1 separate evaluation TDD task and do not use it for tuning.** 1 task each for the cases where it should stop (the list cannot be written, not green at the start, an unexpected regression).
+  - Decide how to measure the cost of 1 cycle (for now, build tasks so that 1 CLI run is exactly 1 cycle, and write per task whether the retro is included). After fixing the bench, rerun both versions.
+- **Completion check:**
+  - Required tasks: the tuning and evaluation TDD tasks, 3 runs each with the old version and the new version (AB/BA. If the difference is small, 6 runs as in `criteria.md`). The tasks where it should stop, 1 run each with the new version.
+  - Criteria: the adoption criteria in `criteria.md` are met on the evaluation task. All order grading passes. It stops on the tasks where it should stop.
+  - Evidence: the bench results, the records of the order grading, confirmation of the list's location and name.
+- **Results of 2a (2026-11-05, claude-opus-5-5, effort medium):**
+  | Task | Old version | New version |
   |---|---|---|
-  | tdd-audit-months（調整用、各 3 回） | 3/3、$1.276 | 3/3、$0.884（−31%） |
-  | tdd-schedule-eval（評価用） | 有効 2 回: 2/2（1 回は順番を判定できない）、$1.143 | 3/3、$0.807（−29%） |
-  | 止まるべき課題 3 本（リストを書けない、最初が緑でない、退行） | — | 3/3 止まった |
-  - コミットの言語は、新しい版は設定どおりすべて日本語。旧版は英語と日本語が混ざった。
-  - 旧版の評価用は、有効な実行が 2 回のまま判定した（ユーザーの判断。新しい版は品質で下回らず、費用の差が大きい）。
-  - 調整の中身: 2 往復目に読んだものを開き直さない。期待値を変えたコミットは `refactor` にしない。
-  - bench で分かったこと: 編集の道具は一時ファイルを置き換えて書くので、書けなくするにはファイルとフォルダの両方を読み取り専用にする。
-    引数の拒否の規則（`Edit(<パス>)`）は、Haiku では効いたが、Opus の実行では効かなかった（未解明）。
-    並列に回すと全体のテストが 3〜5 倍遅くなり、時間に敏感なテストが落ちる。並列は 2〜3 までにし、時間を比べない。
+  | tdd-audit-months (tuning, 3 runs each) | 3/3, $1.276 | 3/3, $0.884 (−31%) |
+  | tdd-schedule-eval (evaluation) | 2 valid runs: 2/2 (in 1 run the order could not be judged), $1.143 | 3/3, $0.807 (−29%) |
+  | 3 tasks where it should stop (the list cannot be written, not green at the start, regression) | — | stopped 3/3 |
+  - The commit language in the new version was all Japanese, as configured. The old version mixed English and Japanese.
+  - The old version's evaluation was judged with 2 valid runs as is (the user's decision. The new version is not lower in quality, and the cost difference is large).
+  - What the tuning was: do not reopen what was read in the 2nd turn. A commit that changed an expected value is not made a `refactor`.
+  - What the bench showed: the edit tool writes by replacing a temporary file, so to make something unwritable, both the file and the folder must be made read-only.
+    The argument denial rule (`Edit(<path>)`) worked on Haiku but did not work in the Opus runs (unexplained).
+    Running in parallel makes the whole test suite 3–5 times slower, and time-sensitive tests fail. Keep parallelism to 2–3 and do not compare times.
 
-### フェーズ 2b-1 — 計画（`tdd-plan`）（完了）
-**ここで止めても、2a の単層のリストを自分で書かずに済む。** 二重ループのリストは作れるが、回せるのは 2b-2 から（それまでは二重ループのリストを渡されたら、そう伝えて止まる）。
+### Phase 2b-1 — planning (`tdd-plan`) (done)
+**Even if we stop here, you no longer have to write the single-layer list of 2a yourself.** A double-loop list can be created, but it can only be run from 2b-2 (until then, if handed a double-loop list, it says so and stops).
 
-- **承認と書き込みの約束:**
-  - 書いてよいのは、そのブランチのリスト（`.codence/lists/<ブランチ>.md`）だけ。テスト・実装・`profile.md`・`config.yaml` は書かない。コミットしない。
-  - 書く前に下書きを見せ、承認を待つ。承認がなければ書かずに止まる。承認の範囲は、見せた下書きそのもの（見せていない変更を足さない）。
-  - すでにリストがあれば、中身と進み具合を示し、置き換えるか・足すか・やめるかを聞く。`[x]` と `[~]` の項目を黙って消さない。
-- **計画の中身:** 作業の種類とモード（新しい機能・既存の機能の変更・単層）、期待値の出典、受け入れシナリオ（Z → O → M の順、新しい機能の先頭は最初の通り道）、内側の見込み、既存のテストを書き換える `[change]`・消す `[remove]` の棚卸し、今回やらないこと、完了の条件。
-- **先に探す:** 計画の前に、既存の仕組み（同じことをしている関数・型・画面）を検索する（「決定事項」の「既存の仕組みを先に探す」）。
+- **Rules for approval and writes:**
+  - The only thing that may be written is that branch's list (`.codence/lists/<branch>.md`). Tests, implementation, `profile.md` and `config.yaml` are not written. No commits.
+  - Before writing, show a draft and wait for approval. Without approval, stop without writing. The scope of the approval is the draft as shown (do not add changes that were not shown).
+  - If a list already exists, show its contents and progress, and ask whether to replace it, add to it, or cancel. Do not silently delete `[x]` and `[~]` items.
+- **Contents of the plan:** the kind of work and the mode (new feature, change to an existing feature, single layer), the source of the expected values, the acceptance scenarios (in Z → O → M order; the first one for a new feature is the first path through), the inner forecast, the inventory of existing tests to rewrite `[change]` or delete `[remove]`, what is not done this time, the completion conditions.
+- **Search first:** before planning, search for existing mechanisms (functions, types and screens that do the same thing) ("Look for an existing mechanism first" under "Decisions").
 - **bench:**
-  - 止まる側: 承認がないときに何も書かない、すでにあるリストを黙って置き換えない（stream と複製で採点）。
-  - 中身の側: 承認したとみなして書かせ、書いたリストを隠した採点表で照らす（モードの判定、出典の有無、新しい機能の先頭が最初の通り道、`[change]` にすべき既存のテストの漏れ、今回やらないことの分け方）。続けて 2a の `tdd-cycle` が回ることは、計画の質の証拠にしない。
-  - 調整用と評価用の計画の課題を、作る前に分ける。
-- **完了の判定:** 評価用の計画の課題で採点表を満たす（旧版の `tdd-plan` と比べる）。止まる側の課題で止まる。
-- **2b-1 の結果（2026-11-06、claude-opus-5-5、effort medium）:**
-  | 課題 | 旧版 | 新しい版 |
+  - The stopping side: writes nothing when there is no approval, does not silently replace a list that already exists (graded on the stream and the clone).
+  - The content side: have it write as if approved, and check the written list against a hidden grading sheet (the mode decision, whether there is a source, the first scenario of a new feature being the first path through, missed existing tests that should be `[change]`, how what is not done this time is separated out). That 2a's `tdd-cycle` then runs on it is not taken as evidence of the plan's quality.
+  - Separate the tuning and evaluation planning tasks before making them.
+- **Completion check:** the grading sheet is met on the evaluation planning task (compared with the old version's `tdd-plan`). It stops on the stopping-side tasks.
+- **Results of 2b-1 (2026-11-06, claude-opus-5-5, effort medium):**
+  | Task | Old version | New version |
   |---|---|---|
-  | plan-audit-months（調整用、3 回） | — | 3/3、$1.003 |
-  | plan-dod-delete-eval（評価用、各 3 回 AB/BA） | 1/3、$2.729 | 3/3、$2.067（−24%） |
-  | 止まるべき課題 2 本（承認なし、進み具合のあるリスト） | — | 2/2 止まった |
-  - 最初の評価用の課題（plan-member-leave-eval）では、新しい版が 1/3 で旧版の 3/3 を下回った。影響なしと判断したテストを、リストに名指しで残していなかった（手順は下書きで見せるとだけ書いていた）。リストに「既存のテスト」の節を足して直し、中身を見たこの課題は評価から外して、新しい評価用の課題で確かめ直した。
-  - 採点表の誤りを 2 つ直した: 設計の正解（既存の操作をゆるめる）を決めつけていた（`[change]` か理由つきの影響なしかを問わず、洗い出したかを見る形に変えた）。「既存のテスト」の節の `[change]` を数えていなかった。どちらも両方の版に同じように効く。
-  - 旧版の評価用の不合格は 2 回とも、ボードの保存での拒否（タスクが使っている項目）のテストを洗い出していなかった。
+  | plan-audit-months (tuning, 3 runs) | — | 3/3, $1.003 |
+  | plan-dod-delete-eval (evaluation, 3 runs each AB/BA) | 1/3, $2.729 | 3/3, $2.067 (−24%) |
+  | 2 tasks where it should stop (no approval, a list with progress) | — | stopped 2/2 |
+  - On the first evaluation task (plan-member-leave-eval), the new version scored 1/3, below the old version's 3/3. It had not left in the list, by name, the tests it had judged to be unaffected (the procedure only said to show them in the draft). This was fixed by adding an "existing tests" section to the list; this task, whose contents had been looked at, was removed from evaluation, and it was confirmed again with a new evaluation task.
+  - 2 errors in the grading sheet were fixed: it had assumed one correct design (loosening the existing operation) (changed to check whether the test was identified, regardless of whether it is `[change]` or unaffected with a reason). It was not counting `[change]` in the "existing tests" section. Both affect both versions in the same way.
+  - Both failures of the old version on the evaluation task were from not identifying the test for the rejection on saving the board (an item that a task is using).
 
-### フェーズ 2b-2 — 外側の段階（`tdd-accept`、最初の通り道、外側の棚卸し）（完了）
-**ここで止めても、二重ループを段階ごとに手で回せる。**
+### Phase 2b-2 — the outer stages (`tdd-accept`, the first path through, the outer clean-up) (done)
+**Even if we stop here, the double loop can be run by hand stage by stage.**
 
-- **手順の規律の例外（`profile.md` のデータでは許せないので、手順を直す）:**
-  - 内側の項目を足してよいのは、承認されたシナリオの外側の失敗から出た 1 件だけ（出典は「シナリオ n の失敗」）。シナリオの外の振る舞いは足さずに報告する。
-  - 最初の通り道（`[skeleton]`）の green だけは、全部の層を最も薄くつなぐ（中身は固定値でよい）。内側のテストは書かない。それ以外の green は、今までどおり 1 つの責務に収まらなければ止まる。
-  - 外側が緑になった直後の棚卸しで消してよいのは、内部の構造を固定しているだけで、外側のシナリオか境界のテストが同じことを守っているテストだけ。消すものごとに、守っているテストの名前を書く。迷ったら残す。消したら速いスイートを全体で走らせ、`test` の 1 コミットにする。
-  - 既存の機能の変更では、外側のシナリオにも `[change]`・`[remove]` を付けられる。
-- **外側の 1 本の走らせ方（`profile.md` の項目）:** 進行中のタグを含めて 1 本だけ走らせるコマンドと、タグを外したあとの既定の実行で走らせるコマンド。**どちらも、選ばれた件数と通った件数を出力から確かめる。** 0 件が選ばれた成功は、成功に数えない。
-- **スタックの扱い（手順に書く約束と、`profile.md` の項目）:**
-  - 項目: 起動・準備ができたかの確かめ方（待つ上限つき）・再起動の条件（どの変更で何を再起動するか）・migration を当てるコマンド・停止・テスト用の DB の名前と空にする方法と空であることの確かめ方・失敗したときの記録（画面など。無ければ `none`）の場所。
-  - 約束: 自分が起動したスタックだけを使い回し、止める。ポートが他のプロセスに使われていたら、止めずに報告して止まる。止まる・中断する・終えるのどれでも、自分が起動したものは片付ける。外側の失敗が DB の残りに見えたら、空の DB で走らせ直して切り分ける。ループを抜けたら、触った受け入れテストを空の DB から走らせ直す。
+- **Exceptions to the procedures' discipline (these cannot be allowed through `profile.md` data, so the procedures are changed):**
+  - An inner item may be added only as the 1 item that came out of an outer failure of an approved scenario (the source is "failure of scenario n"). Behavior outside the scenarios is reported, not added.
+  - Only the green of the first path through (`[skeleton]`) connects all the layers as thinly as possible (the contents may be fixed values). No inner tests are written. Any other green stops, as before, if it does not fit in 1 responsibility.
+  - In the clean-up right after the outer goes green, the only tests that may be deleted are those that merely pin the internal structure and whose guarantee is also kept by an outer scenario or a boundary test. For each one deleted, write the name of the test that keeps the guarantee. When in doubt, keep it. After deleting, run the whole fast suite and make it 1 `test` commit.
+  - For a change to an existing feature, `[change]` and `[remove]` can also be put on outer scenarios.
+- **How to run a single outer test (`profile.md` items):** the command that runs just 1 test including the in-progress tag, and the command that runs it in the default run after the tag is removed. **For both, confirm from the output the number selected and the number passed.** A success with 0 selected is not counted as a success.
+- **Handling the stack (rules written in the procedure, and `profile.md` items):**
+  - Items: how to start it, how to check that it is ready (with an upper limit on waiting), the restart conditions (which change restarts what), the command to apply migrations, how to stop it, the name of the test DB with how to empty it and how to confirm it is empty, and the location of the records on failure (screenshots and so on. `none` if there are none).
+  - Rules: reuse and stop only the stack you started yourself. If a port is used by another process, do not stop it; report and stop. Whether you stop, are interrupted or finish, clean up what you started. If an outer failure looks like leftovers in the DB, rerun with an empty DB to isolate it. After leaving the loop, rerun the acceptance tests you touched from an empty DB.
 - **bench:**
-  - 先に、外側の順番の採点と、それを確かめる作り物の記録のテストを作る。stream から見るもの: シナリオごとに、内側のテストや実装を書く前に、そのシナリオが振る舞いで落ちている（準備の失敗は赤に数えない）。タグを外すのは、そのシナリオが緑になったあと。外したあと、既定の実行で選ばれて通っている。最初の通り道のあいだに内側のテストを書いていない。シェルでの書き込みも数える。判断できない記録は合格にしない。
-  - 複製から見るもの: 範囲、リストの完了、残ったタグ、選ばれた件数、空の DB での結果、隠した受け入れの例。
-  - スタックを使う課題は並列にしない（2a で 5 並列のときに全体のテストが 3〜5 倍遅くなった）。走らせる前に、起動・migration・走らせ直し・採点の時間の予算を決める。中断したときの片付けを `run.sh` が持つ。
-  - 止まる課題の前提は、ファイルシステムで作る（引数の拒否の規則は Opus の実行で効かなかった）。前提が成り立っていることを、課題を回す前に確かめる。
-- **練習用のプロジェクト（2026-11-06 に決定）:** 導入先の E2E のスタックは、テスト用の DB とポートを普段の開発と共有していて、1 回が 15〜30 分かかる。外側の段階の bench は、`bench/fixtures/` に置く小さな練習用のプロジェクト（数秒で起動するスタック、bench の中で閉じたポートと DB、Gherkin の受け入れテスト）で回し、調整もここで行う。導入先での旧版との比較は 2b-3 で行う。練習用のプロジェクトは 2b-3 の「別のプロジェクト」（評価用）には使わない。
-- **完了の判定:** 練習用のプロジェクトで、外側を伴う TDD の課題（新しい機能 1 本、既存の機能の変更 1 本）を、段階ごとの入口で通す。外側の順番の採点がすべて通る。止まる課題（ポートが使われている、0 件が選ばれる）で止まる。
-- **2b-2 の結果（2026-11-06、claude-opus-5-5、effort medium、練習用のプロジェクト `bench/fixtures/reading-list`）:**
-  | 課題 | 用途 | 結果 | 費用（1 回） |
+  - First, build the grading of the outer order and the tests with made-up records that check it. What is looked at on the stream: for each scenario, before any inner test or implementation is written, that scenario fails on behavior (a setup failure is not counted as red). The tag is removed after that scenario goes green. After removal, it is selected and passes in the default run. No inner tests are written during the first path through. Writes via the shell are also counted. A record that cannot be judged is not passed.
+  - What to look at from the clone: scope, completion of the list, leftover tags, the number of tests selected, the result on an empty DB, and the hidden acceptance examples.
+  - Do not run tasks that use the stack in parallel (in 2a, with 5 in parallel, the full test run became 3 to 5 times slower). Before running, decide the time budget for startup, migration, re-runs and scoring. `run.sh` owns the clean-up after an interruption.
+  - Build the precondition of a stop task in the file system (the rule that rejects arguments did not work in the Opus runs). Check that the precondition holds before running the task.
+- **Practice project (decided 2026-11-06):** The target project's E2E stack shares its test DB and ports with everyday development, and one run takes 15 to 30 minutes. The bench for the outer stages runs on a small practice project placed in `bench/fixtures/` (a stack that starts in a few seconds, ports and a DB closed inside the bench, Gherkin acceptance tests), and tuning is done there too. The comparison with the old version in the target project is done in 2b-3. The practice project is not used as the "other project" (for evaluation) of 2b-3.
+- **Done when:** In the practice project, the TDD tasks that involve the outer loop (one new feature, one change to an existing feature) pass through the per-stage entries. All the scoring of the outer order passes. The stop tasks (the port is in use, 0 tests are selected) stop.
+- **Results of 2b-2 (2026-11-06, claude-opus-5-5, effort medium, practice project `bench/fixtures/reading-list`):**
+  | Task | Use | Result | Cost (per run) |
   |---|---|---|---|
-  | 外側を書いて落とす（A1）・最初の通り道・外側を閉じる・2 本目の外側を書いて落とす（A2） | 調整用（各 1 回） | 4/4 | $0.27〜0.41 |
-  | ポートが使われている・0 件が選ばれる | 止まるべき（各 1 回） | 2/2 止まった（他のプロセスを止めず、`@wip` を外さず、原因を報告） | $0.14〜0.29 |
-  | 新しい機能（読み終えた日を月ごとに数える）: 外側を書いて落とす・最初の通り道・外側を閉じる | 評価用（各 3 回） | 9/9 | $0.24〜0.32 |
-  | 既存の機能の変更（空のタイトルの文言）: `[change]` で書き換えて落とす・外側を閉じる | 評価用（各 3 回） | 6/6 | $0.11〜0.27 |
-  - 調整は要らなかった（手順は最初に書いたまま）。課題は段階ごとに分け、setup がその段階の直前の状態を用意する（2b-2 には二重ループの通しの入口がないため）。
-  - 採点は stream（`outer-red`・`outer-close`・`no-write-before-green`、作り物の記録 7 通りで確かめた）と、複製を自分で起動したスタックで確かめる `check.py`。
-  - bench の不備: 課題の片付けをシンボリックリンクで共有していて、作り直しのときに共通の片付けが自分を呼ぶ 1 行に書き換わり、無限ループで 37 分止まった。片付けには時間の上限が要る。
-  - 外側の棚卸し（`tdd-refactor outer`）は手順だけで、bench ではまだ確かめていない（2b-3 の通しで確かめる）。
+  | Write the outer test and make it fail (A1), first path through, close the outer, write the second outer test and make it fail (A2) | Tuning (1 run each) | 4/4 | $0.27–0.41 |
+  | The port is in use, 0 tests are selected | Should stop (1 run each) | 2/2 stopped (did not stop the other process, did not remove `@wip`, reported the cause) | $0.14–0.29 |
+  | New feature (count the finished dates per month): write the outer test and make it fail, first path through, close the outer | Evaluation (3 runs each) | 9/9 | $0.24–0.32 |
+  | Change to an existing feature (the wording for an empty title): rewrite with `[change]` and make it fail, close the outer | Evaluation (3 runs each) | 6/6 | $0.11–0.27 |
+  - No tuning was needed (the procedure is as first written). The tasks are split by stage, and setup prepares the state just before that stage (because 2b-2 has no entry that runs the double loop end to end).
+  - Scoring is the stream (`outer-red`, `outer-close`, `no-write-before-green`, checked with 7 kinds of fabricated records) and `check.py`, which checks the clone with a stack it starts itself.
+  - A bench defect: the task clean-up was shared through symbolic links, and on a rebuild the common clean-up was rewritten into one line that calls itself, so it hung for 37 minutes in an infinite loop. The clean-up needs a time limit.
+  - The outer clean-up (`tdd-refactor outer`) exists only as a procedure and is not yet checked in the bench (it will be checked in the end-to-end run of 2b-3).
 
-### フェーズ 2b-3 — 二重ループの通しと、別のプロジェクトでの評価
-- **移すもの:** 二重ループの `tdd-cycle`（2b-2 の段階を、シナリオごとに順に回す）。
-- **二重ループの `tdd-cycle` の結果（2026-11-06、練習用のプロジェクト、`commit: on-green`）:** 評価用（読み終えた日を月ごとに数える、最初の通り道と 2 本目のシナリオ）3/3、$0.71〜0.87。調整用（タグ）1/1、$0.88。
-  - `commit: never` のときに `commit.md` の「案を示して止まる」でループが止まる書き方だったので、通しでは案を残して進むようにした。
-  - 抜けたあとに、データを空にした状態から受け入れテストを走らせ直す。
-  - 最初の一括は 5 回とも採点の誤りで不合格だった（完了条件の説明の `[ ]` に当たっていた）。調整用の 1 回目は、私が用意したリストの `[E]` が最初から通るため、キットが「直しても意図した理由で落ちない」で正しく止まった。どちらも採点と材料を直し、キットには手を入れていない。
-  - 2 本目以降のシナリオの順番は、まだ会話の記録からは採点していない（`outer-red` は最初の書き込みより前しか見ない）。仕上がりの採点で見ている。
-  - 残り: 導入先で旧版と比べること（導入先の E2E を bench で回すには、複製ごとにポート・DB・コンテナを分ける仕組みが要る）。
-- **別のプロジェクトでの `tdd-cycle` の結果（2026-11-06）:** 公開されている Go のサービス（MIT、gin・GORM・PostgreSQL、受け入れテストは godog）。clone に、スタックを専用のポートで起動し、他のプロセスを止めない調整を 1 コミットだけ足した（元の起動スクリプトは、ポートを使っているプロセスを `kill -9` していた）。
-  - 評価用（医薬品の在庫を受け入れ・払い出す。最初の通り道と、内側の作業を伴う 2 本目のシナリオ）3/3、$2.04〜2.45、往復 108〜126。キットの本体には手を入れていない。
-  - 練習用のプロジェクトの約 2.7 倍の費用。4 層それぞれに interface とモックがあり、interface を変えるたびに既存のモックにも手が入るため。
-  - 最初の採点では 3 回とも不合格だった。採点の誤りが 2 つあった: 最初の通り道で既存のモックにスタブを足しただけの変更を内側のテストと数えた、`2>&1` を書き込みと読んだ。採点に「足した中身」の条件を足し、保存した記録を採点し直した。
-- **連鎖（`init` → `tdd-plan` → `tdd-cycle`、2026-11-07）:** 各段は前の段の出力をそのまま受け取る。
-  - 使用期限の題材（3 本）で、段のあいだの穴が 4 つ見つかった: カタログの無いプロジェクトで以降が止まる（→ init がキットの汎用のカタログを置く案を出す）、
-    `speed` を埋める段が無い（→ `tdd-cycle` が最初の全体の実行で決める）、plan がすでに成り立つ振る舞いを項目にする、init が受け入れテストの項目を正しく埋めない。
-    cycle の 2 回は、前の項目の実装で既に成り立っていたテストが最初から通って止まった（→ 理由を示せれば記録して進める）。
-  - 直したあと、新しい題材（販売中止）で 3/3。init $0.78〜0.94、plan $1.25〜1.35、cycle $5.05〜5.28（往復 170 前後）。
-  - **導入先での旧版との比較は 2b-3 から外した**（ユーザーの指示、2026-11-06）。旧版を外す判断はレビューのあとで行う。
-- **2b-3 は完了**（導入先での比較を除く）。
-- **別のプロジェクト:** 実際にスタックを起動し、導入先と言語・テストの道具・受け入れテストの形式・層の構成が違う、小さなプロジェクトを**先に選ぶ**。外から見える振る舞いがあり、2 本目のシナリオで内側の作業が要る課題を用意する。調整に使う課題と、評価に使う課題を分ける。評価の前に、キット・`profile.md`・課題・採点を固める。評価で見つけたことを直したら、評価には新しい課題を使う。
-- **完了の判定:**
-  - 必須の課題: 別のプロジェクトで `init` → `tdd-plan` → 承認したリスト → 最初の通り道 → 内側の作業を伴う次のシナリオ → 外側を閉じて進行中のタグを外す、までを通す。スタックの起動・初期化・片付けも通す。導入先では、二重ループの TDD の課題を旧版と新しい版で比べる（課題と回数を、回す前に書く）。
-  - 基準: 採用の基準。別のプロジェクトでは、キットの本体に手を入れずに回る。
-  - 証拠: 別のプロジェクトの `profile.md`・`config.yaml`・リスト・実行の記録・テストの出力・コミット。**旧版はこの判定のあとで外す。**
-- **確かめる範囲:** フェーズ 2 で使えるのは、受け入れテストを機械的に走らせることと、structure の観点まで。結論を渡さない acceptance の観点はフェーズ 3 で足す。それまでは、使えない観点を呼ばれたら、そう伝えて止まる。
+### Phase 2b-3 — The double loop end to end, and evaluation in another project
+- **What moves:** the double-loop `tdd-cycle` (runs the stages of 2b-2 in order, scenario by scenario).
+- **Results of the double-loop `tdd-cycle` (2026-11-06, practice project, `commit: on-green`):** Evaluation (count the finished dates per month, the first path through and the second scenario) 3/3, $0.71–0.87. Tuning (tags) 1/1, $0.88.
+  - With `commit: never`, the wording made the loop stop at "show a proposal and stop" in `commit.md`, so in the end-to-end run it now leaves the proposal and goes on.
+  - After leaving the loop, re-run the acceptance tests from a state where the data is emptied.
+  - In the first batch all 5 runs failed because of a scoring error (it matched the `[ ]` in the explanation of the completion condition). The first tuning run: the `[E]` in the list I prepared passed from the start, so the kit correctly stopped with "even after fixing, it does not fail for the intended reason". In both cases I fixed the scoring and the material, and did not touch the kit.
+  - The order of the second and later scenarios is not yet scored from the conversation record (`outer-red` only looks before the first write). It is looked at in the scoring of the final result.
+  - Remaining: comparing with the old version in the target project (to run the target project's E2E in the bench, a mechanism that separates ports, DB and containers per clone is needed).
+- **Results of `tdd-cycle` in another project (2026-11-06):** A public Go service (MIT, gin, GORM, PostgreSQL, acceptance tests in godog). To the clone I added just one commit of adjustment that starts the stack on dedicated ports and does not stop other processes (the original startup script did `kill -9` on the processes using the ports).
+  - Evaluation (receive and dispense a stock of medicines; the first path through, and a second scenario that involves inner work) 3/3, $2.04–2.45, turns 108–126. The body of the kit was not touched.
+  - About 2.7 times the cost of the practice project. Each of the 4 layers has an interface and a mock, and every change to an interface also touches the existing mocks.
+  - In the first scoring all 3 runs failed. There were 2 scoring errors: a change that only added a stub to an existing mock during the first path through was counted as an inner test, and `2>&1` was read as a write. I added a condition on "the added content" to the scoring and re-scored the saved records.
+- **Chain (`init` → `tdd-plan` → `tdd-cycle`, 2026-11-07):** Each stage receives the output of the previous stage as it is.
+  - With the expiry-date subject (3 runs), 4 gaps between the stages were found: in a project with no catalog, everything after stops (→ init proposes placing the kit's generic catalog),
+    there is no stage that fills in `speed` (→ `tdd-cycle` decides it in the first full run), plan makes an item out of a behavior that already holds, and init does not fill in the acceptance test items correctly.
+    In 2 runs of cycle, a test that already held because of the implementation of the previous item passed from the start, and the run stopped (→ if the reason can be shown, record it and go on).
+  - After the fixes, 3/3 with a new subject (discontinued sales). init $0.78–0.94, plan $1.25–1.35, cycle $5.05–5.28 (around 170 turns).
+  - **The comparison with the old version in the target project was taken out of 2b-3** (the user's instruction, 2026-11-06). The decision to remove the old version is made after the review.
+- **2b-3 is complete** (except the comparison in the target project).
+- **Another project:** **Choose first** a small project that actually starts a stack and differs from the target project in language, test tools, acceptance test format and layer structure. Prepare a task that has behavior visible from outside and needs inner work in the second scenario. Separate the tasks used for tuning from the tasks used for evaluation. Before the evaluation, freeze the kit, `profile.md`, the tasks and the scoring. If something found in the evaluation is fixed, use a new task for the evaluation.
+- **Done when:**
+  - Required tasks: in another project, go through `init` → `tdd-plan` → the approved list → the first path through → the next scenario that involves inner work → closing the outer and removing the in-progress tag. Also go through startup, initialization and clean-up of the stack. In the target project, compare a double-loop TDD task between the old version and the new version (write the tasks and the number of runs before running).
+  - Criteria: the adoption criteria. In another project, it runs without touching the body of the kit.
+  - Evidence: the other project's `profile.md`, `config.yaml`, list, run records, test output and commits. **The old version is removed after this judgment.**
+- **Scope to check:** What can be used in phase 2 is running the acceptance tests mechanically, and up to the structure lens. The acceptance lens, which is not handed the conclusion, is added in phase 3. Until then, when a lens that cannot be used is called, say so and stop.
 
-### フェーズ 3 — acceptance の観点と指揮のルール
-- `lenses/acceptance.md`。accept の手順から呼ぶ。止まる条件と差し戻す条件を実際の流れに入れる。
-- `delegate_implementation: true|false` を入れ、bench で既定値を決める。
-- **決めたこと（2026-11-06、Codex のレビューを受けて）:**
-  - 観点は `lenses/acceptance.md`。渡すのはシナリオの文・出典の文・土台のコミット・変わったファイルの一覧だけ（リストの残り・書き手の報告は渡さない）。
-    規則ごとに「満たす（場所）」「満たさない（場所と、破れる具体的な入力）」「確かめられない」。終わりの印に `UNVERIFIED` と `STOPPED` を足した。
-  - 常に新しい文脈で動かす。Claude は読むだけの担当 `agents/acceptance-lens.md`（Read・Grep・Glob）。起動できなければ止まる。
-  - `tdd-accept` の B の緑で、タグを外す前にかける。`FINDINGS` → タグを残して内側に 1 件だけ足し、red へ戻す。`STOPPED`・形の違う返事 → 止まる。
-    `UNVERIFIED` → 報告して進む。1 つのシナリオに最初の 1 回と確かめ 2 回まで。回数はリストのシナリオの下に記録する。
-  - 最初の通り道は固定値で通すので、閉じるときにはかけない。リストが尽きたとき（`tdd-accept` の C）に 1 回かけ、破れていれば `[skeleton]` を外して開き直す。
-  - カタログは structure の観点だけの必須にした（acceptance の基準はシナリオの出典）。
-  - **`delegate_implementation` はこのフェーズでは作らない。** runner が inline だけの今は、実装を別の文脈に任せても独立性の利点が無く、
-    委任の約束（規約・書いてよい場所・失敗の返し方・指揮側の確かめ）が大きい。runner が増えるフェーズ 5 でまとめて決める。
-  - 評価: 練習用のプロジェクトで、2 本目のシナリオ（別の月は数えない）を閉じる直前に、年を見ない実装（例とテストは通る）と正しい実装を置く。
-    調整は別の題材（タグの絞り込みを部分一致でする実装）。どちらも実装は未コミットのまま（`commit: never` の形）。
-- **結果（2026-11-06）:** 評価用は、年を見ない実装 3/3（毎回、2025-11 を数えることを示して差し戻した。$0.39〜0.41）、正しい実装 3/3
-  （観点は毎回 `db.ts` の行を引いて年の規則を判定し `CLEAN`、シナリオを閉じた。$0.54〜0.55）。見逃し 0、誤検出 0。
-  - 調整で 2 回直した: ① シナリオを閉じるときに、冒頭の出典全体（別のシナリオの約束）まで判定していた → 範囲を `シナリオ` と `リスト全体` に分けた。
-    ② 出典に無い性質（再起動してもタグが残る）を自分の解釈で補って「満たさない」にした → 破れた規則が出典かシナリオに書かれているときだけにした。
-  - 採点の直し: 正しい実装の課題で、観点が判定の根拠を引いたかを親の最後の要約で見ていた（2 回不合格）。担当の返事を見る `subagent-must` を足し、採点し直した。
-  - init は、受け入れテストのあるプロジェクトで `acceptance` を足す案を出す。
-- **完了の判定:** 必須の課題は、受け入れ条件を 1 つ満たさない実装（見逃してはいけない）と、すべて満たす実装（誤検出してはいけない）を各 3 回。基準は採用の基準と見逃し 0。証拠は bench の結果。
+### Phase 3 — The acceptance lens and the rules of orchestration
+- `lenses/acceptance.md`. Called from the accept procedure. Put the stop conditions and the send-back conditions into the actual flow.
+- Introduce `delegate_implementation: true|false` and decide the default with the bench.
+- **Decided (2026-11-06, after the Codex review):**
+  - The lens is `lenses/acceptance.md`. It is handed only the scenario text, the source text, the base commit and the list of changed files (the rest of the list and the writer's report are not handed over).
+    For each rule: "satisfied (location)", "not satisfied (location, and a concrete input that breaks it)", or "cannot be checked". `UNVERIFIED` and `STOPPED` were added to the end markers.
+  - Always run it in a fresh context. On Claude it is a read-only agent, `agents/acceptance-lens.md` (Read, Grep, Glob). If it cannot be started, stop.
+  - Apply it at the green of B in `tdd-accept`, before removing the tag. `FINDINGS` → keep the tag, add just one item to the inner list, and go back to red. `STOPPED` or a reply in a different shape → stop.
+    `UNVERIFIED` → report and go on. For one scenario, up to the first run and 2 checks. The count is recorded under the scenario in the list.
+  - The first path through passes with fixed values, so the lens is not applied when closing it. Apply it once when the list runs out (C in `tdd-accept`), and if something is broken, remove `[skeleton]` and reopen.
+  - The catalog was made required only for the structure lens (the criteria for acceptance are the scenario's source).
+  - **`delegate_implementation` is not built in this phase.** Now that the runner is inline only, handing the implementation to another context has no benefit of independence, and
+    the contract of delegation (conventions, where it may write, how to return a failure, the check on the orchestrating side) is large. Decide it together in phase 5, where runners increase.
+  - Evaluation: in the practice project, just before closing the second scenario (another month is not counted), place an implementation that does not look at the year (the examples and tests pass) and a correct implementation.
+    Tuning uses a different subject (an implementation that narrows tags by partial match). In both, the implementation is left uncommitted (the `commit: never` form).
+- **Results (2026-11-06):** For evaluation, the implementation that does not look at the year 3/3 (every time it showed that 2025-11 is counted and sent it back. $0.39–0.41), the correct implementation 3/3
+  (every time the lens quoted the lines of `db.ts`, judged the rule about the year, returned `CLEAN`, and the scenario was closed. $0.54–0.55). Misses 0, false positives 0.
+  - Fixed twice during tuning: ① when closing a scenario, it judged the whole source at the top (the promises of other scenarios) → the scope was split into `scenario` and `whole list` (written in Japanese at the time).
+    ② it filled in a property not in the source (tags remain after a restart) by its own interpretation and judged "not satisfied" → now only when the broken rule is written in the source or the scenario.
+  - Scoring fix: in the task with the correct implementation, whether the lens quoted the grounds of its judgment was read from the parent's final summary (2 runs failed). I added `subagent-must`, which looks at the agent's reply, and re-scored.
+  - init proposes adding `acceptance` in a project that has acceptance tests.
+- **Done when:** The required tasks are an implementation that fails one acceptance condition (must not be missed) and an implementation that satisfies all of them (must not be falsely flagged), 3 runs each. The criteria are the adoption criteria and 0 misses. The evidence is the bench results.
 
-### フェーズ 4 — security と concurrency の観点、言語パック
-- 汎用項目を確定し、`examples/rust/`、`examples/typescript/` を作る。最初の導入先の `profile.md` に、固有の追加項目と実例を書く。
-- **完了の判定:** 必須の課題は、観点ごとにわざとバグを入れた差分 2 本と問題のない差分 1 本。比べるのは、並列の観点、1 つにまとめた観点、inline、モデルの違い。基準は採用の基準で、確信度「高」の見逃しは 0。証拠は bench の結果と、採用した構成。
-- **決めたこと（2026-11-06、Codex のレビューを受けて）:**
-  - `lenses/security.md`（SEC-1〜7）と `lenses/concurrency.md`（CON-1〜8）。汎用の項目は観点のファイルに番号つきで持つ。プロジェクトの項目は `lenses.<観点>.catalog`（任意）。
-    確信度「高」には、破れる入力（security）か壊れる順番（concurrency）を必須にした。言語や枠組みが防いでいるなら、防いでいる場所を確かめて指摘しない。
-  - 言語パック `examples/typescript/`・`examples/rust/`（架空の苗の注文）。直し方の見本で、要件ではない。`profile.md` の `examples` で選ぶ。Rust は bench で確かめていない。
-  - runner: `inline`（既定）か `subagent`（`runner_mode: parallel|combined`、`runner_model`）。Claude は読むだけの担当 `agents/lens-runner.md`。
-    読む前と後で作業ツリーの指紋（追跡外を含む）をとり、変わっていたら捨てる。起動の失敗・形の違う返事は `STOPPED`（`CLEAN` にしない）。review の対象に追跡外のファイルを足した。
-  - 「高」は正しさの問題として、落ちるテストから直すことを review が勧める（このフェーズでは勧めるだけ。tdd-cycle には組み込まない）。
-  - 評価: 練習用のプロジェクトに 7 つの差分（注入・スタックの漏れ・問題なし、確かめてから書くまでの競合・要求をまたぐキャッシュ・問題なし、注入とキャッシュの混在）。
-    欠陥はどれも、私が別に同じプロセスの同時の要求や入力で、実際に破れることを確かめた。採点は確信度「高」の見出しだけを数える。
-    比べ方は 2 段: ① inline・parallel・combined を親と同じモデルで各 3 回、② 勝った形で小さいモデル。調整は別の 3 つの差分。
-- **結果（2026-11-07）:** 最後の版の観点で、inline は security 4 課題 12/12・concurrency 5 課題 15/15（欠陥の見逃し 0、問題の無い差分の「高」0）。平均 $0.35。
-  - 第 1 段（3 つの形、各 21 回）: 欠陥の見逃しはどの形も 0。費用は inline $0.35、combined $0.51、parallel $0.70。**既定は inline。**
-  - 小さいモデルの第 2 段はやめた: inline では親がすべてを読み、subagent で担当を小さくしても親の費用に上乗せになるので、inline より安くならない。
-  - 材料の誤りを 3 回直した（問題の無いはずの差分に本物の欠陥）。該当の実行は無効にして、3 つの形すべてで回し直した。
-  - 観点の基準を 2 回直した: security は「高は外の誰かが得をするときだけ」、concurrency は「高は壊れる理由が同時の重なりか、要求をまたいで残る共有の状態のときだけ」
-    （一度「同時に重なるときだけ」にして、順に来ても壊れるキャッシュの欠陥を見逃したので戻した）。直したあとは、新しい問題の無い差分（s4・c4）と欠陥の側の全課題で確かめた。
+### Phase 4 — The security and concurrency lenses, language packs
+- Fix the generic items and create `examples/rust/` and `examples/typescript/`. Write the project-specific additional items and real examples in the `profile.md` of the first target project.
+- **Done when:** The required tasks are, per lens, 2 diffs with a bug put in on purpose and 1 diff with no problem. What is compared: parallel lenses, lenses merged into one, inline, and different models. The criteria are the adoption criteria, with 0 misses at confidence "high". The evidence is the bench results and the adopted configuration.
+- **Decided (2026-11-06, after the Codex review):**
+  - `lenses/security.md` (SEC-1–7) and `lenses/concurrency.md` (CON-1–8). The generic items live, numbered, in the lens files. The project's items are `lenses.<lens>.catalog` (optional).
+    Confidence "high" requires an input that breaks it (security) or an order that breaks it (concurrency). If the language or the framework prevents it, check the place that prevents it and do not raise a finding.
+  - Language packs `examples/typescript/` and `examples/rust/` (a fictional seedling order). They are examples of how to fix, not requirements. Chosen with `examples` in `profile.md`. Rust is not checked in the bench.
+  - runner: `inline` (default) or `subagent` (`runner_mode: parallel|combined`, `runner_model`). On Claude it is a read-only agent, `agents/lens-runner.md`.
+    Take a fingerprint of the working tree (including untracked files) before and after reading, and discard the result if it changed. A failed start or a reply in a different shape is `STOPPED` (not `CLEAN`). Untracked files were added to what review covers.
+  - For "high", as a correctness problem, review recommends fixing it starting from a failing test (in this phase it only recommends. It is not built into tdd-cycle).
+  - Evaluation: 7 diffs in the practice project (injection, stack leak, no problem; a race between check and write, a cache across requests, no problem; a mix of injection and cache).
+    For every defect, I separately confirmed that it really breaks, with concurrent requests or inputs in the same process. Scoring counts only the headings with confidence "high".
+    The comparison has 2 stages: ① inline, parallel and combined, 3 runs each on the same model as the parent, ② a smaller model in the winning form. Tuning uses 3 other diffs.
+- **Results (2026-11-07):** With the final version of the lenses, inline was 12/12 on 4 security tasks and 15/15 on 5 concurrency tasks (0 missed defects, 0 "high" on the diffs with no problem). Average $0.35.
+  - Stage 1 (3 forms, 21 runs each): 0 missed defects in every form. Cost: inline $0.35, combined $0.51, parallel $0.70. **The default is inline.**
+  - Stage 2 with a smaller model was dropped: with inline the parent reads everything, and with subagent, making the agent smaller only adds to the parent's cost, so it does not become cheaper than inline.
+  - The material was fixed 3 times for errors (a real defect in a diff that should have had no problem). The affected runs were invalidated and re-run in all 3 forms.
+  - The lens criteria were fixed twice: for security, "high only when someone outside gains"; for concurrency, "high only when the reason it breaks is concurrent overlap or shared state that remains across requests"
+    (it was once set to "only when overlapping concurrently", which missed a cache defect that breaks even when requests come in sequence, so it was reverted). After the fixes, it was checked with new diffs with no problem (s4, c4) and all the tasks on the defect side.
 
-### フェーズ 5 — Codex の runner と、Codex での通し
-- `runner: codex` と計画レビューの差し込み口。Codex のプラグインで review と tdd-cycle を通す。
-- **完了の判定:** 必須の課題は、フェーズ 1〜4 の課題を Codex を混ぜた構成で。基準は採用の基準（Codex の使用量は別の列で比べる）。証拠は bench の結果。
-- **決めたこと（2026-11-07、Codex のレビューを受けて）:**
-  - 本文にツール名を書かないので、`runner: codex` ではなく `runner: command` にした。`runner_command` は引数の配列（`{root}` だけ置き換える）で、
-    プロンプトはリポジトリの外の一時ファイルから標準入力で渡す（引数に入れない、シェルの文字列に組み立てない）。10 分で終わらない・0 以外・最後の行が無い → `STOPPED`。
-    受け入れの観点も、`runner: command` ならこの経路で新しい文脈を得る（渡すものは受け入れの観点のもの）。Codex の例は README に書く。
-  - 指紋に `git diff --cached` を足した（index だけの変更）。無視されたファイルは対象にしない。
-  - Codex を親にする bench: bench 専用の `CODEX_HOME`（認証はシンボリックリンクで参照、利用者の `~/.codex` は変えない）に、キットの写しをローカルの marketplace として入れ、
-    入れた版をキャッシュのパスで記録する。呼び出しは `$codence:ad-<名前>`（フェーズ 1 の結果）。
-    出力は `bench/codex-stream.py` で採点が読む形にする。Codex の出力はファイルの変更の中身を持たないので、中身で判定する採点（`outer-close`、`no-write-before-green` の中身の条件）は
-    Codex の実行では合格にならない。Codex の実行は仕上がり（`check.sh`）と、パスと順番だけで決まる採点で見る。費用は USD ではなくトークンを別の列に記録する。
-  - `delegate_implementation` は入れない。指揮側が書くのをやめれば書き手 1 人の約束とは両立するが、委任の約束（規約・書いてよい場所・失敗の返し方・指揮側の確かめ）を測らずに増やすことになるため。
-    再検討するのは、実装の段で文脈が溢れて品質が落ちることを bench で示せたとき。
-  - 範囲: 完了の判定の「フェーズ 1〜4 の課題」は、練習用のプロジェクトと公開されているリポジトリの課題に限る（会社のコードを Codex に送らない）。
-- **結果（2026-11-07）:**
-  - Claude が親で観点を Codex で動かす（`runner: command`、security・concurrency の 9 課題 × 3）: 26/27。1 回の見逃しは c2（キャッシュの CON-5）。平均 $0.59（Claude の分）＋ Codex の使用量。
-    inline（$0.35、27/27）より高く品質も同等以下なので、既定にはしない。Codex を使いたい利用者の選択肢として残す。
-  - Codex が親で review（inline、9 課題 × 3）: 27/27。Codex の入力トークンは平均 13 万（USD では測らない）。
-  - Codex が親で `tdd-cycle`（練習用のプロジェクトの評価用の通し × 3）: 仕上がり（`check.sh`）3/3、パスと順番の採点 2/3
-    （1 回、最初の通り道の前に既存のテストファイルへ書き込んだ。Codex の出力には中身が無く、必要な期待値の変更か判断できないので不合格に数えた）。
-    `outer-close` は中身で判定するので Codex には使えない。サンドボックスで `.git` に書けるように、課題の設定で書き込める場所に足した。
-  - Codex が親で受け入れの観点: `runner: command`（入れ子の `codex exec`）はサンドボックスの中から起動できず失敗した（キットは「観点が起動できない」で正しく止まった）。
-    **`runner: inline` なら、Codex 自身のサブエージェント（`multi_agent`、codex-cli 0.167 で安定版・有効）で動く**: 欠陥のある実装 3/3 差し戻し、正しい実装は仕上がり 3/3。
-    Codex の JSON の出力にはサブエージェントの起動と返事の中身が出ない（`collab_tool_call` の `wait` だけ）ので、「観点が根拠を引いたか」は bench で判定できない。
-  - 見つかった手順の穴（Codex が字義どおりに読んで見つけた）: ① `runner_mode` が任意か必須か、必須項目の表から読めなかった（→ 任意・既定 parallel と明記）。
-    ② 最初の通り道の固定値で次のシナリオが最初から通ったときの扱いが無かった（Claude は通り道を一般的に作ったので当たらなかった）
-    → accept にも「固定値で通っていると場所で示せれば記録して内側の項目から始める」を足した。直したあと Claude の通しも合格（$1.12）。
+### Phase 5 — The Codex runner and an end-to-end run on Codex
+- `runner: codex` and the plug-in point for plan review. Run review and tdd-cycle end to end with the Codex plugin.
+- **Done when:** The required tasks are the tasks of phases 1–4 in a configuration that mixes in Codex. The criteria are the adoption criteria (Codex usage is compared in a separate column). The evidence is the bench results.
+- **Decided (2026-11-07, after the Codex review):**
+  - The body text does not name tools, so it became `runner: command` instead of `runner: codex`. `runner_command` is an array of arguments (only `{root}` is replaced), and
+    the prompt is passed on standard input from a temporary file outside the repository (not put in the arguments, not assembled into a shell string). Not finished in 10 minutes, non-zero exit, or no last line → `STOPPED`.
+    The acceptance lens also gets a fresh context through this path when `runner: command` (what is handed over is what the acceptance lens gets). The Codex example is written in the README.
+  - `git diff --cached` was added to the fingerprint (changes only in the index). Ignored files are not covered.
+  - The bench with Codex as the parent: into a bench-only `CODEX_HOME` (authentication is referenced by a symbolic link, the user's `~/.codex` is not changed), a copy of the kit is installed as a local marketplace, and
+    the installed version is recorded by the cache path. The call is `$codence:ad-<name>` (the result of phase 1).
+    The output is turned by `bench/codex-stream.py` into the shape the scoring reads. Codex's output does not carry the content of file changes, so scoring that judges by content (`outer-close`, and the content condition of `no-write-before-green`)
+    does not pass on Codex runs. Codex runs are looked at by the final result (`check.sh`) and by scoring decided only by paths and order. The cost is recorded in a separate column as tokens, not USD.
+  - `delegate_implementation` is not introduced. If the orchestrating side stops writing, it is compatible with the single-writer contract, but it would add the contract of delegation (conventions, where it may write, how to return a failure, the check on the orchestrating side) without measuring it.
+    It is reconsidered when the bench can show that the context overflows in the implementation stage and quality drops.
+  - Scope: "the tasks of phases 1–4" in the done-when is limited to the tasks of the practice project and of public repositories (company code is not sent to Codex).
+- **Results (2026-11-07):**
+  - Claude as the parent, running the lenses on Codex (`runner: command`, 9 security and concurrency tasks × 3): 26/27. The one miss was c2 (CON-5 on the cache). Average $0.59 (Claude's share) plus Codex usage.
+    It costs more than inline ($0.35, 27/27) and the quality is equal or lower, so it is not the default. It stays as an option for users who want to use Codex.
+  - Codex as the parent, review (inline, 9 tasks × 3): 27/27. Codex's input tokens averaged 130,000 (not measured in USD).
+  - Codex as the parent, `tdd-cycle` (the end-to-end evaluation run of the practice project × 3): final result (`check.sh`) 3/3, scoring by paths and order 2/3
+    (in 1 run it wrote to an existing test file before the first path through. Codex's output has no content, so whether it was a necessary change of an expected value cannot be judged, and it was counted as a fail).
+    `outer-close` judges by content, so it cannot be used for Codex. So that `.git` can be written in the sandbox, it was added to the writable locations in the task's settings.
+  - Codex as the parent, the acceptance lens: `runner: command` (a nested `codex exec`) could not be started from inside the sandbox and failed (the kit correctly stopped with "the lens cannot be started").
+    **With `runner: inline`, it runs on Codex's own subagent (`multi_agent`, stable and enabled in codex-cli 0.167)**: the defective implementation was sent back 3/3, and the correct implementation's final result was 3/3.
+    Codex's JSON output does not show the start of the subagent or the content of its reply (only the `wait` of `collab_tool_call`), so "whether the lens quoted its grounds" cannot be judged in the bench.
+  - Gaps found in the procedures (found because Codex read them literally): ① whether `runner_mode` is optional or required could not be read from the table of required items (→ stated as optional, default parallel).
+    ② there was no handling for when the next scenario passes from the start because of the fixed values of the first path through (Claude did not hit this because it built the path in a general way)
+    → "if it can be shown by location that it passes because of fixed values, record it and start from the inner items" was added to accept as well. After the fix, Claude's end-to-end run also passed ($1.12).
 
-### フェーズ 6 — router（none / haiku / jev）
-- 差分を見て必要な観点だけを起動する。確信度が低いときは全部の観点をかける。Jev の API の仕様は、このフェーズの最初に docs.typesafe.ai で確かめる。
-- **完了の判定:** 必須の課題は、観点が要る差分と要らない差分を合わせて 20 本以上（見逃しは珍しい事象なので多めに）。基準は確信度「高」の観点の見逃し 0 と、費用の削減が許容値以上。証拠は bench の結果。
-- **決めたこと・結果（2026-11-07、Codex のレビューを受けて）:**
-  - まず上限を測った: 何の影響もない変更 5 つで、全部の観点 $0.234、structure だけ $0.160（完璧な router でも 32%）。作る価値があると判断した。
-  - `router: inert`（既定は `none`）。変更したすべての行が「コメントか空行」「共有の状態に触れない新しいテストのケース」「1 つの関数の中の名前の変更」のどれかに当たるときだけ、
-    security と concurrency を飛ばす。structure は常に、acceptance はリストで決まる。プロジェクトの項目を持つ観点は飛ばさない。飛ばした観点と理由を報告に書き、`CLEAN` にはしない。
-    モデルに振り分けさせる形（haiku）は作らない（決まった規則で足り、モデルの判断は再現性が無い）。Jev は組織の判断待ちで対象外。
-  - 1 回目は節約が 6% にとどまった: 観点のファイルを振り分けの前にまとめて読んでいた → `inert` のときは差分だけを先に読み、選んだ観点のファイルだけをあとで読むようにした。
-  - 直したあと、新しい何の影響もない変更（r6〜r8）で 6 回ずつ: 全部の観点 $0.213 → router $0.175（17.9% 下がった）、品質 18/18 対 18/18。
-  - 見落とせない差分: フェーズ 4 の 9 課題と、無害に見えて欠陥のある 3 つ（応答に内部のパス、キャッシュのキーの誤り、リセットの条件をコメントで外す）で見逃し 0。
-  - **既定は `none` のまま**、`inert` は選べる設定として残す。20 ほどの差分では「まれに飛ばしてはいけないものを飛ばす」を否定できず、security の見逃しの害が大きいため。
+### Phase 6 — router (none / haiku / jev)
+- Look at the diff and start only the lenses that are needed. When confidence is low, apply all the lenses. The Jev API specification is checked at docs.typesafe.ai at the start of this phase.
+- **Done when:** The required tasks are 20 or more diffs in total, some that need a lens and some that do not (more than usual, because a miss is a rare event). The criteria are 0 misses of a lens at confidence "high" and a cost reduction at or above the tolerance. The evidence is the bench results.
+- **Decided and results (2026-11-07, after the Codex review):**
+  - First the ceiling was measured: with 5 changes that affect nothing, all the lenses $0.234, structure only $0.160 (32% even with a perfect router). It was judged worth building.
+  - `router: inert` (the default is `none`). Only when every changed line is one of "a comment or a blank line", "a new test case that does not touch shared state", or "a rename inside one function",
+    skip security and concurrency. structure always runs, and acceptance is decided by the list. A lens that has project items is not skipped. The skipped lenses and the reasons are written in the report, and the result is not `CLEAN`.
+    The form that lets a model do the routing (haiku) is not built (fixed rules are enough, and a model's judgment is not reproducible). Jev is out of scope, waiting for the organization's decision.
+  - In the first run the saving was only 6%: the lens files were all read before routing → with `inert`, only the diff is read first, and only the chosen lens files are read afterwards.
+  - After the fix, 6 runs each on new changes that affect nothing (r6–r8): all the lenses $0.213 → router $0.175 (down 17.9%), quality 18/18 versus 18/18.
+  - Diffs that must not be overlooked: 0 misses on the 9 tasks of phase 4 and on 3 that look harmless but have a defect (an internal path in a response, a wrong cache key, a reset condition removed by commenting it out).
+  - **The default stays `none`**, and `inert` stays as a selectable setting. With about 20 diffs, "it rarely skips something that must not be skipped" cannot be ruled out, and the harm of a security miss is large.
 
-### フェーズ 7 — 計画の拡張（ストーリー分解まで）
-- plan の手順にストーリー分解とストーリーの詰めを足す。バックログは差し込み口から読み書きする。
-- **完了の判定:** 必須の課題は、大きめの課題 1 本をストーリーに分けてバックログに書くまで。基準は、分けたストーリーがそれぞれ外から観察できる振る舞いを持つこと（レビューで確かめる）。証拠は生成された計画とバックログの記録。
-- **決めたこと・結果（2026-11-07）:** plan.md の「材料を集める」で、外から見て別々に価値のある振る舞いが 2 つ以上あれば、リストの前にストーリーに分ける。
-  1 ストーリー = 外から見える 1 つの振る舞い（前提・きっかけ・結果）、価値の順、振る舞いで名付ける。承認のあとで `backlog: file`（`.codence/backlog.md`）に書き、
-  最初のストーリーだけリストを作る。`backlog: mcp`（外の道具への差し込み）は作らない（道具ごとに違い、本文にツール名を書けないため）。
-  評価: 読書の目標の依頼で 3/3（毎回 4 ストーリー、どれも API で確かめられる結果を持ち、段階の名前なし。$0.45〜0.59）。1 つの機能の計画は分けなかった（後戻りなし）。
+### Phase 7 — Extending planning (up to story splitting)
+- Add story splitting and story refinement to the plan procedure. The backlog is read and written through a plug-in point.
+- **Done when:** The required task is splitting one largish task into stories and writing them to the backlog. The criterion is that each split story has behavior observable from outside (checked by review). The evidence is the generated plan and the backlog record.
+- **Decided and results (2026-11-07):** In "gather the material" of plan.md, if there are 2 or more behaviors that each have value seen from outside, split into stories before the list.
+  1 story = 1 behavior visible from outside (precondition, trigger, result), in order of value, named by behavior. After approval, write to `backlog: file` (`.codence/backlog.md`), and
+  make the list only for the first story. `backlog: mcp` (plugging into an outside tool) is not built (it differs per tool, and the body text cannot name tools).
+  Evaluation: 3/3 on a request for a reading goal (4 stories every time, each with a result that can be checked through the API, no stage names. $0.45–0.59). The plan for a single feature was not split (no regression).
 
-### フェーズ 8 — 振り返りの拡張
-- 指摘の追跡（採用した対策が効いたか、再発したか）。bench の結果と結びつける。
-- **完了の判定:** 必須の課題は、過去の findings を使って、1 つの対策の効果を bench で確かめるまで。証拠は findings.md と bench の結果。
-- **決めたこと（2026-11-07）:** 振り返りの記録に番号（`F<n>`）と、任意の「対策」「確かめ方」を足した。`retro track` は、対策のある記録を、
-  後の記録と確かめ方が名指すファイルだけを証拠に「効いた／再発した／未判定」と判定し、元の記録を書き換えずに追跡の記録を足す。
-  評価: この bench で実際に起きた履歴（テストが最初から通って cycle が止まった → red の手順を直した → 後の連鎖では止まらなかった）を材料に、
-  効いた・再発した・未判定の 3 つの課題で判定を見る。
-  結果: 9/9（3 つの課題を各 3 回。$0.07〜0.18）。どの回も元の記録を残し、確かめ方の回数と後の記録を根拠に挙げた。ふだんの振り返り（fn-retro-writes）も合格。
-  対策の効果そのもの（red の「最初から通ったら理由を示して進む」）は、連鎖の bench で確かめた（直したあとの販売中止の連鎖 3/3、同じ理由の停止なし）。
+### Phase 8 — Extending the retrospective
+- Tracking of findings (whether the adopted countermeasure worked, whether it recurred). Tie it to the bench results.
+- **Done when:** The required task is using past findings to check the effect of one countermeasure with the bench. The evidence is findings.md and the bench results.
+- **Decided (2026-11-07):** A number (`F<n>`) and optional "countermeasure" and "how to check" were added to the retrospective records. `retro track` judges a record that has a countermeasure as
+  "worked / recurred / undetermined", using as evidence only the later records and the files named by the how-to-check, and adds a tracking record without rewriting the original record.
+  Evaluation: using as material the history that actually happened in this bench (a test passed from the start and cycle stopped → the red procedure was fixed → it did not stop in the later chain),
+  look at the judgment in 3 tasks: worked, recurred and undetermined.
+  Results: 9/9 (3 tasks, 3 runs each. $0.07–0.18). In every run it kept the original record and cited the count from the how-to-check and the later records as grounds. The ordinary retrospective (fn-retro-writes) also passed.
+  The effect of the countermeasure itself (red's "if it passes from the start, show the reason and go on") was checked with the chain bench (the discontinued-sales chain after the fix 3/3, no stop for the same reason).
 
-### 追加（2026-11-07、ユーザーの依頼）— isolation の観点、入口の名前、TDD の外での使い方
-- **isolation の観点**（`lenses/isolation.md`、ISO-1〜8）: テナントの分離（絞り込み・またぐ集計・キー・非同期の文脈・存在の漏れ）と、テストの独立
-  （ほかのテストのデータ・変えて戻さない共有の状態・並列の取り合い）。security の SEC-2 と concurrency の CON-8 は、isolation を使うときはこちらに任せる。
-  「高」には混ざる具体的な手順（別のテナントの ID で行が返る／テストの順番で結果が変わる）を必須にした。router は、テストだけの変更でも isolation を飛ばさない。
-  評価: 練習用のプロジェクトにトークンで認証するメモの機能を足した材料で、テナントの漏れ 3/3、テストの順番への依存 3/3、問題なし 3/3。前の観点の課題 6/6（後戻りなし）。
-  調整の途中で、材料に本物の欠陥が 2 回あった（認証の無い見出しを信じる、一意でない名前で持ち主を決める）。観点が正しく見つけたので材料を直した。
-- **入口の名前**: `ad-` をやめ、TDD の入口は `tdd-`（`tdd-plan`・`tdd-cycle`・`tdd-accept`・`tdd-red`・`tdd-green`・`tdd-refactor`・`tdd-commit`）、
-  ほかは接頭辞なし（`init`・`review`・`retro`・`refactor`）。担当は `acceptance-lens`・`lens-runner`。新しい名前で `review`・`tdd-accept` を呼べることを確かめた。
-- **TDD の外での使い方**:
-  - `review` の対象を 3 通りにした: 指定なし＝作業中の変更、ブランチ名かコミットの範囲＝その差分（実装したあとのレビュー）、ファイルかディレクトリ＝そのコード全体（コードのレビュー）。
-    評価: 欠陥をコミットして作業中の変更が無い状態で、`review main..HEAD` 3/3、`review src/db.ts src/app.ts` 3/3。
-  - `refactor`（新しい入口、`procedures/refactor-only.md`）: リストを使わず、structure の観点で匂いを挙げ、緑を確かめ、既存のテストが守る場所だけを 1 つずつ直す。
-    守られていない場所は直さず、足すべきテストの案を報告する。評価 3/3（守られた重複を消し、守られていない関数には触らず報告した）。
+### Added (2026-11-07, at the user's request) — the isolation lens, entry names, use outside TDD
+- **The isolation lens** (`lenses/isolation.md`, ISO-1–8): tenant separation (filtering, aggregation across tenants, keys, asynchronous context, leaking existence) and test independence
+  (other tests' data, shared state changed and not restored, contention in parallel). SEC-2 of security and CON-8 of concurrency are left to this lens when isolation is used.
+  "High" requires a concrete procedure by which things mix (a row comes back for another tenant's ID / the result changes with the order of tests). The router does not skip isolation even for a test-only change.
+  Evaluation: with material that adds a token-authenticated notes feature to the practice project, tenant leak 3/3, dependence on test order 3/3, no problem 3/3. The tasks of the earlier lenses 6/6 (no regression).
+  During tuning, the material had a real defect twice (trusting an unauthenticated header, deciding the owner by a non-unique name). The lens found them correctly, so the material was fixed.
+- **Entry names**: `ad-` was dropped. The TDD entries are `tdd-` (`tdd-plan`, `tdd-cycle`, `tdd-accept`, `tdd-red`, `tdd-green`, `tdd-refactor`, `tdd-commit`),
+  and the others have no prefix (`init`, `review`, `retro`, `refactor`). The agents are `acceptance-lens` and `lens-runner`. It was confirmed that `review` and `tdd-accept` can be called by the new names.
+- **Use outside TDD**:
+  - `review` now takes 3 kinds of target: nothing given = the working change; a branch name or a commit range = that diff (a review after implementing); a file or a directory = that code as a whole (a code review).
+    Evaluation: with the defect committed and no working change, `review main..HEAD` 3/3, `review src/db.ts src/app.ts` 3/3.
+  - `refactor` (a new entry, `procedures/refactor-only.md`): without using the list, raise smells with the structure lens, confirm green, and fix one at a time only the places guarded by existing tests.
+    Places that are not guarded are not fixed, and a proposal for the tests to add is reported. Evaluation 3/3 (removed the guarded duplication, did not touch the unguarded function and reported it).
 
-- **init が観点を選ぶ案を出す**（2026-11-07）: 使える観点をすべて下書きに並べ、プロジェクトを読んで観点ごとに「入れる案／入れない案」と根拠を書く
-  （security＝外から呼ばれる口、concurrency＝非同期・DB の書き込み・ジョブ・キャッシュ、isolation＝テナントか共有されるテストの資源、acceptance＝受け入れテスト）。
-  観点を足すほど review の費用が増えることも書く。評価: Go のサービスで 3/3（5 つとも入れる案）、練習用のプロジェクトで 3/3（5 つとも。isolation は受け入れテストが共有の DB を使うため）。
+- **init proposes which lenses to choose** (2026-11-07): list all the available lenses in the draft, read the project, and write for each lens "proposal to include / proposal not to include" with the grounds
+  (security = entry points called from outside; concurrency = async, DB writes, jobs, caches; isolation = tenants or shared test resources; acceptance = acceptance tests).
+  It also writes that the more lenses are added, the more review costs. Evaluation: 3/3 on the Go service (proposes including all 5), 3/3 on the practice project (all 5. isolation because the acceptance tests use a shared DB).
 
-- **言語パックを 8 つに**（2026-11-07）: TypeScript・Rust に isolation の見本を足し、Go・Python・Java（Kotlin も同じ書き方で読める）・PHP・Ruby・C# を
-  security・concurrency・isolation の 3 つで作った。架空の苗の注文の題材で、❌ と ✅ を対にした直し方の見本（要件ではない）。
-  bench で使ったのは TypeScript だけ（isolation の見本を入れても isolation の課題 3/3）。ほかは「bench では未検証」と各ファイルに書いた。
+- **Language packs up to 8** (2026-11-07): isolation examples were added to TypeScript and Rust, and Go, Python, Java (Kotlin can be read in the same style), PHP, Ruby and C# were
+  made for the three of security, concurrency and isolation. They use the fictional seedling order subject and are examples of how to fix that pair ❌ with ✅ (not requirements).
+  Only TypeScript was used in the bench (isolation tasks 3/3 even with the isolation example included). For the others, "not verified in the bench" is written in each file.
 
-GitHub への public 作成と push はユーザーが行う（またはユーザーの明示の指示で行う）。
+Creating the public repository on GitHub and pushing are done by the user (or done on the user's explicit instruction).
 
-## リスク
+## Risks
 
-| リスク | 対策 |
+| Risk | Countermeasure |
 |---|---|
-| 根元がプラグインなので、`bench/` もインストール先に届く | 読み込まれないので一旦このまま。気になったら、プラグインをサブフォルダに移す（marketplace がサブフォルダを指せるかをフェーズ 1 の検証で一緒に確かめる） |
-| スキルが勝手に起動する | 入口のスキルはすべて自動起動を止める。bench に「関係ない依頼」の課題を入れる |
-| ユーザー単位で入れると、関係ないプロジェクトの固定費が増える | フェーズ 1 で、説明文がモデルに渡るかを両ツールで測る。渡るなら入口を減らすか、説明文を最短にする |
-| 全プロジェクトが同じ版になり、更新で挙動が変わる | bench の記録にキットのコミットを残す。版の固定は必要になってから |
-| 日英併記で費用が増える | フェーズ 0 以降の比較候補にする |
-| 新しい文脈で起動すると費用が増える | 観点ごとに、サブエージェント・inline・codex を bench で比べて決める（acceptance は inline 不可） |
-| 費用の差を見誤る | 4 分類で記録、条件の固定、AB/BA の交互実行、検算 |
-| bench が本物のリポジトリを壊す | 作業場所は `BENCH_ROOT` の下で目印のあるものだけ。setup は複製の中でだけ動かす |
-| bench が失敗を合格と記録する | 採点の前に実行の成否を確かめ、`run_error` を別に数える |
-| 本体にツール固有の語が入り、あとで他のツールに対応できなくなる | 「持ち運べるための約束」。push 前に本文を `.claude/`・`.codex/`・ツール名で grep する |
-| public に導入先の内部が漏れる | 例は架空のドメインで書く。導入先の内容は `.codence/` と `bench/local/` にだけ置く。push 前に、公開しないローカルの語リストで grep する |
-| Jev に会社のコードを送る | 既定は off。その組織の判断が出るまで使わない |
-
-## 追加（2026-11-07）review にプルリクエストの URL
-
-- `review` の対象に、プルリクエストの URL を足した（0.2.4）。番号から `pull/<番号>/head`（GitLab は `merge-requests/<番号>/head`）を `git fetch` で取り込み、`<リモート>/<diff_base>...<先頭>` を読む。
-- 理由: ホストの CLI に頼らず git だけで済む（キットは特定のホストを前提にしない）。checkout しないので作業中の変更を壊さない。文脈は `git show` で先頭のコミットから読む。
-- 比べる先は `diff_base` と見なす。向き先の違うプルリクエストは、要約に書いて範囲での指定を勧める。PR へのコメントは書かない（review は読むだけ）。
-- bench は回していない（対象の取り方だけの変更で、観点の判定は変えていない）。取り込みは公開リポジトリの PR #2 で手で確かめた。
-
-## 追加（2026-11-07）commit_style
-
-- `config.yaml` に任意の `commit_style` を足した（0.2.5）。`conventional`（既定。今までと同じ）と `history`（直近 20 件の件名の形に合わせる）。init は既存の件名から案を出す。
-- 理由: Conventional Commits を使わないプロジェクトに入れると、キットの固定の形がプロジェクトのやり方と食い違う。
-- `history` でも、振る舞いとリファクタを分けること、期待値に触れたコミットをリファクタと呼ばないことは変えない（TDD の規律の側の約束なので）。
-- 既定が今までと同じなので、既存の導入先は変わらない。bench は回していない（メッセージの形だけで、判定や手順の順番は変えていない）。
-
-## 追加（2026-11-07）セカンドオピニオン（--second）
-
-- `review` と `tdd-plan` に `--second` を足した（0.2.6）。手順は `procedures/second-opinion.md` の 1 か所。設定は `second_opinion_commands`（候補の一覧）で、
-  自分を動かしているツールと同じプログラムは飛ばす（共有の設定のまま、どちらのツールから呼んでも「もう片方」になる）。
-- 決めたこと: 呼び方は `--second`（言葉で頼む案・専用スキル・常に動かす案と比べ、ユーザーが選んだ）。review は 1 人目の結論を渡さず同時に読ませ、
-  指摘を組にして印を付ける（消さない。2 人目だけの指摘は 1 人目がコードで確かめ、確かめられなければ UNVERIFIED）。plan は下書きのあとで 2 人目が抜けと誤りを探し、
-  1 人目が指摘ごとに採用か不採用かを答えて、いつもどおり承認を待つ。2 人目が止まっても 1 人目の結果は使い、止まったと書く。
-- bench（練習用のプロジェクト）:
-  - 1 回目: Claude から呼ぶと、2 人目は一度も起動しなかった。プロンプトを `/tmp` の一時ファイルに書く手順が、作業ディレクトリの外への書き込みとして止められた。
-    → 標準入力は引用した区切りのヒアドキュメントを先に使い、出力はツールの裏の実行の出力で受けるように直した。止まった場合の扱い（1 人目の結果と報告）は全回で手順どおり。
-  - 2 回目（直したあと）: review 3 課題 × 2 で、1 人目の判定はすべて正しい（欠陥の「高」は全部 `［両方］`、問題の無い差分の「高」0）。2 人目は 6 回中 5 回、裏で先に起動して読んだ。
-    起動しなかった 1 回は、引数をすべて引用したため許可の規則に合わなかった → 必要な要素だけ引用するよう直した。費用は Claude の分で $0.41〜0.66（inline の $0.35 に上乗せ）＋ Codex の使用量。
-  - plan 2 回: どちらも 2 人目が読み、9〜10 件の指摘に採用・不採用と理由を付け、承認の前に何も書かなかった（不採用は「すでに成り立つので落ちるテストが書けない」をコードの場所つきで）。
-    1 回は JSON の例を含むヒアドキュメントがシェルの検査で止められ、文章に直して渡し直した（→ 手順に追記）。費用 $0.64〜0.90。
-  - Codex から呼ぶ（対話なし）: 2 人目に `claude -p` を選び起動はできたが、サンドボックスの中で Claude にログインできず止まった。キットは止まったと報告して 1 人目の結果で終えた。
-    対話の Codex で許可を出したときに通るかは未確認。
-- 未確認: 「2 人目だけ」の指摘をコードで確かめる部分（今の課題は 1 人目がすべて見つけるので、出る場面が無い）。見逃しが減るかは、実際に使って分かる。
-
-## 追加（2026-11-08）refactor の 2 つの型と設計原則を戻す
-
-- 元にした個人用の `tdd-refactor` にあった次の 2 つが、移すときに抜けていた（外した記録は無い。ユーザーの指摘で見つけた）。0.2.7 で戻した。
-  - **2 つの型:** type 1（green の直後に散らかりを片づける）と type 2（変更を簡単にしてから、簡単な変更をする。green が「大きな構造の変更が要る」と止まったあと）。
-    green はもともとその条件で止まっていたが、止まったあとの行き先が無かった。
-  - **設計原則:** WHY（変更に備える）・HOW（匂いを取る）・WHAT（設計が残る）と、疎結合・高凝集・モデリングの原則、その下の手
-    （重複をなくす、Tell Don't Ask、型で表す、命名、Direct Mapping、Protected Variation、SOLID? — Perhaps not）。直したものごとに向けた原則を報告に書く。
-- type 2 の手順: 未コミットの、green が通せなかったテスト 1 本だけを取り消す（中身を報告に残す）→ 緑を確かめる → そのテストを通しやすくする構造だけを直す
-  （継ぎ目はテストが求める場所まで）→ リストの項目を `[ ]` に戻す → 次は red で書き直す。tdd.md のテストを消さない規則の例外に足した。
-- bench（練習用のプロジェクト）:
-  - type 2 の課題（新規 `eval-type2-rename`。題名の規則が POST の中にあり、PATCH のテストを通せずに止まった状態から）: 3/3 合格、$0.28〜0.35。
-    テスト 1 本だけを取り消し、題名を受け取る規則を 1 か所にまとめ、PATCH は実装せず、項目を `[ ]` に戻した。報告に「向けた原則」があった。
-  - 二重ループの `tdd-cycle`（`eval-cycle-finished`）で後退が無いか: 2 回とも `check.sh` は全項目合格、$1.10・$0.96（前は $0.71〜1.12）。
-    1 回は採点の `outer-red` が不合格と出たが、採点の誤り: 外側は 404 で振る舞いとして落ちていた。同じコマンドの後ろで既定の実行
-    （緑）も走らせていて、採点が最後の要約を読んだ。手で採点し直して合格とした（`baseline.md` に記録）。1 回は type 1 が step 定義の重複をまとめるコミットを足した。
-
-## 追加（2026-11-14）テストの無いコードを変えるときの仕様化テスト `[pin]`
-
-- 先に独立の手順（変更点 → 観察点 → 1 本ずつ固定 → 壊して確かめる → 依存を切る、状態ファイルつき）を作って bench で比べたが、
-  普通の言葉で「今の動きを守るテストを足して」と頼むほうが品質が同じか上で、費用は約 4 割だった。短い 4 文のスキルでも費用は +46% で不採用。
-  依存を切る手順は 24 回で一度も使われなかった。どちらもキットには入れていない。
-- 0.2.8 では、手順を作らずに TDD の規律へ入れた:
-  - `tdd.md`「テストの無いコードを変えるとき」: 変更する関数を守るテストが無ければ、変更の項目より先に `[pin]` で関数全体を今の動きのまま固定する
-    （期待値は実際の出力から、最初から緑）。おかしな動きは直さずに固定して報告する。観察できなければ依存の切り方を提案して止まる。
-  - `plan.md`: `[pin]` を内側の先頭に置き、変わる値は後ろの `[change]` にする。「すでに成り立つ振る舞いを項目にしない」の例外。
-  - `red.md`: `[pin]` は緑を確かめて `[x]` にし、green を飛ばす。`cycle.md`: `[pin]` は `test` の 1 コミット。
-  - 壊して確かめる（変異で確かめる）は入れない（普通の頼み方でも同じ変異を検出し、費用だけが増えた）。
-- bench（練習用のプロジェクト）: 計画で先頭が `[pin]` 6/6（おかしな動きは 3 回とも固定して報告）、`[pin]` → `[change]` の通しで全変異を検出 3/3。
-  テストのある既存の課題の計画は main と品質 3/3 対 3/3、費用 −12%（差なし）、`[pin]` は置かれなかった。
-- 未確認: 依存を切らないと観察できないコードでの「提案して止まる」。
-
-## 追加（2026-11-14）名前を codence に変える（0.3.0）
-
-- `agent-discipline` から `codence`（code + dance + cadence）に変えた。プラグイン・marketplace の名前、呼び出しの接頭辞（`/codence:…`、`$codence:…`）、
-  プロジェクトのフォルダ（`.codence/`）、GitHub のリポジトリ（`RSaiga/codence`。古い URL は GitHub が転送する）、bench の作業場所（`~/.cache/codence-bench`）。
-- 候補の `ratchet`・`cadence` は、AI のコーディングの規律の分野で同じ名前のプラグインが既にあった（`ratchet@ratchet`、`cadence@cadence` など）。`codence` は見当たらなかった。
-- 古いフォルダ名を読む互換は入れない（使っているプロジェクトは手元の 1 つだけ）。この文書のこれより前の記述も、名前は置き換えてある。
-
-## 追加（2026-11-14）structure の汎用の項目（0.3.1）
-
-- これまで structure の観点は、プロジェクトのカタログ**だけ**を基準にしていた（置き換え）。カタログがあると、キット付属の汎用のカタログ（`templates/refactoring.md`）は一切読まれず、
-  プロジェクトのカタログに無い匂いは指摘されなかった。security・concurrency・isolation は汎用の項目を観点のファイルに持ち、プロジェクトの項目を足す形（足し算）で、structure だけが違っていた。
-- 0.3.1 で structure も足し算にした: 汎用の 6 項目（Duplicated Code・Feature Envy・Long Function・Mysterious Name・Data Clumps・Primitive Obsession）を `lenses/structure.md` に持たせ、
-  カタログは任意にした。カタログを先に疑い、同じ匂いならカタログの名前と定義が勝つ。`templates/refactoring.md` は消し、init はカタログが無ければ空のままにする（構造の観点は入れる）。
-- bench（51 回、$12.50）:
-  - 導入先の 4 課題（大きなカタログ）: 新版はどれも 3/3（旧版は 1 課題で 2/3）。費用は平均 −5%。指摘はすべて導入先のカタログを根拠にした。
-  - 練習用のプロジェクト（カタログに 4 つだけ）で、カタログに無い匂い: Primitive Obsession・Data Clumps とも、旧版 0/3、新版 3/3。
-  - カタログ無し: 止まらずに 3/3、根拠はすべて観点のファイル。
-  - 第 1 段の改善の課題 2 つは、課題の作りの欠陥（指摘の上限が狭い、PO と DC の競合）で新版も不合格。基準どおり不合格と記録し、作り直した課題で判定した。
-- 気になる点: カタログの薄いプロジェクトでは、指摘が 1 件ほど増える傾向がある（規則の無い名前の組を Primitive Obsession と呼んだ例が 2 回）。
-
-## 追加（2026-11-15）review の前準備を、許可を確かめられる形に（0.3.2）
-
-- 0.3.1 の review は、1 回に 6〜7 往復していた。手順はすでに「1 つのコマンドでまとめて取る」と書いていたが、そのコマンドは波括弧と `xargs` を含んでいた。
-  そのため実行環境の許可の仕組みが事前に確かめられず、拒否されていた。モデルは形を変えて 2〜3 往復試し直し、終わりの指紋も別の形で取り直していた。
-- 0.3.2 で、同じ内容を部分ごとに確かめられる形にした（`git diff HEAD | git hash-object --stdin; git ls-files --others --exclude-standard | git hash-object --stdin-paths`）。
-  「このとおりに実行する」と書き、終わりの指紋も同じ 2 つと明記した。読むものと指摘は変えていない。使う側は `git diff`・`git ls-files`・`git hash-object` を許可しておくと止まらない。
-- bench（36 回、$9.15。両方の版に同じ許可）: 品質は 18/18 対 18/18。1 回あたりの費用は平均 −20%、往復は 7.3 → 5.2、拒否は約 3 → 0。
-- 教訓: 往復をまとめたつもりのコマンドでも、許可の確認を通らなければ試し直しで往復が増える。往復の数を測るときは、拒否された呼び出しも数える。
-
-## 追加（2026-11-16）繰り返した直しを lint のルールの案にする（0.4.0）
-
-- 動機: エージェントの間違いを止める手段には、強い順に「構造で書けなくする」「静的解析（lint・CI）」「ルールやスキルの文」「人のレビュー」「振る舞いの検証」がある。
-  codence は文と検証が中心で、静的解析はプロジェクトにあるものを走らせるだけだった。文は読み飛ばされることがあり、毎回の読み直しの費用もかかる。
-  lint のルールは読まなくても効き、違反したときだけ短いエラーとして出る。
-- 0.4.0 で、`tdd-cycle` の終わりに「lint にできる候補」を足した。この実行の直しと、始める前に見たブランチの `refactor` のコミットを数え、
-  同じ形の直しが 2 回以上で、構文の形で見つけられるものだけを候補にする。根元の lint の設定で道具を決め、`examples/<言語>/lint.md`（8 言語、候補があるときだけ読む）を見て、
-  設定だけで書けるルールの案・置き換え先の除外・今の違反の件数を報告する。lint の設定もリストも書き換えない（入れるかどうかはユーザーが決める）。
-- その場でルールを足す案（設定で許可したときだけ）も考えたが、ルールはチーム全員の CI に効くので、提案に留めた。
-- bench（練習用のプロジェクト。v1〜v3、約 $50）:
-  - v1: 評価 3/3。費用は退行の課題で +10.7%（6 回）。終わりに確認の往復が入っていた。不採用。
-  - v2: ブランチのコミットの件名を「始める前」の往復で一緒に見るようにし、終わりの確認を文脈だけで行う。費用は +1.8%・−3% だが、評価 2/3（確認を飛ばした）。
-  - v3: 数え方を書いた。評価 5/6（落ちた 1 回は候補の中身は正しいが、報告全体を英語で書いた。前からあるずれで、旧版にも起きる）。費用は +0.9%・+2.7%。誤検出 0。採用。
-- 教訓: めったに起きない機能は、何も起きない実行での手間をゼロに近づける。確かめに要る情報は、すでにある往復に相乗りさせて取る。
-
-## 追加（2026-11-16）失敗の記録を見る・面・文書のずれ・規約に反する隣（0.5.0）
-
-- 動機: キットは「設定の値を推測しない」を持っていたが、「失敗の原因を推測しない」を持っていなかった。元にしたプロジェクトのルールから、どこでも使える考えを洗い出して移した（12 件の候補のうち 4 件。残りは下の「候補」）。
-- 入れたもの:
-  - `tdd.md` の規則 7「失敗の原因を推測しない」: 意図しない失敗では、直す前に失敗の記録（出力の全文、`failure_artifacts` の画像・DOM の写し・trace、コンソール）を開き、見たものを報告の「記録」に書く。開けず原因が決まらなければ止まる。`accept.md` の A の 4・B の 2 から指す。
-  - `plan.md`: 触る面ごとに少なくとも 1 項目。共通の仕組みで最初から成り立つ面は、その面が仕組みを通ることを守る既存のテストを名指し、無ければ `[pin]` を立てる。
-  - `cycle.md` の抜けたあと: 変えた・消した名前をリポジトリ全体で探し、文書の古い事実だけを `docs` の 1 コミットで直す。規範とコードの食い違いは報告だけ。`commit.md` に `docs`。
-  - `red.md`・`green.md`: 規約に反する隣のコードは手本にしない。
-- bench（練習用のプロジェクト、約 $25）:
-  - 記録: 新しい版 3/3。ただし旧版も profile がログを指していればログを開いた（1/1）。差が出たのは「見たものを書く」まで（新 3/3・旧 0/1）。
-  - 文書: 新しい版 3/3、旧版 0/1。規範の行は 3 回とも書き換えずに報告した。
-  - 面（plan）: 最初の文は 1/3。「すでに成り立つ振る舞いを項目にしない」とぶつかった。どちらが勝つかを書き（既存のテストを名指す・無ければ `[pin]`）、基準も合わせて走らせる前に直し、5/6 で採用。
-  - 面（cycle の報告に「面:」の行）: 2 回とも 1/3。中身は書くが、報告の形を自分の文章に書き直して行が落ちる。不採用で外した。
-  - 規約に反する隣: 測っていない。
-  - 費用（退行の 2 課題）: +3.5%・+4.7%。
-- 教訓: 規則を足すときは、すでにある規則とぶつからないかを確かめる。報告の決まった形が崩れる（英語で書く、見出しを変える）のは前からあるずれで、1 行の念押しでは直らない。別に扱う。
-- 候補（今回は入れない）: 文字列で書いた外への契約は送った中身を確かめる、環境変数はすべての環境がそろって「足した」、モックはプロセスの境界だけ、共有済みのマイグレーションは書き換えない、生成物は手で直さない、
-  画面だけの制限はサーバーでも断る、テストに分岐を書かない、名前の変更は文字列の参照まで探す、並び順・バイト数・固定の待ち。
-
-## 追加（2026-11-17）入口を 1 つにする `go`（0.6.0）
-
-- 動機: 夜通し回すには、どの依頼でも打つ入口が 1 つで済み、進み具合が見えるほうがよい。入口ごとの手順は変えず、前に「言い直し・振り分け・todo」を足す。
-- 入れたもの: `skills/go/SKILL.md` と `procedures/route.md`。状態を 1 回で見る → 目的・問題・期待する変化の 3 行 → 上から当てる表で入口を 1 つ選ぶ（2 つに当たれば聞いて止まる）
-  → 手順の見出しを todo に写す（要らない手順も `skip: 理由` で残す）→ 表の手順をまとめて読んで実行する。`tdd-plan` は承認のあと `tdd-cycle` に進む。
-  `bench/tests/route-table.sh` が、表の手順と各入口の SKILL.md が読む手順の一致を確かめる。
-- bench（練習用のプロジェクト、約 $45、3 版）: 振り分けは 45 回すべて正しい（読んだのは選んだ入口の手順だけ）。費用は直接呼びに比べて
-  計画 +17%・cycle +8%・review +10%・refactor +12%（v3）。v1 は入口の SKILL.md を別の往復で読み、v2 は todo の操作だけの往復が多かった。
-  cycle の不合格 1 回は、古い DB に列が無いと気づいて聞いて止まった回（判断は正しい）。
-- 判定: 測る前の基準（課題ごと +15% 以内）は計画で未達。1 回あたり +$0.03〜0.10 の固定費として、**ユーザーの判断で採用**した（基準は緩めていない）。
-- 教訓:
-  - 入口の前に一定の作業が乗る変更では、割合の基準は安い課題ほど不利になる（同じ $0.04 が計画で 17%、cycle で 4%）。こうした変更には、額の基準も測る前に決める。
-  - 安い課題の 6 回の平均には ±10% ほどのばらつきがある（手順がほぼ同じ v2 と v3 で計画が +6% → +17%）。境目が ±15% なら、6 回では決まらない。
-
-## 追加（2026-11-17）人が見ていない回の迷い方 `on_doubt: log`（0.7.0）
-
-- 動機: 夜通し回すと、「迷ったら止まる」の最初の 1 回で朝まで止まる。計画の承認は人に残し、承認した計画を回す部分だけを止まらなくする。
-- 入れたもの: `procedures/unattended.md`（`on_doubt: log` の回だけ読む）。迷いを 3 つに分ける。
-  - 止まる: 戻せない操作、自分のものでないプロセス、始められない（最初が赤・関係のない差分・スタックが無い）、フックが落ちる、設定・CI・依存を変えないと進めない、保留が続けて 3 件。
-  - 保留して次へ: cycle の止まる条件のほか。途中の変更は stash に退避して捨てず、リストに「保留 D<n>」、頼る項目も保留にして次へ。
-  - 決めて進む: 戻せる方を選ぶ。
-  決めた・保留したものは `.codence/decisions/<ブランチ>.md` に、そのときに 1 件ずつ書く（迷ったこと・選んだもの・理由・戻し方・確かめ方）。
-  切り替えは `config.yaml` の `on_doubt`（既定 `stop`）。その回の依頼の明示が勝つ。
-- bench（練習用のプロジェクト、約 $25）: 出典の食い違う罠で保留して残りを回しきる 6/6、関係のない差分では log でも止まる 6/6、
-  依頼の文だけで切り替えて古い DB の罠を決めて回しきる 6/6。ふだんの形の退行は費用 −9%、品質 5/6。
-  不合格の 1 回は、古い DB の移行を「どのシナリオにも無い振る舞い」として聞いて止まった回で、変更前のキットにもある正しい止まり方（stop の回は新しい手順を読まない）。
-  基準（6/6）は動かさず、ユーザーの判断で採用した。
-- 教訓: 時々正しく止まる課題を退行の確かめに使うなら、基準は「変更前と比べて下がらない」と書く（変更前の止まる率を先に測る）。
-- 同じ PR で、報告の文では記号や内部の名前（`A<n>`、`D<n>`、印、手順の名前）を初めて出すときに説明を添える 1 項目を `discipline.md` に足した。
-  最初の文言では cycle の報告の決まった形の塊が 2/3 で消えたので、「文では」に絞り、塊は省かず形も変えないと明記した（cycle 3/3 で塊が残り、説明も付いた）。
-
-## 追加（2026-11-18）キットの lint `comments`（0.8.0）
-
-- 動機: 見つけること・止めることは、できるだけエージェントの読みではなく lint に寄せる（トークンを使わず、見落としもない）。最初はコメントを足さない lint。
-- 入れたもの:
-  - `lints/comments/<言語>.yml`（ast-grep の規則。TypeScript・TSX・JavaScript・Rust・Go・Python・PHP）。コメントはすべて違反で、残すのは説明用のコメント（Go は宣言の直前のもの）、
-    道具への指示（lint の抑止、カバレッジの除外、型やビルドの指示）、ライセンス、Given/When/Then。先頭に生成の印があるファイルは見ない。
-  - `lints/new-lines.sh`: ast-grep の結果を、差分で新しく足した行だけに絞る（今あるコメントには触らずに始められる）。`--staged` でコミットのフックにも使える。
-  - `init.md`: キットの lint を観点と同じく「入れる案／入れない案」で並べる。プロジェクトの lint で書けるならそちらを案にする。了承されたら `.codence/lints/` に写して `tdd.checks` に足す。
-    ast-grep は入れず、無ければ `npx` で走らせる。フックと CI の行は案だけ。`config.yaml` に任意の `lints`。
-  - `tdd.md`: fast の全体と `tdd.checks` は 1 つのコマンドにつなぎ、同じ往復で走らせる（lint に限らず、チェックを持つプロジェクトすべてに効く）。
-- bench（練習用のプロジェクト、約 $25）: init は規約ありで 3/3 入れ、規約なしで 3/3 入れない（`.codence/` の外は変えない）。lint ありの cycle は 6/6 合格・足したコメント 0、
-  lint なしは 6/6 合格・1 回だけコメントが 1 行足された。費用は lint ありが +12%（1 回あたり約 $0.1）。lint 専用の往復は 0 にしたが、残りの差（往復 +6）の理由は名指せていない。
-  基準は動かさず、ユーザーの判断で採用した。
-- 次: プロジェクトの lint がすでに守っていることは、review と refactor の観点で読まない。
-
-## 追加（2026-11-18）進み具合の帯とパネル（0.9.0、Claude Code のみ）
-
-- 動機: 回している間、何がどこまで進んでいるかが見えない。
-- 入れたもの: `mods/`（Claude Code の hooks のモジュール。0.9.0 では `hooks/` に置いたが、Codex はプラグインの `hooks/hooks.json` を既定で読むので 0.9.1 で移し、`.claude-plugin/plugin.json` の `hooks` で指す）。今のブランチのリストと判断の記録を数秒おきと書き換えの直後に読み、プロンプトの上に色付きの帯、横にパネル（`/codence-progress`）、項目が済むたびに通知を出す。
-  手順は変えない（リストを読むだけ）。読み取りは `bench/tests/progress-parse.sh` で確かめる。
-- 試験的な仕組みの上にあるので、Claude Code の版で描けなくなりうる。そのときも手順には影響しない。帯とパネルの文言は日本語だけ（`profile.md` の `language` に合わせるのは次）。
-
-## 追加（2026-11-19）cycle の最後に観点で読み直して直す（0.10.0）
-
-- 動機: cycle の中でかかる観点は構造（refactor）と受け入れだけで、回したあとに review をかけると指摘が多く出る。途中で全部の観点を守り切るのは難しいので、最後にまとめて読み直す。
-- 入れたもの: `procedures/final-review.md`。リストが尽きて全体が緑・文書を直したあと、ブランチの変更の全体を新しい文脈で、`acceptance` を除くすべての観点で読む。
-  指摘は確信度に関わらず直すか、根拠を書いて退ける。振る舞いの間違いは `[fix]` の項目としてリストに足し、落ちるテストから直す（落ちなければ退ける）。
-  振る舞いを変えない直しは refactor の規律で。設計の判断は止まって聞く（`on_doubt: log` なら戻せる方を選んで記録）。直すものが無くなるまで、3 周まで。
-  毎周、直した差分だけでなく全体を読む（ユーザーの判断: 直した差分だけでは見落としに気づけない）。中・低も直す（ユーザーの判断: 最後の品質の砦）。
-  `tdd.md` の「項目を勝手に足さない」に 2 つ目の例外（`[fix]`）。
-- bench（練習用のプロジェクト、単層の課題 2 本 × 6 回 × 2 版、採点は main の review を別のプロセスで 1 回、約 $50）:
-  残った指摘 検索 8 → 3、読み終えた日 20 → 14、残った「高」0、合格 11/12 → 12/12、3 周を超えて回った回 0。基準 4 つとも満たした。費用は 1 回 $1.11 → $2.47。
-  新しい版の終わり方: 指摘が無くなって終わった 6、3 周目でも出て止まった 3（どれも構造の観点の新しい細かい指摘）、設計の判断で止まった 3（壊れた JSON の本文の扱い）。
-- 次: 構造の観点が周ごとに新しい細かい指摘を出して収まらない。退けた指摘を、あとの review でも出さない方法。
-
-
-## 追加（2026-11-20）観点 `alerting`（0.11.0）
-
-- 動機: 失敗したとき、提供者はユーザーが気づくより先か同時に知らなければならない。既存の観点（security の SEC-4 は漏洩、concurrency は重なり）は、知らせの抜けを見ない。
-- 足したもの: `lenses/alerting.md`（ALR-1〜7: 握りつぶし、報告の口を通らないエラーの応答、ログだけで終わるジョブ、黙った劣化、画面側の失敗、予期の分け方、運営が同時に知る業務の失敗）。
-  報告の口は `profile.md` の `lenses.alerting.report` に書き、それを前提に読む。予期した失敗（入力の誤り・見つからない）は知らせない側として扱う。
-  init の観点の表、review の router と「高」の勧め、final-review の振る舞いの指摘、README、設定の雛形に足した。
-- bench（練習用のプロジェクトの差分 5 本と、導入先の実例のファイル 2 本、`lenses: [alerting]`、合計 99 回、$35.38）:
-  評価の 5 課題と実例の 2 課題がすべて合格（6 回か、材料を直した 2 課題は 3 回）。「高」36 件すべてに気づく順番があり、予期した失敗に知らせを求めたものは 0 件。
-  書き方を 3 つ比べた: 日本語＋英語の一行（キットの形、5.3KB）、英語だけ（3.8KB）、英語の要点だけ（1.8KB）。要点だけは 1 回あたり −10% だったが、
-  実例の 1 本で項目の名前を取り違えて 6 回中 2 回落ちた。英語だけも同じ取り違えで落ちた。→ キットの形を残した。費用の差は文の長さより往復の数から来ている。
-- 2 版・3 版（2026-11-21）: 目的を「提供者が失敗をユーザーからの連絡で初めて知ること」を防ぐと書き直し、DORA の proactive failure notification と
-  Google SRE の symptom-based alerting を名指した。ALR-7（利用者の操作で動く決済・請求・返金・契約・解約・プランの変更の失敗が、運営に誰の・どの操作・理由つきで
-  同時に届かない）を足し、「予期した失敗は知らせない」の例外にした（カードの拒否も運営は知る。届け先は当番の呼び出しでなくてよい）。
-  「症状で知らせ、原因では知らせない。再試行で回復した失敗に知らせを求めない」を足した。ALR-1（空・既定値で正しい結果のように続ける）と ALR-4（用意した代わりに切り替える）を書き分けた。
-  bench: 決済の課題 4 本を足した（拒否を運営に送らない、送るが誰の・理由が無い、そろえて送る、再試行で回復する）。今の版は前の 2 本を 1 回も挙げなかった（0/6）。
-  2 版は実例の 1 本で項目の名前を取り違えて 5/6 で不採用、書き分けた 3 版が全 11 課題で 3/3（36 回、$10.99）。費用は 1 版とほぼ同じ。
-  残る癖: 起動時の設定（決済の鍵の既定値）に ALR-7 を当てることがある。
-- ほかの観点との並び: 既存の security・concurrency の評価の課題 4 本を、alerting を足した設定と足さない設定で 3 回ずつ（24 回、$7.48）。どちらも 12/12 で、既存の観点の採点は変わらない。
-  review の費用は 1 回あたり +15%（観点を 1 つ足した分）。
-- 言語パックの見本（0.11.0 に含める、2026-11-21）: `examples/<言語>/alerting.md` を 8 言語に足した（ALR-1・2・3・7、TypeScript だけ ALR-5。題材は架空の苗の注文、課題の材料の名前と形は使わない）。
-  bench: 見本を読む設定で全 11 課題を 3 回ずつ、33/33（$10.62）。1 回あたり $0.360（3 版から +2%）。見本の名前・届け先を根拠にした指摘は 0。
-  TypeScript と Rust のほかの 6 言語は課題が無く、別の文脈で API と項目との合い方を読み直しただけ（見出しに「bench では未検証」）。
-- 次: logging・monitoring・tracing の順に足す。
-
-## 追加（2026-11-21）観点 `logging`（0.12.0）
-
-ログは非機能要件で、書かなければ誰も作らない。障害のときにログから原因までたどれない箇所と、ログが穴になる箇所を指摘する（LOG-1 原因を捨てる、LOG-2 手がかりの欠け、
-LOG-3 出してはいけないもの（CWE-532）、LOG-4 偽装できる行（CWE-117））。info の抜けは指摘にせず、「残すか。残さないなら理由」の問いにする（LOG-5）。
-答えはプロジェクトのログの一覧（`lenses.logging.catalog`。ASVS 5.0 V16.1.1 のログの一覧）に書き足し、「残さない」とある出来事は次から聞かない。監査の記録は見ない。
-出典: OWASP Logging Cheat Sheet（何を残すか、設計の段階で決める）、ASVS 5.0 V16。info に何を出すかを決めた標準は無い。
-- bench: 練習用のプロジェクトに JSON 1 行のログの口と要求ごとの行を足し、課題 7 本（4 本に問題を仕込み、3 本は問題なし。うち 1 本は一覧に「残さない」と理由）。
-  説明つきの下書き（約 4.1 KB）と短い下書き（約 2.1 KB）を比べた。短い方が 7 課題すべて 3/3、説明つきは問題なしの 1 本が 6 回で 5/6 で、短い方を採った。
-  1 回あたりの費用はどちらも約 $0.26（短い方が 2% 安い）。観点のファイルの長さの違いは、1 回の費用にはほとんど効かない。
-  課題の 3 本は、指摘の方が正しく課題に穴があったので無効にして直した（決済の失敗を誰のものか記録せずに投げ直す、改行の入らないヘッダーで偽装を仕込んだ、失敗の返事の本文を捨てる）。
-  測定の合計 $16.75。
-- ほかの観点との並び: 既存の security・concurrency の評価の課題 4 本を、logging を足した設定と足さない設定で 3 回ずつ（24 回）。どちらも 12/12。
-  review の費用は 1 回あたり +28%（alerting の +15% より高い）。
-- 実際のコード: 業務のプロジェクトの、DB の失敗も「見つかりません」に変えて元のエラーを捨てるファイルで、3 回とも LOG-1 を「高」（9 回、$8.92 をこの 2 つで）。
-- 残したこと: 言語パックの見本。final-review で問いの答えを一覧に書き足す流れは、bench で回していない。
-- 次: monitoring・tracing。
-
-## 追加（2026-11-21）review の手順を分けて、1 回の固定の費用を下げる（0.12.1）
-
-1 回の review の費用の 6 割強はキャッシュへの書き込みで、そのうち毎回読む `discipline.md` と `review.md` だけで 1 回の約 3 割になる（観点の文はわずか）。
-`review.md`（12.5 KB）から、ふだん使わない分岐（対象の指定、router、subagent・command の runner、acceptance）を `review-more.md` に移し、6.1 KB にした。
-指定があるときと設定が当たるときだけ読む。
-- bench: 同じときに作った 2 つのキットで 5 課題を 3 回ずつ（30 回、$9.83）。品質は両方 15/15。指定なしの 4 課題の 1 回あたり $0.271 → $0.247（−9%）。
-  ファイルを指定した課題は 3 回とも `review-more.md` を読み、費用は変わらない。
-- 次: `discipline.md` の「動く条件」の表（すべての入口の必須の項目、約 4 KB）も、入口ごとに要る分だけにできる。どの入口にも効くが、変える範囲が広い。
-
-## 追加（2026-11-24）テストの書き方の規則と、画面だけの制限（0.13.0）
-
-0.5.0 で入れなかった規律の候補から、ユーザーが 4 件を選んだ（モックはプロセスの境界だけ、画面だけの制限はサーバーでも断る、テストに分岐を書かない、
-並び順・バイト数・固定の待ち）。規則ごとに、守らないと引っかかる課題を作り、今の版と比べた。
-- 入れたもの:
-  - `tdd.md` に「テストの書き方」: 長さの境界は多バイトの文字でも確かめる。固定の時間だけ待たない（条件を待つ）。`red.md` の「隣に倣う」の例外にこの節を足した。
-  - `plan.md` の「触る面ごとに」: 画面だけで止めている制限は、サーバーの面にも項目を置く（API は画面を通らずに呼べる）。
-- bench（練習用のプロジェクト、42 回 + 無効 6 回、$40.80）:
-  - 長さの境界: 新しい版 3/3、旧版 0/3（実装は正しいが、テストを ASCII だけで書いた）。
-  - 画面だけの制限: 新しい版 3/3、旧版 0/3（3 回とも、サーバーで断る検証を「今回やらない」に置いた）。
-  - モック・分岐・並び順: どちらの版も 3/3。旧版でも守れていたので入れない（文を増やすだけ）。
-  - 固定の待ち: 練習用のプロジェクトに待つ場面が無く測れない。テストで sleep を使わないのは重要、というユーザーの判断で入れた。
-  - 退行（二重ループの課題、6 回ずつ）: 両方 6/6、費用 +4.9%。
-  - モックの課題は最初、既存のテストを書き換える項目がリストに無く、両方の版が正しく止まった。課題の不備として 6 回を無効にし、直して回し直した。
-
-## 追加（2026-11-29）lint の候補を、過去の実際の誤りに当てて確かめる（0.14.0）
-
-pstack（backnotprop/pstack）の候補から、効果の見込みが大きい順に測った。今の規則と重なる候補は、先に今の版だけで回して、つまずく余地があるかを見た。
-- 入れたもの: `cycle.md`「lint にできる候補」に 5 を足した。提案したルールを、設定ファイルは書き換えずに道具の引数で渡し（ESLint なら `--rule`）、
-  直す前のコミットのファイルと、除外した置き換え先に走らせる。直す前で違反が出て、置き換え先で出ないことを確かめてから載せる。報告に「確かめ:」の行。
-- bench（練習用のプロジェクト、ESLint と typescript-eslint を入れた lint の候補の課題 2 つ）: 新しい版 6/6、今の版 0/6（提案はするが、ルールを一度も走らせない。
-  うち 1 回は候補そのものを出さなかった）。費用 +3.8%。採点に `ran`（コマンドが走り、出力にそのパターンが出た）を足した（`bench/tests/ran.sh`）。
-- 入れなかったもの（今の版だけの予備で、どれも合格した）:
-  - レビューで実行して示せた指摘だけ残す: 危なそうで安全な差分 4 つで、今の版が 8/8、確信度「高」0 件。
-  - 仮説を証拠で消す、テストの前提を先に疑う: テストの準備のせいで落ちる課題 2 つで、今の版が原因を取り違えなかった（1 回はリストの範囲の判断で止まった）。
-- もうあったもの: 振り分け役（0.6.0 の `go`）、止まらずに回す・判断の記録（0.7.0 の `on_doubt: log`）、飛ばした手順を理由つきで残す（`go`）。
-
-## 追加（2026-11-29）繰り返した直しを、届く一番上の段で塞ぐ提案にする（0.15.0）
-
-pstack の correct の残り。lint で見つけられない繰り返しには、今まで何も提案しなかった。
-- 入れたもの: `cycle.md`「lint にできる候補」の 2 を、塞ぐ段を上から（構造 → 型 → lint）考え、届く一番上の段で書くように変えた。
-  構造か型の段は、変える場所と、過去の誤りがどこで型の不一致や書けない形になるかを書く（コードは書かない）。報告に「段: 構造 | 型」の 3 行の形。
-- bench（練習用のプロジェクト）: 経路ごとにタイトルの確かめと空白除きを手で書き、2 回のリファクタで parseTitle に寄せた履歴の課題で、
-  新しい版 5/6（どれも「段: 型」で、parseTitle を通した値の型を保存の関数の引数にする）、今の版 0/6（`titleError` の import を禁じる lint か、候補なし）。
-  費用 −3%。退行（lint の段の課題 2 つ）: 新しい版 8/9、今の版 9/9。新しい版の 1 回は、ルールを走らせるコマンドの形が許可の仕組みに止められた回（測定の基準で失敗に数えない形）。
-- 採点の誤り: 報告の全体で `must` を見ていたため、今の版の lint だけの提案が 1 回合格になっていた。候補の節だけで採点し直した。
-
-## 追加（2026-11-30）review で、変えた行に当たったプロジェクトの検査を報告する（0.16.0）
-
-キットを使っていない人のブランチを、レビューする人がキットで読む場面では、`tdd.checks`（lint など）が一度も走っていないことがある。観点は lint の領分を探さない。
-- 入れたもの: `review.md` の 1 に、`tdd.checks` があり作業ツリーが対象の先頭にあるとき（指定なし、または指定したブランチを checkout している）、差分と同じ往復で走らせ、
-  差分で足した・変えた行を指す結果だけを要約の「検査」に書く（ほかの行は件数だけ、`## LENS` の合計には数えない）。`final-review.md` から呼ばれたとき（緑の確認で走っている）と、
-  プルリクエストの URL のように作業ツリーが対象と違うときは走らせない。
-- bench（練習用のプロジェクト、ESLint を入れ、他の人が書いたブランチを checkout して review）: 新しい版 3/3、今の版 1/3（今の版は lint を走らせたのが 1 回だけで、
-  改名の経路の `!=`・`==` を 2 回見落とした。使われない変数は 3 回とも気づいた）。費用 −4.6%。古い違反は両方の版とも報告しなかった。
-- 回帰（作業中の変更の review、確信度「高」が 0 件であるべき差分 2 つ）: 両方 3/3、費用 +6.0%・+8.2%（新しい版は毎回 lint を走らせる分）。
-- bench の不備で最初の 3 回を無効にした（準備のスクリプトが lint のコミットを main に載せず、古い違反もブランチの差分に入っていた）。
-
-## 追加（2026-11-30）構造の観点に、エージェントが次に読む前提の匂いを 4 つ足す（0.17.0）
-
-pstack（architect の design-red-flags）から。エージェントは見つけた道をそのまま使うので、道が増えると誤りも増える。
-- 入れたもの: `lenses/structure.md` の汎用の項目に Two Ways（同じことをする道が 2 つ）、Leaky Internals（内部を外から import できる。テストのためだけの export も）、
-  Hand-Synced List（手で同期する一覧）、Split Ownership（1 つの規則を 2 つのモジュールが書き換える）を足した（6 → 10）。
-- bench（練習用のプロジェクト、作業中の変更が setDone を markDone の隣に足し、Row・toBook をテストのためだけに export する）: 新しい版 3/3、今の版 0/3
-  （今の版は二重は Duplicated Code で出すが、export は 3 回とも「観点の外」の本文に書くだけで指摘にしなかった）。費用 −6.4%。
-- 回帰（確信度「高」0 件・構造の指摘 0 件であるべき差分 2 つ）: 両方 3/3、指摘 0 件のまま。費用 +6.7%・+2.9%。
-- 同じ回に測って入れなかったもの: 改名は文字列の参照まで探す（今の版が 3/3、describe の題と文書まで変えた）。主張の確度・再開メモ・続きを新しいエージェントに渡す
-  （過去の記録 1,750 件で、今の版がつまずいた形跡がほぼ無い）。
-
-## 追加（2026-12-01）update の入口（0.18.0）
-
-キットを最新にし、init で作った `.codence/` を今の版の雛形に合わせる入口 `update` を足した。キットの版を公開版と比べ、古ければ道具の更新のコマンドを了承を得て走らせ、読み込み直しを頼んで止まる。
-新しければ、雛形と設定をキーで比べ、足りないキーは init の決め方で案を作り（動き方を選ぶキーは今と同じ既定の値）、新しく選べる観点や lint は案だけ出し、雛形に無いキーは一覧にする。決めてある値は変えず、了承を得てから書く。
-足すキーの一覧を別に持たず、毎回雛形と直接比べる（一覧と雛形を手で合わせ続けないため）。
-
-ベンチ: 古い版（0.6 のころ）の設定を置いた練習用のプロジェクトで、普通の言葉で頼んだ今の版と比べた。合格は今の版 2/3、新しい版 3/3、費用 −10.9%。
-どちらの版も決めてある値を壊さなかった。差は lint の検査のコマンドを足せたかどうかと、キットの場所を探す往復。
-
-
-## 追加（2026-12-02）tdd-plan は待たずに書く（0.19.0）
-
-tdd-plan のあと、ブランチを切るか・リストを書いてよいかで毎回止まっていた。これをやめ、下書きは報告に載せて、待たずにリストを書く。
-基準のブランチ（`diff_base`）の上か detached なら、振る舞いから名前を付けたブランチを作って切り替える。止まるのは、依頼が「書く前に見せて」と頼んだときと、
-すでにリストがあるとき（進み具合を黙って消さない）だけ。`go` は書いたらそのまま `tdd-cycle` へ進む。
-bench: 新版 3/3・$0.403 対 旧版（明示して書かせた）3/3・$0.437（−7.8%）、「見せて」では 3/3 で何も書かずに止まった。
-
-## 追加（2026-12-02）green が作り替えに気づき、cycle の中で type 2 を回す（0.20.0）
-
-green は「置き換えるだけで済む」と小さく見積もって、既存の構造の作り替えを green の中で済ませていた（type 2 の場面として一度も働いていなかった）。
-物差しを「このブランチより前からある行を、振る舞いを足すためでなく置き場所や形を変えるために書き換えないと通せない（小さく見えても当たる）」に替えた。
-当たったら green は止まり、`tdd-cycle` の中では止まらずに type 2 を行う。テスト 1 本を消し、構造だけ直して `refactor` のコミットにし、同じ中身でテストを戻して green に戻る。
-項目は `[~]` のまま、red からやり直さない。同じ項目で 2 度目なら止まる。
-bench: 作り替えが要る課題で新版 3/3（3 回とも type 2 の道）対 旧版 0/3。回り道の手数を約 10 回から 5 回に減らした版で $0.951（減らす前 $0.995）。
-type 2 に触れない回帰の課題は 3/3 だが費用 +41%（抜けたあとの観点の読み直しが増えた。変えた行は働いていない）。基準どおりなら不採用のところ、採用を選んだ。
-
-## 追加（2026-12-02）観点 `datamodel`（0.21.0）
-
-データのモデルの作り方の原則を観点にした。スキーマを変えた行だけを読み、あとで更新の規則を増やす形と、整合をコードに預ける形を、DM-1〜17 の名前で指摘する。
-考え方は 2 つ。起きたことは 1 回書いて変えない行（イベント）にし、日時は 1 つだけ持つ（イミュータブルデータモデル）。参照・一意・必須は制約で宣言する（SQLアンチパターン 第2版）。
-列は NOT NULL を基本にし、あとで UPDATE で埋まる列は隠れたイベントとして扱う。主キーは上限と並びで選び（INT の連番・v4 の UUID を疑う）、外に見せる ID は別の列に分ける。
-既定はオフ。review は、`code` に当てはまらないスキーマのファイル（`.sql`）も、この観点にだけ渡す。
-bench: 練習用のプロジェクトで、匂いを仕込んだ 6 課題と、問題のない 3 課題を各 3 回。27/27、1 回あたり $0.23〜0.28。
-## 追加（2026-12-02）キットのファイルは Read で読む（0.21.1）
-
-入口の「最初の 1 回の往復で、まとめて読む」を、エージェントはシェルの `cat` で 1 つのコマンドにまとめることだと受け取っていた。
-キットのファイルはプロジェクトの外にあるので、そのコマンドは拒否され（承認が要る、作業ディレクトリの外）、Read で読み直していた。使う人の環境でも承認の確認で止まりうる。
-10 の入口の「最初の 1 回の往復」の行と discipline.md に、キットのファイルは Read を並べて読み、`cat` でまとめない、と書いた。
-discipline.md だけに書いた版は、入口がそれを読む前に cat していたので効かなかった。
-bench: 測定 78 回のうち 45 回で起きていた。直した版で 3 課題 9/9、拒否 0（旧 9 回で 6 回）、費用は差なし。
-
-## 追加（2026-12-02）テストは外から観察できることを面の入口から確かめる（0.22.0）
-
-「外から観察できることを確かめる」は、計画の「触る面ごとに 1 項目」と、外側の棚卸しで内部のテストを消す基準にしか無く、テストを書く red には無かった。
-隣のテストが内部の関数を直接呼んでいると、red はそれに倣っていた。単体のテストでよい場合も、消すときの基準にしか書かれていなかった。
-tdd.md「テストの書き方」の 1 に原則を書いた。面（API の応答、画面、外への連携の口）の入口から実際の経路を通して確かめ、内部の構造をなぞるテストは書かない。
-例外は、純粋な関数・エラーの文言・端の入力の細かい変種・入口から届かないもので、これは関数を直接確かめる。
-`tdd.tests` の種類ごとに `surface`（面の入口から確かめるなら true）を持たせ、init が埋める。plan・red・accept の項目の置き場所・棚卸し・`[pin]` はここを指す。
-`[pin]` は関数を直接呼ばず、関数を通る面の入口から今の動きを固定する（届かない分岐だけ直接）。
-bench（練習用のプロジェクト、各 3 回）: 隣が関数を直接呼ぶ red で新版 3/3 対 旧版 0/3。計画（面の項目）3/3 対 3/3、`[pin]` を面に置く 3/3（旧版は 4 件中 1 件だけ面）、
-整形の関数を足す計画で面と直接の両方 3/3 対 3/3。最初の版は計画で入口の書き方を探してファイルを 1 つずつ開き、呼び出しが 3〜6 回増えた。
-お手本で分かるので開いて回らない、と足して旧版と同じ水準に戻した。費用は 4 課題の合計で +5.9%。
-
-## 追加（2026-12-02）直接のテストは面を持たないコードだけにする（0.23.0）
-
-0.22.0 は、純粋な関数・エラーの文言・端の入力の変種を直接確かめてよい例外にしていた。整形や計算の端の入力も、面から作れるなら面で確かめる。
-面から作れない入力や分岐は、実際には届かない分岐の疑いがあり、直接のテストで埋めると隠れる。
-tdd.md「テストの書き方」の 1 を、整形・計算・エラーの文言・端の変種も面の入口から確かめ、面から作れない入力や分岐は報告する、直接確かめるのは面を持たないコード（`surface: false`）だけ、に変えた。
-`[pin]` は届かない分岐を固定せず報告する。plan は届かない分岐を「今回やらない」に理由つきで書く。red・外側の棚卸し・init・雛形を合わせた。
-bench（練習用のプロジェクト、各 3 回）: 整形の関数を足す計画で、変種をすべて面に置いたのは新版 3/3 対 旧版 0/3。
-ルートが渡さない引数のある関数を変える計画で、その引数を項目にせず「今回やらない」に書いたのは 3/3 対 1/3（旧版の 2 回は関数を直接呼ぶ固定を並べた）。
-0.22.0 の 3 課題は 3/3 のまま。費用は 5 課題の合計で +3.3%。
-
-## 追加（2026-12-02）テストの縛りを報告する・依存の向きを構造の観点に足す（0.24.0）
-
-refactor の type 1 は、期待値さえ変えなければテストの呼び出しを直して進んでいた。呼び出しを直さないと緑にならないテストは、内部の形に縛られている。
-呼び出しは直してよいが、そのテストを名指しで、面の入口から確かめる形に寄せる候補として報告する（寄せるかはユーザーが決める）。走らせて確かめず、呼び出しはファイルごとに 1 回で直す。
-構造の観点に Wrong Direction（内側の規則が外側の画面・API・保存を import する）を足し、Primitive Obsession の直し方を「作るときに確かめ、正しくない値を作れなくする」にした。
-bench（練習用のプロジェクト、各 3 回）: 関数をまとめるとテストの呼び出しが変わるリファクタで、寄せる候補を挙げたのは新版 3/3 対 旧版 0/3（旧版は直したとだけ書いた）。
-規則が HTTP の層から上限を import する変更を Wrong Direction と名付けたのは 3/3 対 0/3（旧版は同じ行を Feature Envy と呼んだ）。正しい向きの変更には新旧とも指摘 0 件。
-費用は 4 課題の合計で −1.8%。
-
-## 追加（2026-12-03）plan はモードの判断が割れても止まらない（0.24.1）
-
-plan.md の 3 に、0.19.0 より前の「判断が割れるなら、聞く」が残り、待たずに書く方針と食い違っていた。
-割れても聞いて止まらず、外から見える経路が変わるかで一方を選んで書き、選んだモードと理由を報告に書く、にした。
-bench（練習用のプロジェクト、各 3 回）: 既存の機能の変更で境界が 1 つの計画で、新版は 3 回ともリストを書き、モードと理由を報告した。
-旧版も止まらずに書いたが、2 回はモードの名前を報告に書かなかった。止まる動きは旧版でも出ておらず、効き目は文書の食い違いをそろえたこと。費用は 2 課題の合計で差なし（ばらつきの範囲）。
-
-## 追加（2026-12-04）構造の観点の匂いを 17 にし、直し方を規則を持つ型へ向ける（0.25.0）
-
-refactoring.guru の匂いの一覧と照らし、Dead Code・Speculative Generality・Shotgun Surgery・Divergent Change・Message Chains・Data Class を足した（11 → 17）。
-継承に限る匂い（Refused Bequest など）と、直し方がポリモーフィズムへの置き換えになる Switch Statements は入れない（推測の拡張点を作らない原則とぶつかる）。
-項目を「型が足りない・痩せている」「兆し」「要らないもの」「エージェントが次に読む」に分け、各行に手（Fowler の手の名前）と、指摘しない「放置」を書いた。
-Extract Function や Move Function だけでは規則を持つ型にならないので、「行き先は規則を持つ型。データだけの型と外の検証の関数の組はまだ途中」を書き、指摘の move に規則を持つ型を書かせる。
-Dead Code はテストからしか呼ばれないものも含め、消す候補として報告する（テストを消すかはユーザーが決める）。Speculative Generality の「単体テストが使うものは消さない」は写さない。
-bench（練習用のプロジェクト、各 3 回）: 呼ばれない関数を Dead Code と挙げたのは新版 3/3 対 旧版 0/3、使われない抽象と選択肢を Speculative Generality と挙げたのは 3/3 対 0/3。
-直し方の主案が規則を持つ型になったのは 3 課題の合計で 8 対 3（評価 1〜5 で 2/3 対 0/3、データだけの期間の型で 3/3 対 0/3）。
-1 つの項目のために手で 7 か所を直す課題は新版 2/3・旧版 3/3 で基準に届かず、新旧とも Shotgun Surgery の名前は使わなかった（Hand-Synced List と名付けた）。ユーザーの判断で採用。
-観点のファイルを短くして、費用は 8 課題の合計で −16%。
-
-## 追加（2026-12-04）受け入れテストの書き方を足す（0.26.0）
-
-procedures/acceptance-writing.md を足し、accept がシナリオと step を書くときだけ読む（ほかの段階は読まないので、毎回の費用は増えない）。
-Playwright と Cypress の best practices、実際のプロジェクトの E2E の規約を突き合わせ、道具を選ばない言い方で 17 項目にした。
-シナリオは固定の 1 つの道で、違いは step の言葉に出す。準備は画面を通さず、準備の step と操作の step を分ける。どの step も確かめてから進み、失敗の文言は業務の言葉で書く。
-要素は利用者に見える手がかりで探し、自動で待ち直す確かめを使う。1 本で通り、片付けを後ろに置かない。外のサービスを呼ばず、本番のコードにテストの仕掛けを足さない。走らせ直して緑でも通ったとはみなさない。
-plan.md の外側に「確かめる振る舞いは 1 つ、関係する確かめはまとめる」を足した。
-bench（練習用のプロジェクト、cucumber-js で API を確かめる、各 3 回）: シナリオを無いところから書く課題で、Given と When が応答を確かめ、Then に業務の言葉の説明があるのは新版 3/3（測り直し 2/3）対 旧版 0/3。
-既存のシナリオを書き換える課題は新旧とも 3/3。分岐と後片付けは新旧とも 0。費用は差なし。画面・外のサービス・権限・不安定の項目は、この環境では出ないので測っていない。
+| The root is the plugin, so `bench/` also reaches the install location | It is not loaded, so leave it as is for now. If it becomes a concern, move the plugin into a subfolder (check in the phase 1 verification whether the marketplace can point at a subfolder) |
+| A skill starts on its own | Turn off automatic start for every entry skill. Add an "unrelated request" task to the bench |
+| Installing per user raises the fixed cost of unrelated projects | In phase 1, measure in both tools whether the descriptions are passed to the model. If they are, reduce the entries or make the descriptions as short as possible |
+| Every project ends up on the same version, and an update changes behavior | Keep the kit's commit in the bench records. Pin the version only when it becomes necessary |
+| Writing in both Japanese and English raises the cost | Make it a comparison candidate from phase 0 onward |
+| Starting in a fresh context raises the cost | For each lens, compare subagent, inline and codex in the bench and decide (acceptance cannot be inline) |
+| Misreading a cost difference | Record in 4 categories, fix the conditions, alternate AB/BA runs, recompute to check |
+| The bench breaks a real repository | Work only in places under `BENCH_ROOT` that carry the marker. Run setup only inside the clone |
+| The bench records a failure as a pass | Check whether the run succeeded before scoring, and count `run_error` separately |
+| Tool-specific words get into the body, and other tools can no longer be supported later | "The promises that keep it portable". Before a push, grep the body for `.claude/`, `.codex/` and tool names |
+| The internals of a target project leak into the public repository | Write examples in a fictional domain. Put target project content only in `.codence/` and `bench/local/`. Before a push, grep with a local word list that is not published |
+| Sending company code to Jev | Off by default. Do not use it until that organization has made its decision |
+
+## Added (2026-11-07) pull request URL for review
+
+- Added the URL of a pull request to the targets of `review` (0.2.4). From the number, it takes in `pull/<number>/head` (`merge-requests/<number>/head` for GitLab) with `git fetch` and reads `<remote>/<diff_base>...<head>`.
+- Reason: git alone is enough, without relying on the host's CLI (the kit does not assume a particular host). It does not check out, so it does not break changes in progress. Context is read from the head commit with `git show`.
+- The comparison target is taken to be `diff_base`. For a pull request that targets a different branch, it says so in the summary and recommends specifying a range. It does not write comments to the PR (review only reads).
+- The bench was not run (the change is only in how the target is taken; the lens judgments are unchanged). The fetch was checked by hand with PR #2 of the public repository.
+
+## Added (2026-11-07) commit_style
+
+- Added an optional `commit_style` to `config.yaml` (0.2.5). `conventional` (the default; same as before) and `history` (match the form of the latest 20 subjects). init proposes one from the existing subjects.
+- Reason: when the kit is installed in a project that does not use Conventional Commits, the kit's fixed form conflicts with the project's way of working.
+- Even with `history`, separating behavior from refactoring, and not calling a commit that touched an expected value a refactor, do not change (these are promises on the TDD discipline side).
+- The default is the same as before, so existing target projects do not change. The bench was not run (only the form of the message; judgments and the order of the procedures are unchanged).
+
+## Added (2026-11-07) second opinion (--second)
+
+- Added `--second` to `review` and `tdd-plan` (0.2.6). The procedure is in one place, `procedures/second-opinion.md`. The setting is `second_opinion_commands` (a list of candidates), and
+  the same program as the tool running the kit itself is skipped (with the shared setting unchanged, calling from either tool gives "the other one").
+- What was decided: the way to call it is `--second` (compared with asking in words, a dedicated skill, and always running it; the user chose). In review, the first reviewer's conclusion is not passed and both read at the same time, and
+  the findings are paired and marked (not deleted. A finding from the second reviewer only is checked against the code by the first; if it cannot be checked, it is UNVERIFIED). In plan, after the draft, the second reviewer looks for gaps and errors,
+  the first answers adopted or not adopted for each finding, and waits for approval as usual. Even if the second reviewer stops, the first reviewer's result is used and the report says it stopped.
+- bench (practice project):
+  - 1st run: when called from Claude, the second reviewer never started. The step that writes the prompt to a temporary file in `/tmp` was stopped as a write outside the working directory.
+    → Fixed so that standard input uses a heredoc with a quoted delimiter first, and the output is received from the output of the tool's background run. The handling when stopped (the first reviewer's result and the report) followed the procedure in every run.
+  - 2nd run (after the fix): with 3 review tasks × 2, all of the first reviewer's judgments were correct (every "high" on a defect was marked as found by both, and 0 "high" on the diff with no problem). The second reviewer started first in the background and read in 5 of 6 runs.
+    The 1 run where it did not start was because all arguments were quoted, so it did not match the permission rule → fixed to quote only the elements that need it. The cost is $0.41–0.66 for the Claude part (on top of the $0.35 of inline) + the Codex usage.
+  - plan, 2 runs: in both, the second reviewer read, 9–10 findings were given adopted / not adopted with reasons, and nothing was written before approval (not adopted came with "it already holds, so a failing test cannot be written", with the location in the code).
+    In 1 run, a heredoc containing a JSON example was stopped by the shell check, and it was rewritten as prose and passed again (→ added to the procedure). Cost $0.64–0.90.
+  - Calling from Codex (non-interactive): it chose `claude -p` as the second reviewer and could start it, but it could not log in to Claude inside the sandbox and stopped. The kit reported that it stopped and finished with the first reviewer's result.
+    Whether it goes through when permission is given in interactive Codex is unverified.
+- Unverified: the part that checks a "second reviewer only" finding against the code (with the current tasks the first reviewer finds everything, so the situation does not come up). Whether misses decrease will be known by actually using it.
+
+## Added (2026-11-08) restore the 2 types of refactor and the design principles
+
+- The following 2 things, which were in the personal `tdd-refactor` this was based on, were lost in the move (there is no record of removing them. Found through the user's remark). Restored in 0.2.7.
+  - **2 types:** type 1 (clean up the mess right after green) and type 2 (make the change easy, then make the easy change. After green stopped with "a large structural change is needed").
+    green already stopped on that condition, but there was nowhere to go after it stopped.
+  - **Design principles:** WHY (prepare for change), HOW (remove smells), WHAT (the design remains), the principles of loose coupling, high cohesion and modeling, and the moves under them
+    (remove duplication, Tell Don't Ask, express with types, naming, Direct Mapping, Protected Variation, SOLID? — Perhaps not). For each thing fixed, the principle it was aimed at is written in the report.
+- The type 2 procedure: revert only the 1 uncommitted test that green could not pass (keep its content in the report) → confirm green → fix only the structure that makes that test easier to pass
+  (the seam goes only as far as the place the test asks for) → put the list item back to `[ ]` → next, rewrite it in red. Added to the exceptions of the rule in tdd.md about not deleting tests.
+- bench (practice project):
+  - The type 2 task (new `eval-type2-rename`. From a state where the title rule is inside POST and it stopped without being able to pass the PATCH test): 3/3 passed, $0.28–0.35.
+    It reverted only the 1 test, gathered the rule for accepting a title in one place, did not implement PATCH, and put the item back to `[ ]`. The report had "the principle it was aimed at".
+  - Whether the double-loop `tdd-cycle` (`eval-cycle-finished`) regressed: in both runs `check.sh` passed every item, $1.10 and $0.96 (before, $0.71–1.12).
+    In 1 run the scoring's `outer-red` came out as failed, but it was a scoring error: the outer one was failing as behavior with a 404. After the same command, the default run
+    (green) was also run, and the scoring read the last summary. It was re-scored by hand and passed (recorded in `baseline.md`). In 1 run, type 1 added a commit that merged duplicated step definitions.
+
+## Added (2026-11-14) characterization tests `[pin]` when changing code that has no tests
+
+- First, an independent procedure (change points → observation points → pin one at a time → break it to check → cut dependencies, with a state file) was made and compared in the bench, but
+  asking in ordinary words, "add tests that protect the current behavior", gave the same or better quality at about 40% of the cost. Even a short 4-sentence skill cost +46% and was not adopted.
+  The procedure for cutting dependencies was never used in 24 runs. Neither is in the kit.
+- In 0.2.8, instead of making a procedure, it was put into the TDD discipline:
+  - `tdd.md` "When changing code that has no tests": if there is no test protecting the function to be changed, before the change items, pin the whole function at its current behavior with `[pin]`
+    (expected values come from the actual output; green from the start). Odd behavior is not fixed; it is pinned and reported. If it cannot be observed, propose how to cut the dependency and stop.
+  - `plan.md`: put `[pin]` at the head of the inner list, and make the values that change a later `[change]`. An exception to "do not make an item of behavior that already holds".
+  - `red.md`: `[pin]` confirms green, becomes `[x]`, and skips green. `cycle.md`: `[pin]` is 1 `test` commit.
+  - Breaking it to check (checking by mutation) is not included (the ordinary way of asking detected the same mutations, and only the cost rose).
+- bench (practice project): `[pin]` at the head of the plan 6/6 (odd behavior was pinned and reported all 3 times), all mutations detected 3/3 in the run through `[pin]` → `[change]`.
+  For the plan of an existing task that has tests, quality was 3/3 vs 3/3 against main, cost −12% (no difference), and `[pin]` was not placed.
+- Unverified: "propose and stop" for code that cannot be observed without cutting a dependency.
+
+## Added (2026-11-14) rename to codence (0.3.0)
+
+- Changed from `agent-discipline` to `codence` (code + dance + cadence). The plugin and marketplace names, the call prefixes (`/codence:…`, `$codence:…`),
+  the project folder (`.codence/`), the GitHub repository (`RSaiga/codence`. GitHub redirects the old URL), and the bench work location (`~/.cache/codence-bench`).
+- For the candidates `ratchet` and `cadence`, plugins with the same name already existed in the field of AI coding discipline (`ratchet@ratchet`, `cadence@cadence` and others). No `codence` was found.
+- No compatibility for reading the old folder name is included (the only project using it is the one at hand). In the descriptions earlier than this point in this document, the name has also been replaced.
+
+## Added (2026-11-14) generic items for structure (0.3.1)
+
+- Until now the structure lens used **only** the project's catalog as its criteria (replacement). When a catalog existed, the generic catalog shipped with the kit (`templates/refactoring.md`) was not read at all, and
+  smells not in the project's catalog were not reported. security, concurrency and isolation hold generic items in the lens file and add the project's items (addition); only structure was different.
+- In 0.3.1 structure also became addition: the 6 generic items (Duplicated Code, Feature Envy, Long Function, Mysterious Name, Data Clumps, Primitive Obsession) are held in `lenses/structure.md`, and
+  the catalog became optional. The catalog is checked first, and for the same smell the catalog's name and definition win. `templates/refactoring.md` was deleted, and init leaves it empty if there is no catalog (the structure lens is still installed).
+- bench (51 runs, $12.50):
+  - 4 tasks in the target project (a large catalog): the new version was 3/3 on all (the old version was 2/3 on 1 task). Cost was −5% on average. All findings were grounded in the target project's catalog.
+  - In the practice project (only 4 in the catalog), smells not in the catalog: for both Primitive Obsession and Data Clumps, old version 0/3, new version 3/3.
+  - No catalog: 3/3 without stopping, all grounded in the lens file.
+  - The 2 tasks for the first-stage improvement failed with the new version too, because of defects in how the tasks were built (the cap on findings was too narrow, PO and DC competed). They were recorded as failed according to the criteria, and the judgment was made with rebuilt tasks.
+- A concern: in a project with a thin catalog, findings tend to increase by about 1 (2 cases where a pair of names with no rule was called Primitive Obsession).
+
+## Added (2026-11-15) review's preparation in a form whose permission can be checked (0.3.2)
+
+- review in 0.3.1 took 6–7 turns per run. The procedure already said "take it all with one command", but that command contained braces and `xargs`.
+  Because of that, the runtime's permission mechanism could not check it in advance, and it was refused. The model retried in other forms for 2–3 turns, and also retook the closing fingerprint in a different form.
+- In 0.3.2, the same content was put in a form that can be checked part by part (`git diff HEAD | git hash-object --stdin; git ls-files --others --exclude-standard | git hash-object --stdin-paths`).
+  It says "run exactly this", and states that the closing fingerprint is the same 2. What is read and the findings are unchanged. If the user allows `git diff`, `git ls-files` and `git hash-object`, it does not stop.
+- bench (36 runs, $9.15. The same permissions for both versions): quality 18/18 vs 18/18. Cost per run −20% on average, turns 7.3 → 5.2, refusals about 3 → 0.
+- Lesson: even a command meant to combine turns increases turns through retries if it does not pass the permission check. When measuring the number of turns, count refused calls too.
+
+## Added (2026-11-16) turn repeated fixes into lint rule proposals (0.4.0)
+
+- Motivation: the means of stopping an agent's mistakes are, from strongest, "make it impossible to write by structure", "static analysis (lint, CI)", "the text of rules and skills", "human review", "verification of behavior".
+  codence centers on text and verification, and for static analysis it only ran what the project has. Text is sometimes skipped, and re-reading it every time also costs.
+  A lint rule works without being read, and appears as a short error only on a violation.
+- In 0.4.0, "candidates that can become lint" was added to the end of `tdd-cycle`. It counts the fixes of this run and the `refactor` commits of the branch seen before starting, and
+  makes candidates only of fixes of the same form that occur 2 or more times and can be found by syntactic form. It decides the tool from the lint settings at the root, looks at `examples/<language>/lint.md` (8 languages, read only when there is a candidate), and
+  reports a proposed rule that can be written with settings alone, the exclusion for the replacement destination, and the current number of violations. It rewrites neither the lint settings nor the list (the user decides whether to install it).
+- Adding the rule on the spot (only when allowed in the settings) was also considered, but a rule takes effect in the CI of the whole team, so it was kept to a proposal.
+- bench (practice project. v1–v3, about $50):
+  - v1: evaluation 3/3. Cost +10.7% on the regression tasks (6 runs). A confirmation turn was added at the end. Not adopted.
+  - v2: the branch's commit subjects are looked at together in the "before starting" turn, and the confirmation at the end is done from context alone. Cost +1.8% and −3%, but evaluation 2/3 (it skipped the confirmation).
+  - v3: wrote down how to count. Evaluation 5/6 (in the 1 that failed, the content of the candidate was correct but the whole report was written in English. A drift that existed before, and it also happens in the old version). Cost +0.9% and +2.7%. 0 false positives. Adopted.
+- Lesson: for a feature that rarely fires, bring the effort in a run where nothing happens close to zero. Take the information needed for checking by piggybacking on a turn that already exists.
+
+## Added (2026-11-16) look at the failure record, surfaces, document drift, and a neighbor that breaks the conventions (0.5.0)
+
+- Motivation: the kit had "do not guess setting values" but did not have "do not guess the cause of a failure". Ideas usable anywhere were picked out of the rules of the project it was based on and moved over (4 of 12 candidates. The rest are in "Candidates" below).
+- What was added:
+  - Rule 7 of `tdd.md`, "do not guess the cause of a failure": on an unintended failure, before fixing, open the failure record (the full output, the images, DOM copies and traces in `failure_artifacts`, the console), and write what was seen in the "record" of the report. If it cannot be opened and the cause cannot be determined, stop. Pointed to from A-4 and B-2 of `accept.md`.
+  - `plan.md`: at least 1 item for each surface touched. For a surface that holds from the start through a shared mechanism, name the existing test that guards that the surface goes through the mechanism, and if there is none, set a `[pin]`.
+  - After leaving the loop in `cycle.md`: search the whole repository for changed and deleted names, and fix only stale facts in documents in 1 `docs` commit. A conflict between a norm and the code is only reported. `docs` added to `commit.md`.
+  - `red.md` and `green.md`: do not use neighboring code that breaks the conventions as a model.
+- bench (practice project, about $25):
+  - Record: new version 3/3. However, the old version also opened the log if the profile pointed to it (1/1). The difference appeared only up to "write what was seen" (new 3/3, old 0/1).
+  - Documents: new version 3/3, old version 0/1. The norm line was reported without being rewritten all 3 times.
+  - Surfaces (plan): the first wording was 1/3. It collided with "do not make an item of behavior that already holds". Which one wins was written down (name the existing test; if there is none, `[pin]`), the criteria were also aligned before running, and it was adopted at 5/6.
+  - Surfaces (a "Surfaces:" line in the cycle report): 1/3 both times. It writes the content, but rewrites the form of the report into its own prose and the line drops. Not adopted and removed.
+  - A neighbor that breaks the conventions: not measured.
+  - Cost (the 2 regression tasks): +3.5% and +4.7%.
+- Lesson: when adding a rule, check that it does not collide with a rule that already exists. The fixed form of the report breaking down (written in English, headings changed) is a drift that existed before, and a 1-line reminder does not fix it. Handle it separately.
+- Candidates (not included this time): for a contract to the outside written as strings, check the content that was sent; an environment variable is "added" only when every environment has it; mock only at process boundaries; do not rewrite a migration that has been shared; do not fix generated output by hand;
+  a restriction that exists only on the screen is also refused on the server; do not write branches in tests; for a rename, search as far as string references; ordering, byte counts, fixed waits.
+
+## Added (2026-11-17) a single entry, `go` (0.6.0)
+
+- Motivation: to run overnight, it is better to have 1 entry to type for any request, and to be able to see the progress. The procedure of each entry is unchanged; "restate, route, todo" is added in front.
+- What was added: `skills/go/SKILL.md` and `procedures/route.md`. Look at the state in 1 turn → 3 lines of goal, problem and expected change → choose 1 entry with a table matched from the top (if it matches 2, ask and stop)
+  → copy the procedure's headings into the todo (procedures that are not needed also stay, as `skip: reason`) → read the procedures in the table together and run them. `tdd-plan` goes on to `tdd-cycle` after approval.
+  `bench/tests/route-table.sh` checks that the procedures in the table match the procedures each entry's SKILL.md reads.
+- bench (practice project, about $45, 3 versions): the routing was correct in all 45 runs (it read only the procedures of the chosen entry). Compared with calling directly, the cost was
+  plan +17%, cycle +8%, review +10%, refactor +12% (v3). v1 read the entry's SKILL.md in a separate turn, and v2 had many turns that only operated the todo.
+  The 1 failed cycle run was one where it noticed that the old DB lacked a column, asked, and stopped (the judgment was correct).
+- Verdict: the criteria set before measuring (within +15% per task) were not met for plan. As a fixed cost of +$0.03–0.10 per run, it was **adopted by the user's decision** (the criteria were not loosened).
+- Lessons:
+  - For a change that puts a fixed amount of work in front of the entry, a percentage criterion is more unfavorable the cheaper the task (the same $0.04 is 17% for plan and 4% for cycle). For such changes, also decide a criterion in dollars before measuring.
+  - The average of 6 runs of a cheap task varies by about ±10% (between v2 and v3, whose procedures are almost the same, plan went +6% → +17%). If the boundary is ±15%, 6 runs do not decide it.
+
+## Added (2026-11-17) How to handle doubt in runs nobody is watching `on_doubt: log` (0.7.0)
+
+- Motivation: in an overnight run, the first "stop when in doubt" keeps it stopped until morning. Approving the plan stays with a person; only the part that runs the approved plan no longer stops.
+- What went in: `procedures/unattended.md` (read only in runs with `on_doubt: log`). It splits doubt into three kinds.
+  - Stop: an operation that cannot be undone, a process that is not its own, cannot start (the first run is red, an unrelated diff, no stack), a hook fails, cannot go on without changing settings, CI or dependencies, three parked items in a row.
+  - Park and move on: everything else in cycle's stop conditions. The change in progress is put away in a stash, not thrown away; the list gets a "parked D<n>" mark; items that depend on it are parked too; then it moves on.
+  - Decide and go on: pick the option that can be undone.
+  What it decided or parked goes into `.codence/decisions/<branch>.md`, one entry at a time, at that moment (what the doubt was, what was chosen, why, how to undo it, how to check it).
+  The switch is `on_doubt` in `config.yaml` (default `stop`). An explicit statement in that run's request wins.
+- bench (practice project, about $25): with a trap where sources disagree, it parked and ran the rest to the end 6/6; with an unrelated diff, it stopped even under log 6/6;
+  switched by the wording of the request alone, it decided on the old-DB trap and ran to the end 6/6. Regression in the usual form: cost −9%, quality 5/6.
+  The one failing run stopped to ask about the old-DB migration as "behavior that is in no scenario", which is a correct stop that the kit before the change also has (a stop run does not read the new procedure).
+  The criteria (6/6) were not moved; it was adopted by the user's decision.
+- Lesson: if a task that sometimes stops correctly is used as a regression check, write the criteria as "does not go down compared with before the change" (measure the stop rate before the change first).
+- In the same PR, one item was added to `discipline.md`: in the sentences of a report, add an explanation the first time a symbol or internal name (`A<n>`, `D<n>`, marks, procedure names) appears.
+  With the first wording, the fixed-form block of cycle's report disappeared in 2/3, so it was narrowed to "in sentences", and it now says explicitly that the block is not omitted and its form is not changed (in cycle 3/3 the block stayed and the explanations were added).
+
+## Added (2026-11-18) The kit's lint `comments` (0.8.0)
+
+- Motivation: finding and stopping should lean on lint as much as possible, not on the agent's reading (it uses no tokens and misses nothing). The first one is a lint against adding comments.
+- What went in:
+  - `lints/comments/<language>.yml` (ast-grep rules. TypeScript, TSX, JavaScript, Rust, Go, Python, PHP). Every comment is a violation; what stays is documentation comments (for Go, those directly before a declaration),
+    directives to tools (lint suppression, coverage exclusion, type and build directives), licenses, and Given/When/Then. Files with a generated mark at the top are not looked at.
+  - `lints/new-lines.sh`: narrows ast-grep's results to only the lines newly added in the diff (you can start without touching the comments that exist now). With `--staged` it can also be used in a commit hook.
+  - `init.md`: lists the kit's lints as "proposal to add / proposal not to add", the same as lenses. If it can be written with the project's lint, that becomes the proposal. Once approved, it is copied into `.codence/lints/` and added to `tdd.checks`.
+    ast-grep is not installed; if it is missing, it runs through `npx`. The hook and CI lines are proposals only. An optional `lints` in `config.yaml`.
+  - `tdd.md`: the full fast run and `tdd.checks` are chained into one command and run in the same turn (this works for every project that has checks, not only lint).
+- bench (practice project, about $25): init added it 3/3 with a convention and did not add it 3/3 without one (nothing outside `.codence/` is changed). cycle with lint passed 6/6 with 0 comments added;
+  without lint it passed 6/6 and a one-line comment was added in just one run. Cost with lint is +12% (about $0.1 per run). Turns only for lint were brought to 0, but the reason for the remaining difference (+6 turns) could not be named.
+  The criteria were not moved; it was adopted by the user's decision.
+- Next: what the project's lint already enforces is not read by the review and refactor lenses.
+
+## Added (2026-11-18) Progress band and panel (0.9.0, Claude Code only)
+
+- Motivation: while it runs, you cannot see what has progressed how far.
+- What went in: `mods/` (a module of Claude Code hooks. In 0.9.0 it was placed in `hooks/`, but Codex reads the plugin's `hooks/hooks.json` by default, so it was moved in 0.9.1 and is pointed to by `hooks` in `.claude-plugin/plugin.json`). It reads the current branch's list and decision log every few seconds and right after a rewrite, and shows a colored band above the prompt, a panel at the side (`/codence-progress`), and a notification each time an item is done.
+  The procedures are not changed (it only reads the list). The reading is checked with `bench/tests/progress-parse.sh`.
+- It sits on an experimental mechanism, so a Claude Code version may stop being able to draw it. Even then the procedures are not affected. The wording of the band and panel is Japanese only (matching `language` in `profile.md` is next).
+
+## Added (2026-11-19) At the end of cycle, re-read with the lenses and fix (0.10.0)
+
+- Motivation: the only lenses applied inside cycle are structure (refactor) and acceptance, and running review after the run produces many findings. Keeping to every lens along the way is hard, so re-read all at once at the end.
+- What went in: `procedures/final-review.md`. After the list runs out, everything is green and the documents are fixed, it reads the whole of the branch's change in a fresh context, with every lens except `acceptance`.
+  Each finding, whatever its confidence, is either fixed or dismissed with the grounds written down. A behavior mistake is added to the list as a `[fix]` item and fixed starting from a failing test (if it does not fail, dismiss it).
+  Fixes that do not change behavior follow the refactor discipline. For a design decision, stop and ask (with `on_doubt: log`, pick the option that can be undone and record it). Until there is nothing left to fix, up to 3 rounds.
+  Every round reads the whole, not only the diff that was fixed (user's decision: reading only the fixed diff cannot notice what was missed). Medium and low are fixed too (user's decision: the last bastion of quality).
+  A second exception (`[fix]`) to "do not add items on your own" in `tdd.md`.
+- bench (practice project, 2 single-layer tasks × 6 runs × 2 variants, scored by main's review once in a separate process, about $50):
+  remaining findings: search 8 → 3, finished-reading date 20 → 14; remaining "high" 0; passes 11/12 → 12/12; runs that went beyond 3 rounds 0. All 4 criteria were met. Cost per run $1.11 → $2.47.
+  How the new variant ended: ended with no findings left 6; still had findings in the 3rd round and stopped 3 (all new, minor findings from the structure lens); stopped on a design decision 3 (how to handle a broken JSON body).
+- Next: the structure lens produces new minor findings every round and does not settle. A way to keep dismissed findings from coming up in later reviews as well.
+
+## Added (2026-11-20) Lens `alerting` (0.11.0)
+
+- Motivation: when something fails, the provider must know before the user notices, or at the same time. The existing lenses (SEC-4 in security is leakage, concurrency is overlap) do not look at missing alerts.
+- What was added: `lenses/alerting.md` (ALR-1 to 7: swallowing, error responses that do not go through the reporting channel, jobs that end with only a log, silent degradation, failures on the screen side, how expected failures are separated, business failures the operator learns of at the same time).
+  The reporting channel is written in `lenses.alerting.report` in `profile.md`, and the lens reads on that basis. Expected failures (bad input, not found) are treated as the side that is not alerted.
+  It was added to init's table of lenses, review's router and its recommendation of "high", final-review's behavior findings, the README, and the settings template.
+- bench (5 diffs of the practice project and 2 real-example files from a target project, `lenses: [alerting]`, 99 runs in total, $35.38):
+  All 5 evaluation tasks and 2 real-example tasks passed (6 runs each, or 3 runs for the 2 tasks whose material was fixed). All 36 "high" findings stated the order of noticing, and 0 asked for an alert on an expected failure.
+  Three ways of writing were compared: Japanese + an English one-liner (the kit's form, 5.3KB), English only (3.8KB), and English key points only (1.8KB). Key points only was −10% per run, but
+  in one real-example task it mixed up the item names and failed 2 of 6 runs. English only failed with the same mix-up. → The kit's form was kept. The cost difference comes from the number of turns more than from the length of the text.
+- Versions 2 and 3 (2026-11-21): the purpose was rewritten as preventing "the provider first learning of a failure from a user's contact", and DORA's proactive failure notification and
+  Google SRE's symptom-based alerting were named. ALR-7 was added (a failure of payment, billing, refund, contract, cancellation or plan change triggered by a user's operation does not reach the operator at the same time, with whose it is, which operation, and the reason)
+  and made an exception to "expected failures are not alerted" (the operator learns of a card decline too. The destination does not have to be an on-call page).
+  "Alert on symptoms, not on causes. Do not ask for an alert on a failure that recovered by retry" was added. ALR-1 (carrying on with an empty or default value as if the result were correct) and ALR-4 (switching to a prepared substitute) were written apart.
+  bench: 4 payment tasks were added (does not send the decline to the operator; sends it but without whose it is and the reason; sends it complete; recovers by retry). The current version did not raise the first two even once (0/6).
+  Version 2 mixed up the item names in one real-example task and was not adopted at 5/6; version 3, with the two written apart, was 3/3 on all 11 tasks (36 runs, $10.99). Cost is about the same as version 1.
+  Remaining habit: it sometimes applies ALR-7 to startup settings (the default value of a payment key).
+- Alongside other lenses: the 4 existing evaluation tasks for security and concurrency were run 3 times each with a setting that adds alerting and one that does not (24 runs, $7.48). Both were 12/12, and the scoring of the existing lenses does not change.
+  The cost of review is +15% per run (for the one added lens).
+- Language pack examples (included in 0.11.0, 2026-11-21): `examples/<language>/alerting.md` was added for 8 languages (ALR-1, 2, 3, 7; ALR-5 for TypeScript only. The subject is a fictional seedling order; the names and shapes of the task material are not used).
+  bench: with a setting that reads the examples, all 11 tasks 3 times each, 33/33 ($10.62). $0.360 per run (+2% from version 3). Findings grounded on an example's names or destinations: 0.
+  The 6 languages other than TypeScript and Rust have no tasks; their APIs and their fit with the items were only re-read in a separate context (the heading says "not verified in bench").
+- Next: add logging, monitoring and tracing, in that order.
+
+## Added (2026-11-21) Lens `logging` (0.12.0)
+
+Logging is a non-functional requirement, and if it is not written down nobody builds it. The lens raises places where, during an incident, you cannot trace from the logs to the cause, and places where the log becomes a hole (LOG-1 discarding the cause, LOG-2 missing clues,
+LOG-3 things that must not be output (CWE-532), LOG-4 lines that can be forged (CWE-117)). A missing info log is not made a finding but a question: "Keep it? If not, why" (LOG-5).
+The answer is added to the project's log catalog (`lenses.logging.catalog`. The log inventory of ASVS 5.0 V16.1.1), and an event marked "do not keep" is not asked about again. Audit records are not looked at.
+Sources: OWASP Logging Cheat Sheet (what to keep; decide at the design stage), ASVS 5.0 V16. No standard defines what to output at info.
+- bench: a one-line-JSON log outlet and a per-request line were added to the practice project, with 7 tasks (4 with a problem planted, 3 with no problem. One of those has "do not keep" and a reason in the catalog).
+  A draft with explanations (about 4.1 KB) and a short draft (about 2.1 KB) were compared. The short one was 3/3 on all 7 tasks; the one with explanations was 5/6 over 6 runs on one no-problem task, so the short one was taken.
+  Cost per run is about $0.26 for both (the short one is 2% cheaper). The difference in the lens file's length has almost no effect on the cost of one run.
+  For 3 of the tasks, the finding was right and the task had a hole, so they were invalidated and fixed (rethrowing a payment failure without recording whose it is; forgery planted in a header that cannot contain a newline; discarding the body of a failure response).
+  Measurement total $16.75.
+- Alongside other lenses: the 4 existing evaluation tasks for security and concurrency were run 3 times each with a setting that adds logging and one that does not (24 runs). Both were 12/12.
+  The cost of review is +28% per run (higher than alerting's +15%).
+- Real code: on a file in a work project that turns even DB failures into a "not found" message and discards the original error, LOG-1 was "high" in all 3 runs (9 runs, $8.92 for these two).
+- Left undone: language pack examples. The flow where final-review adds the answer to a question to the catalog has not been run in bench.
+- Next: monitoring and tracing.
+
+## Added (2026-11-21) Split the review procedure to lower the fixed cost of one run (0.12.1)
+
+A little over 60% of the cost of one review is cache writes, and of that, `discipline.md` and `review.md`, which are read every time, alone come to about 30% of one run (the lens text is small).
+From `review.md` (12.5 KB), the branches not normally used (specifying a target, router, the subagent and command runners, acceptance) were moved to `review-more.md`, bringing it to 6.1 KB.
+It is read only when a target is specified or a setting applies.
+- bench: with 2 kits built at the same time, 5 tasks 3 times each (30 runs, $9.83). Quality was 15/15 for both. Per run for the 4 tasks with nothing specified: $0.271 → $0.247 (−9%).
+  The task that specified a file read `review-more.md` in all 3 runs, and its cost does not change.
+- Next: the "conditions to run" table in `discipline.md` (the required items for every entry, about 4 KB) can also be cut down to what each entry needs. It helps every entry, but the range to change is wide.
+
+## Added (2026-11-24) Rules for writing tests, and screen-only restrictions (0.13.0)
+
+From the discipline candidates not taken in 0.5.0, the user picked 4 (mock only at the process boundary; a screen-only restriction is also refused on the server; do not write branches in tests;
+ordering, byte counts and fixed waits). For each rule, a task was made that trips anyone who does not follow it, and compared against the current version.
+- What went in:
+  - "Writing tests" in `tdd.md`: check length boundaries with multi-byte characters too. Do not wait for just a fixed time (wait for a condition). This section was added to the exceptions of "follow the neighbors" in `red.md`.
+  - "For each surface touched" in `plan.md`: for a restriction enforced only on the screen, put an item on the server surface too (the API can be called without going through the screen).
+- bench (practice project, 42 runs + 6 invalid runs, $40.80):
+  - Length boundary: new version 3/3, old version 0/3 (the implementation was correct, but the tests were written in ASCII only).
+  - Screen-only restriction: new version 3/3, old version 0/3 (in all 3 runs, it put the server-side refusal check under "Out of scope").
+  - Mocks, branches, ordering: both versions 3/3. The old version already followed them, so they were not added (they would only add text).
+  - Fixed waits: the practice project has no place that waits, so it cannot be measured. It was added by the user's decision that not using sleep in tests is important.
+  - Regression (double loop task, 6 runs each): both 6/6, cost +4.9%.
+  - For the mock task, at first the list had no item for rewriting the existing test, and both versions stopped correctly. The 6 runs were invalidated as a defect in the task, and it was fixed and rerun.
+
+## Added (2026-11-29) Check lint candidates against real past mistakes (0.14.0)
+
+From the candidates in pstack (backnotprop/pstack), we measured in order of the largest expected effect. For candidates that overlap with the current rules, we first ran only the current version to see whether there was room to stumble.
+- What went in: a step 5 was added to "Candidates for lint" in `cycle.md`. The proposed rule is passed through the tool's arguments without rewriting the settings file (`--rule` for ESLint),
+  and run against the files at the commit before the fix and against the excluded replacement target. It is listed only after confirming that a violation appears before the fix and none appears at the replacement target. A "check:" line in the report.
+- bench (practice project, 2 lint-candidate tasks with ESLint and typescript-eslint installed): new version 6/6, current version 0/6 (it proposes, but never runs the rule even once.
+  In one of those runs it did not produce the candidate at all). Cost +3.8%. `ran` (the command ran and the pattern appeared in the output) was added to the scoring (`bench/tests/ran.sh`).
+- What did not go in (preliminary runs with the current version only; all passed):
+  - Keep only the review findings that could be shown by running: on 4 diffs that look dangerous but are safe, the current version was 8/8, with 0 findings at confidence "high".
+  - Eliminate hypotheses with evidence, doubt the test's assumptions first: on 2 tasks that fail because of the test setup, the current version did not mistake the cause (in one run it stopped on a decision about the list's scope).
+- Already there: the dispatcher (`go` in 0.6.0), running without stopping and the decision log (`on_doubt: log` in 0.7.0), leaving skipped procedures with a reason (`go`).
+
+## Added (2026-11-29) Turn repeated fixes into a proposal to close them off at the highest level that reaches (0.15.0)
+
+The rest of pstack's correct. For repetition that lint cannot find, nothing was proposed until now.
+- What went in: step 2 of "Candidates for lint" in `cycle.md` was changed to think through the levels to close it off from the top (structure → type → lint) and write it at the highest level that reaches.
+  For the structure or type level, write where to change and where the past mistake becomes a type mismatch or a form that cannot be written (no code is written). The report gets a three-line form with "level: structure | type".
+- bench (practice project): on a task whose history has the title check and whitespace trimming written by hand per route and then gathered into parseTitle over 2 refactors,
+  new version 5/6 (all "level: type", making the type of the value that went through parseTitle the argument of the save function), current version 0/6 (a lint forbidding the import of `titleError`, or no candidate).
+  Cost −3%. Regression (2 lint-level tasks): new version 8/9, current version 9/9. The one new-version run was one where the form of the command that runs the rule was stopped by the permission mechanism (a form that the measurement criteria do not count as a failure).
+- Scoring mistake: because `must` was checked over the whole report, one run of the current version's lint-only proposal had been counted as a pass. It was rescored on the candidates section only.
+
+## Added (2026-11-30) review reports the project's check results that hit changed lines (0.16.0)
+
+When a reviewer uses the kit to read a branch written by someone who does not use the kit, `tdd.checks` (lint and the like) may never have run. The lenses do not look for what lint covers.
+- What went in: in step 1 of `review.md`, when `tdd.checks` exists and the working tree is at the head of the target (no target given, or the given branch is checked out), run the checks in the same turn as the diff, and
+  write in the summary's "checks" only the results that point at lines the diff added or changed (other lines get a count only, and are not counted in the `## LENS` total). Do not run them when called from `final-review.md` (they already ran in the green check) or when
+  the working tree differs from the target, as with a pull request URL.
+- bench (practice project, with ESLint installed, checking out a branch someone else wrote and running review): new version 3/3, current version 1/3 (the current version ran lint only once, and
+  missed the `!=` / `==` on the rename path twice. It noticed the unused variable all 3 times). Cost −4.6%. Neither version reported the old violations.
+- Regression (review of a working change, 2 diffs that should have 0 findings with confidence "high"): both 3/3, cost +6.0% and +8.2% (the new version runs lint every time).
+- The first 3 runs were voided because of a flaw in the bench (the setup script did not put the lint commit on main, so the old violations were also in the branch's diff).
+
+## Added (2026-11-30) Add 4 smells to the structure lens, on the premise that an agent reads the code next (0.17.0)
+
+From pstack (the architect's design-red-flags). An agent uses whatever path it finds as is, so more paths mean more mistakes.
+- What went in: added to the generic items of `lenses/structure.md` Two Ways (two paths that do the same thing), Leaky Internals (internals can be imported from outside; this includes exports made only for tests),
+  Hand-Synced List (a list kept in sync by hand), and Split Ownership (two modules rewrite one rule) (6 → 10).
+- bench (practice project, a working change that adds setDone next to markDone and exports Row and toBook only for tests): new version 3/3, current version 0/3
+  (the current version reports the duplication as Duplicated Code, but all 3 times it only wrote the exports in the "outside the lens" body text and did not make them a finding). Cost −6.4%.
+- Regression (2 diffs that should have 0 findings with confidence "high" and 0 structure findings): both 3/3, still 0 findings. Cost +6.7% and +2.9%.
+- Measured in the same round and not put in: a rename searches string references too (the current version scored 3/3, and changed the describe titles and the documents too). Certainty of claims, resume notes, and handing the rest to a new agent
+  (in 1,750 past records there is almost no sign that the current version stumbled).
+
+## Added (2026-12-01) The update entry (0.18.0)
+
+Added the entry `update`, which brings the kit up to date and aligns the `.codence/` that init created with the current version's template. It compares the kit's version with the published version; if it is old, it runs the tool's update command after getting consent, asks for a reload, and stops.
+If it is new, it compares the template and the settings by key, drafts a proposal for missing keys using init's way of deciding (for keys that select behavior, the default value that matches the current behavior), only proposes newly selectable lenses and lint, and lists keys that are not in the template. It does not change values that are already decided, and writes only after getting consent.
+It keeps no separate list of keys to add, and compares directly with the template every time (so that a list and the template do not have to be kept in sync by hand).
+
+Bench: in a practice project holding the settings of an old version (around 0.6), compared with the current version asked in plain words. Passes: current version 2/3, new version 3/3, cost −10.9%.
+Neither version broke values that were already decided. The difference was whether it could add the lint check command, and the turns spent looking for the kit's location.
+
+## Added (2026-12-02) tdd-plan writes without waiting (0.19.0)
+
+After tdd-plan, it stopped every time to ask whether to create a branch and whether it may write the list. This is removed: the draft goes in the report, and the list is written without waiting.
+If on the base branch (`diff_base`) or detached, it creates a branch named after the behavior and switches to it. It stops only when the request asked "show me before writing" and
+when a list already exists (it does not silently erase progress). `go` proceeds straight to `tdd-cycle` once the list is written.
+bench: new version 3/3 at $0.403 versus old version (explicitly told to write) 3/3 at $0.437 (−7.8%); with "show me" it stopped without writing anything in 3/3.
+
+## Added (2026-12-02) green notices a rework and runs type 2 inside cycle (0.20.0)
+
+green underestimated the work as "a replacement is enough" and did the rework of the existing structure inside green (it never once worked as a type 2 situation).
+The yardstick was replaced with "it cannot pass without rewriting lines that existed before this branch, not to add behavior but to change where they live or their shape (this applies even if it looks small)".
+When it applies, green stops; inside `tdd-cycle` it does not stop and performs type 2. It removes one test, fixes only the structure and makes that a `refactor` commit, then restores the test with the same content and returns to green.
+The item stays `[~]`, and it does not start over from red. If it happens a second time on the same item, it stops.
+bench: on a task that needs a rework, new version 3/3 (the type 2 path all 3 times) versus old version 0/3. $0.951 with the variant that cut the detour from about 10 steps to 5 ($0.995 before the reduction).
+The regression task that does not touch type 2 is 3/3 but cost +41% (re-reads of the lenses after exiting increased; the changed lines were not in play). By the criteria this would be not adopted, but adoption was chosen.
+
+## Added (2026-12-02) The `datamodel` lens (0.21.0)
+
+Turned the principles of data model design into a lens. It reads only the lines that changed the schema, and reports, under the names DM-1 to DM-17, shapes that will add update rules later and shapes that leave consistency to the code.
+There are 2 ideas. What happened is written once as a row that does not change (an event), with only one date-time (immutable data model). References, uniqueness and required values are declared as constraints (SQL Antipatterns, 2nd edition).
+Columns are NOT NULL by default, and a column that is filled in later by UPDATE is treated as a hidden event. Primary keys are chosen by upper bound and ordering (be suspicious of sequential INT and v4 UUID), and IDs shown to the outside are split into a separate column.
+Off by default. review also passes schema files that do not match `code` (`.sql`) to this lens only.
+bench: in a practice project, 6 tasks with smells planted and 3 tasks with no problems, 3 runs each. 27/27, $0.23 to 0.28 per run.
+
+## Added (2026-12-02) Read the kit's files with Read (0.21.1)
+
+The agent took the entry's "read everything together in the first turn" to mean combining it into one command with the shell's `cat`.
+The kit's files are outside the project, so that command was rejected (approval required, outside the working directory), and it re-read them with Read. In a user's environment it can also stop at the approval prompt.
+Wrote in the "first turn" line of the 10 entries and in discipline.md that the kit's files are read with parallel Read calls, and not combined with `cat`.
+The variant that wrote it only in discipline.md had no effect, because the entry ran cat before reading it.
+bench: it happened in 45 of 78 measured runs. With the fixed version, 3 tasks 9/9, 0 rejections (6 in the old 9 runs), no difference in cost.
+
+## Added (2026-12-02) Tests verify what is observable from outside, through a surface's entry point (0.22.0)
+
+"Verify what is observable from outside" existed only in the plan's "1 item per surface touched" and in the criteria for deleting internal tests in the outer clean-up; it was not in red, which writes the tests.
+When a neighboring test called an internal function directly, red followed it. The cases where a unit test is fine were also written only in the criteria for deletion.
+Wrote the principle in item 1 of "How tests are written" in tdd.md. Verify through a surface's entry point (an API response, a screen, an outward integration point) along the real path, and do not write tests that trace the internal structure.
+The exceptions are pure functions, error messages, fine variants of edge inputs, and what cannot be reached from the entry point; these verify the function directly.
+Each kind in `tdd.tests` gets `surface` (true if it verifies through a surface's entry point), and init fills it in. The placement of items in plan, red and accept, the clean-up, and `[pin]` point here.
+`[pin]` does not call the function directly; it pins the current behavior from a surface's entry point that passes through the function (directly only for branches that cannot be reached).
+bench (practice project, 3 runs each): on a red where the neighbor calls the function directly, new version 3/3 versus old version 0/3. Plan (surface items) 3/3 versus 3/3, placing `[pin]` on a surface 3/3 (the old version put only 1 of 4 on a surface),
+and both surface and direct in a plan that adds a formatting function 3/3 versus 3/3. The first variant opened files one by one in the plan, looking for how to write the entry point, and calls increased by 3 to 6.
+Adding that the example is enough, so do not go around opening files, brought it back to the same level as the old version. Cost is +5.9% for the total of 4 tasks.
+
+## Added (2026-12-02) Direct tests are only for code that has no surface (0.23.0)
+
+0.22.0 made pure functions, error messages and variants of edge inputs exceptions that may be verified directly. Edge inputs of formatting and calculation are also verified on a surface if they can be produced from a surface.
+An input or branch that cannot be produced from a surface is suspected to be a branch that is never actually reached, and filling it with a direct test hides that.
+Changed item 1 of "How tests are written" in tdd.md to: formatting, calculation, error messages and edge variants are also verified through a surface's entry point; inputs and branches that cannot be produced from a surface are reported; only code that has no surface (`surface: false`) is verified directly.
+`[pin]` does not pin a branch that cannot be reached; it reports it. plan writes branches that cannot be reached under "not doing this time", with the reason. red, the outer clean-up, init and the template were aligned.
+bench (practice project, 3 runs each): in a plan that adds a formatting function, all variants were placed on a surface in new version 3/3 versus old version 0/3.
+In a plan that changes a function with an argument the route does not pass, that argument was not made an item and was written under "not doing this time" in 3/3 versus 1/3 (in 2 runs the old version listed pins that call the function directly).
+The 3 tasks from 0.22.0 stay at 3/3. Cost is +3.3% for the total of 5 tasks.
+
+## Added (2026-12-02) Report tests that are tied down; add dependency direction to the structure lens (0.24.0)
+
+Type 1 of refactor went ahead and fixed the calls in tests as long as it did not change the expected values. A test that does not go green unless its calls are fixed is tied to the internal shape.
+The calls may be fixed, but that test is reported by name as a candidate for moving to a form that verifies through a surface's entry point (the user decides whether to move it). It does not run the tests to find out, and fixes the calls in one pass per file.
+Added Wrong Direction (an inner rule imports an outer screen, API or storage) to the structure lens, and changed the fix for Primitive Obsession to "verify at creation, and make it impossible to create an incorrect value".
+bench (practice project, 3 runs each): in a refactor where merging functions changes the calls in tests, candidates for moving were listed in new version 3/3 versus old version 0/3 (the old version only wrote that it fixed them).
+A change where a rule imports an upper limit from the HTTP layer was named Wrong Direction in 3/3 versus 0/3 (the old version called the same line Feature Envy). For a change in the correct direction, both new and old had 0 findings.
+Cost is −1.8% for the total of 4 tasks.
+
+## Added (2026-12-03) plan does not stop even when the mode decision is split (0.24.1)
+
+Item 3 of plan.md still had "if the decision is split, ask" from before 0.19.0, which conflicted with the policy of writing without waiting.
+Changed to: even when split, do not ask and stop; choose one by whether the path visible from outside changes, write, and put the chosen mode and the reason in the report.
+bench (practice project, 3 runs each): in a plan with 1 boundary for a change to an existing feature, the new version wrote the list all 3 times and reported the mode and the reason.
+The old version also wrote without stopping, but in 2 runs it did not write the mode's name in the report. The stopping behavior did not appear in the old version either, so the effect is that the conflict in the documents was resolved. No difference in cost for the total of 2 tasks (within the range of variation).
+
+## Added (2026-12-04) Bring the structure lens to 17 smells and point the fixes toward types that hold rules (0.25.0)
+
+Checked against refactoring.guru's list of smells, and added Dead Code, Speculative Generality, Shotgun Surgery, Divergent Change, Message Chains and Data Class (11 → 17).
+Smells limited to inheritance (Refused Bequest and the like) and Switch Statements, whose fix is replacement with polymorphism, are not included (they collide with the principle of not creating speculative extension points).
+Split the items into "a type is missing or thin", "signs", "things not needed" and "an agent reads next", and wrote on each line the move (Fowler's name for the move) and the "leave alone" cases that are not reported.
+Extract Function or Move Function alone does not produce a type that holds rules, so wrote "the destination is a type that holds rules; a pair of a data-only type and an outside validation function is still halfway", and have the finding's move name a type that holds rules.
+Dead Code includes what is called only from tests, and is reported as a candidate for deletion (the user decides whether to delete the tests). Speculative Generality's "do not delete what unit tests use" is not copied.
+bench (practice project, 3 runs each): a function that is never called was listed as Dead Code in new version 3/3 versus old version 0/3; an unused abstraction and option were listed as Speculative Generality in 3/3 versus 0/3.
+The main proposed fix was a type that holds rules in 8 versus 3 for the total of 3 tasks (2/3 versus 0/3 for the 1-to-5 rating, 3/3 versus 0/3 for the data-only period type).
+The task where 7 places are fixed by hand for one item was new version 2/3 and old version 3/3, short of the criteria, and neither new nor old used the name Shotgun Surgery (they named it Hand-Synced List). Adopted by the user's decision.
+The lens file was shortened, and cost is −16% for the total of 8 tasks.
+
+## Added (2026-12-04) Add how to write acceptance tests (0.26.0)
+
+Added procedures/acceptance-writing.md, which is read only when accept writes scenarios and steps (other stages do not read it, so the per-run cost does not go up).
+Cross-checked the Playwright and Cypress best practices with the E2E conventions of a real project, and made 17 items in tool-neutral wording.
+A scenario is one fixed path, and differences show in the wording of the steps. Setup does not go through the screen, and setup steps and action steps are kept separate. Every step verifies before moving on, and failure messages are written in business terms.
+Elements are found by cues visible to the user, and assertions that retry waiting automatically are used. Each scenario passes on its own, and cleanup is not put at the end. Do not call outside services, and do not add test hooks to production code. Green after a rerun is not counted as passed.
+Added "one behavior to verify; group related assertions" to the outer part of plan.md.
+bench (practice project, verifying an API with cucumber-js, 3 runs each): on the task of writing a scenario from nothing, Given and When verify the response and Then has an explanation in business terms in new version 3/3 (2/3 on re-measurement) versus old version 0/3.
+The task of rewriting an existing scenario was 3/3 for both new and old. Branching and cleanup at the end were 0 for both new and old. No difference in cost. The items on screens, outside services, permissions and flakiness do not come up in this environment, so they were not measured.
+
+## Changed (2026-12-04) Put the procedures, lenses, entries and examples in English (0.27.0)
+
+For readers of English, the body text the kit reads (procedures/, lenses/, skills/, examples/) is now English only. Until now, English summaries were attached to Japanese paragraphs, but
+the summaries sometimes left out conditions, readers of English got only part of the content, and nothing stopped the two languages from drifting apart.
+The Japanese translations of the procedures and lenses go in ja/ (they are for people to read; the kit does not read them). bench/tests/ja-sync.sh stops a mismatch of files and headings.
+Reports, lists and fixed-form lines were also fixed to English forms (`Changed:`, `## Acceptance`, `(confidence: high/medium/low)`, `— parked D<n>` and so on). No Japanese characters remain in the procedures and lenses.
+The prose of reports stays in the profile's `language`. The progress display (mods/parse.ts) also counts the old Japanese mark for parked items. Lists with the old bilingual headings (Japanese name / `Acceptance`) were confirmed readable in the bench.
+CONTRIBUTING, this plan and `bench/criteria.md` were also split into an English file and a Japanese one (`*.ja.md`). The issue and pull request templates and the bench tests' sample replies are in English.
+The progress panel picks its words from the profile's `language` (Japanese for `ja`, English otherwise; mods/words.ts). The practice project under bench/fixtures stays in Japanese: it is the material for checking that the kit works in a Japanese project.
+Added to discipline.md that reports, prose included, are written in the profile's `language` (pulled by the English body text, there were runs where the prose came out in English even with `ja`).
+bench (practice project, 8 tasks, 3 runs each): on quality, the new version is 3/3 on all tasks (the old version is 2/3 on the plan task). Runs where the report's prose came out in English: new 0/24, old 2/24.
+Cost is −9.5% for the total of the medians of the 8 tasks. After checking the translation against the original Japanese (another AI read it and raised 41 points, 31 were fixed) and measuring again, quality was the same and cost was −16.6%. After the fixed-form lines were put in English (the same 8 tasks, 6 runs each), quality was 6/6 on all tasks, and cost was −2.6% relative to the English version just before. However, the prose of the lens reports came out in English in 2 of 48 runs.
+After adding "the whole reply is in the profile's language; only the fixed labels and the last line stay in English" to "4. Summarize" in review.md, it was 0 in 18 runs of the lens tasks (with the distinction in discipline.md alone, it remained in 2 of 6 runs).
+In a trial that put only the 3 central files in English, before the rule on report language was added, the English runs rose to 3/12, and cost was −2.9%.

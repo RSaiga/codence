@@ -1,35 +1,35 @@
-# Rust — isolation の見本 / Isolation examples（bench では未検証 / not yet validated by the bench）
+# Rust — Isolation examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant nursery's ordering service. Not the project's requirements.
 
-## ISO-1 テナントでの絞り込み
+## ISO-1 Filtering by tenant
 ```rust
-// ❌ ID だけで探す（別の店の注文に届く）
+// ❌ Looks up by ID only (reaches another shop's order)
 sqlx::query_as!(Order, "SELECT * FROM orders WHERE id = $1", id)
-// ✅ 店の ID でも絞る（合わなければ見つからない扱い）
+// ✅ Also filter by the shop's ID (treat a mismatch as not found)
 sqlx::query_as!(Order, "SELECT * FROM orders WHERE id = $1 AND shop_id = $2", id, shop_id)
 ```
 
-## ISO-3 キーにテナントが入っているか
+## ISO-3 Whether the key contains the tenant
 ```rust
-// ❌ キャッシュのキーが商品の ID だけ（店ごとの価格が混ざる）
+// ❌ The cache key is only the item's ID (prices from different shops get mixed)
 cache.insert(item_id, price);
-// ✅ 店の ID をキーに入れる
+// ✅ Put the shop's ID in the key
 cache.insert((shop_id, item_id), price);
 ```
 
-## ISO-7 テストが変えて戻さない共有の状態
+## ISO-7 Shared state a test changes and does not restore
 ```rust
-// ❌ 環境変数を変える（cargo test はテストを並べて走らせるので、同じプロセスのほかのテストに漏れる）
+// ❌ Changes an environment variable (cargo test runs tests side by side, so it leaks into other tests in the same process)
 std::env::set_var("TAX_RATE", "0.1");
-// ✅ 値を引数で渡す設計にする。どうしても環境変数を使うなら、そのテストを 1 つずつ走らせる（serial_test など）
+// ✅ Design it so the value is passed as an argument. If you really must use an environment variable, run those tests one at a time (serial_test or the like)
 let config = Config { tax_rate: 0.1, ..Config::default() };
 ```
 
-## ISO-8 テストの並列実行の取り合い
+## ISO-8 Contention in parallel test runs
 ```rust
-// ❌ 固定の ID の行を、並べて走るテストが取り合う
+// ❌ Tests running side by side compete for a row with a fixed ID
 sqlx::query!("INSERT INTO shops (id, name) VALUES (1, 'test')").execute(&pool).await?;
-// ✅ テストごとに別の行を作り、そのテストの中だけで使う（またはテストごとのトランザクションを巻き戻す）
+// ✅ Create a separate row per test and use it only inside that test (or roll back a per-test transaction)
 let shop_id = create_shop(&pool, &format!("test-{}", uuid::Uuid::new_v4())).await?;
 ```

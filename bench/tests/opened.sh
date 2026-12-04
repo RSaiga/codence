@@ -31,7 +31,7 @@ for n, step in enumerate(sys.argv[1:]):
     print(json.dumps({"type": "assistant", "message": {"content": [use]}}))
     print(json.dumps({"type": "user", "message": {"content": [
         {"type": "tool_result", "tool_use_id": f"t{n}", "content": out, "is_error": False}]}}))
-print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "記録: .data/server.log を見た"}))
+print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "Records: looked at .data/server.log"}))
 PY
 }
 verdict() { "$here/grade.sh" "$1" "$2" 0 | python3 -c 'import json,sys; print(json.load(sys.stdin)["pass"])'; }

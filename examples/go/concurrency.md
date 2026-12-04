@@ -1,29 +1,28 @@
-# Go — concurrency の見本 / Concurrency examples（bench では未検証 / not yet validated by the bench）
+# Go — Concurrency examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
-goroutine は要求ごとに並んで動く。`go test -race` はデータ競合を見つけるが、DB をはさんだ論理の競合は見つけない。
-Handlers run in parallel goroutines; the race detector finds data races, not logical races through the database.
+Remedy examples. A fictional plant nursery's ordering service. Not the project's requirements.
+Goroutines for different requests run concurrently. `go test -race` finds data races, but not logical races that go through the database.
 
-## CON-1 確かめてから実行するまでの競合
+## CON-1 A race between checking and acting
 ```go
-// ❌ 在庫を読んでから、別の文で減らす（2 つの要求が同じ在庫を見て、両方とも通る）
+// ❌ Reads the stock, then decrements it in a separate statement (two requests see the same stock, and both go through)
 var s Stock
 db.First(&s, id)
 if s.N > 0 {
 	s.N--
 	db.Save(&s)
 }
-// ✅ 条件つきの 1 つの更新にする（成り立たなければ 0 件）
+// ✅ Make it one conditional update (0 rows when the condition does not hold)
 res := db.Model(&Stock{}).Where("id = ? AND n > 0", id).UpdateColumn("n", gorm.Expr("n - 1"))
 ok := res.RowsAffected == 1
 ```
 
-## CON-3 トランザクションの範囲
+## CON-3 Transaction scope and isolation
 ```go
-// ❌ 注文と在庫を別々に書く（途中で失敗すると片方だけ残る）
+// ❌ Writes the order and the stock separately (a failure in between leaves only one of them)
 db.Create(&order)
 db.Model(&Stock{}).Where("id = ?", order.ItemID).UpdateColumn("n", gorm.Expr("n - 1"))
-// ✅ 1 つのトランザクションにまとめる
+// ✅ Put them in one transaction
 err := db.Transaction(func(tx *gorm.DB) error {
 	if err := tx.Create(&order).Error; err != nil {
 		return err
@@ -32,9 +31,9 @@ err := db.Transaction(func(tx *gorm.DB) error {
 })
 ```
 
-## CON-5 プロセス全体で共有する状態
+## CON-5 State shared across the process
 ```go
-// ❌ パッケージの変数に、要求ごとの値を守りなしで置く（データ競合で壊れ、別の客の結果も返る）
+// ❌ Keeps a per-request value in a package variable with no guard (data races corrupt it, and another customer's result comes back too)
 var lastCart map[string]Cart
 
 func cart(user string) Cart {
@@ -45,6 +44,6 @@ func cart(user string) Cart {
 	lastCart["last"] = c
 	return c
 }
-// ✅ 要求の中に閉じ込める（キャッシュするなら利用者をキーにし、sync.Mutex か sync.Map で守る）
+// ✅ Keep it inside the request (if you cache, key it by user and guard it with sync.Mutex or sync.Map)
 func cart(user string) Cart { return load(user) }
 ```

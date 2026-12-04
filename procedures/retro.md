@@ -1,42 +1,39 @@
-# retro — 振り返りを 1 件残す / Record one retrospective
+# retro — Record one retrospective
 
-書いてよいのは `<根元>/.codence/findings.md` だけ。無ければ作る。追記だけで、既存の行は変えない。
-Write only to `<root>/.codence/findings.md`; create it if missing; append only.
+The only file you may write is `<root>/.codence/findings.md`. If it is missing, create it. Append only; never change existing lines.
 
-呼び出しに `track` が付いていたら、下の「対策を追う」だけを行う。 / With `track`, run only "Track countermeasures" below.
+If the call carries `track`, do only "Track countermeasures" below.
 
-1. この会話でしたことから、次の 3 つを短く書く。分からないものは「不明」と書く（推測で埋めない）。
-   - **意図**: 何をしようとしていたか / What was intended
-   - **結果**: 何が起きたか（テストや観点の結果は、実際の出力から） / What happened, from actual output
-   - **止まった箇所**: どこで、なぜ止まったか。止まらなかったなら「なし」 / Where and why work stopped, or "none"
-   次の 2 つは、決まっているときだけ書く（決まっていなければ行ごと書かない）。
-   - **対策**: 何を変えたか、変えるか（キットの手順・設定・プロジェクトの規約）
-   - **確かめ方**: どの結果を見れば効いたと言えるか（例: 次の 3 回の `tdd-cycle` で同じ理由で止まらない）
-2. この形で末尾に足す（番号 `F<n>` は、ファイルの中で最大の番号 + 1）:
+1. From what was done in this conversation, write the following three briefly. Write "unknown" for anything you do not know (never fill it in by guessing).
+   - **Intent**: what was being attempted
+   - **Result**: what happened (take test and lens results from the actual output)
+   - **Where it stopped**: where and why work stopped. If it did not stop, "none"
+   Write the next two only when they are decided (if not, leave out the whole line).
+   - **Countermeasure**: what was changed or will be changed (the kit's procedures, the settings, the project's rules)
+   - **How to check**: which result shows it worked (e.g. the next three `tdd-cycle` runs do not stop for the same reason)
+2. Append it at the end in this form (the number `F<n>` is the largest number in the file + 1):
    ```
-   ## F<n> <YYYY-MM-DD> <一言の題>
-   - 意図: …
-   - 結果: …
-   - 止まった箇所: …
-   - 対策: …（あれば）
-   - 確かめ方: …（あれば）
+   ## F<n> <YYYY-MM-DD> <one-line title>
+   - Intent: …
+   - Result: …
+   - Where it stopped: …
+   - Countermeasure: … (if any)
+   - How to check: … (if any)
    ```
-3. 足した内容をそのまま報告する。 / Report the appended entry verbatim.
+3. Report what you appended, verbatim.
 
-## 対策を追う / Track countermeasures（`track`）
+## Track countermeasures (`track`)
 
-1. `findings.md` を読み、`対策` と `確かめ方` のある記録のうち、まだ「追跡」の記録が無いもの（または前の判定が「未判定」のもの）を選ぶ。
-2. それぞれについて、`確かめ方` が指す結果を見る。証拠は、その記録より**後**の記録と、`確かめ方` が名指しするファイル（テストや bench の出力）だけ。
-   推測で埋めない。
-   - **効いた**: 確かめ方の条件を満たし、同じ理由で止まった記録が後に無い。
-   - **再発した**: 後の記録に、同じ理由で止まった（同じ問題が起きた）ものがある。どの記録かを書く。
-   - **未判定**: 証拠が足りない（後の記録が確かめ方の回数に届かない、ファイルが無い）。何が足りないかを書く。
-3. 判定ごとに末尾に足す（元の記録は書き換えない）:
+1. Read `findings.md` and pick the records that have `Countermeasure` and `How to check` and have no "Tracking" record yet (or whose previous verdict was "undetermined").
+2. For each, look at the result `How to check` points to. The only evidence is the records **after** that record and the files `How to check` names (test or bench output).
+   Never fill anything in by guessing.
+   - **worked**: the condition of `How to check` is met, and no later record stopped for the same reason.
+   - **recurred**: a later record stopped for the same reason (the same problem happened). Say which record.
+   - **undetermined**: the evidence is not enough (the later records fall short of the count `How to check` asks for, or a file is missing). Say what is missing.
+3. Append one entry per verdict at the end (never rewrite the original record):
    ```
-   ## <YYYY-MM-DD> 追跡 F<n>
-   - 判定: 効いた / 再発した / 未判定
-   - 根拠: <どの記録・どのファイルの、どの内容から>
+   ## <YYYY-MM-DD> Tracking F<n>
+   - Verdict: worked / recurred / undetermined
+   - Basis: <which record or file, and what in it>
    ```
-4. 足した内容をそのまま報告する。対策のある記録が無ければ、そう伝えて何も足さない。
-For each finding with a countermeasure and a check, judge from later entries and named files only: worked, recurred, or undetermined.
-Append a tracking entry; never edit the original.
+4. Report what you appended, verbatim. If no record has a countermeasure, say so and append nothing.

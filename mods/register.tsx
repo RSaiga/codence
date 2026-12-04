@@ -3,6 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Activity, Progress } from '../types'
 import { parseList } from './parse'
+import { wordsFor } from './words'
 
 const PANE = 'codence-progress'
 const EVERY_MS = 3000
@@ -44,7 +45,10 @@ async function load($: EngineInterface): Promise<Progress | null> {
     .catch(() => undefined)
   if (!git || git.exitCode !== 0) return null
   const [root, branch] = git.stdout.trim().split('\n')
-  if (!root || !branch || branch === 'HEAD') return null
+  if (!root) return null
+  const profile = await $.fs.read(`${root}/.codence/profile.md`).catch(() => undefined)
+  words = wordsFor(typeof profile === 'string' ? profile : undefined)
+  if (!branch || branch === 'HEAD') return null
   const name = branch.replaceAll('/', '-')
   const list = await $.fs.read(`${root}/.codence/lists/${name}.md`).catch(() => undefined)
   if (typeof list !== 'string') return null
@@ -77,6 +81,7 @@ function slots(now: Progress): { done: number; working: number; parked: number; 
 }
 
 let shown = ''
+let words = wordsFor(undefined)
 let opened = false
 let seen: { branch: string; finished: Set<string> } | undefined
 
@@ -92,10 +97,10 @@ async function refresh($: EngineInterface) {
     now = { ...loaded, lastDone }
     seen = { branch: loaded.branch, finished: new Set(loaded.finished) }
     for (const one of fresh) {
-      $.ui.toast(`済み ${loaded.done}/${loaded.total}: ${one.slice(0, 60)}`)
+      $.ui.toast(words.done(loaded.done, loaded.total, one.slice(0, 60)))
     }
     if (fresh.length > 0 && loaded.done === loaded.total) {
-      $.ui.toast(`codence: ${loaded.branch} のリストがすべて済みました`)
+      $.ui.toast(words.allDone(loaded.branch))
     }
   } else {
     seen = undefined
@@ -127,7 +132,7 @@ export const register: Register = on => {
     await refresh($)
     await $.ui.open({ id: PANE, title: 'codence' })
 
-    return { text: 'codence の進み具合のパネルを開きました。' }
+    return { text: words.opened }
   })
 
   on('tool.call', async ($, e, next) => {
@@ -170,7 +175,7 @@ export const register: Register = on => {
             {now.current}
           </Text>
         )}
-        {now.parked > 0 && <Text color="error"> · 保留 {now.parked}</Text>}
+        {now.parked > 0 && <Text color="error"> · {words.parked(now.parked)}</Text>}
       </Box>
     )
   })
@@ -182,7 +187,7 @@ export const register: Register = on => {
     if (!now) {
       return (
         <Box flexDirection="column">
-          <Text dimColor>このブランチの codence のリストはありません。</Text>
+          <Text dimColor>{words.noList}</Text>
         </Box>
       )
     }
@@ -194,10 +199,10 @@ export const register: Register = on => {
           {now.branch}
         </Text>
         <Bar
-          label={left === 0 ? 'すべて済み' : `残り ${left}`}
+          label={words.left(left)}
           value={now.done}
           max={Math.max(1, now.total)}
-          valueText={`${now.done}/${now.total}（${percent(now.done, now.total)}%）`}
+          valueText={`${now.done}/${now.total} (${percent(now.done, now.total)}%)`}
           color={left === 0 ? 'success' : 'claude'}
         />
         <Text> </Text>
@@ -214,15 +219,15 @@ export const register: Register = on => {
             />
           ) : (
             <Text wrap="truncate-end" dimColor={group.mark === 'x'}>
-              {group.mark === 'x' ? '✔ ' : group.mark === '~' ? '▶ ' : '・ '}
+              {group.mark === 'x' ? '✔ ' : group.mark === '~' ? '▶ ' : '· '}
               {group.title}
             </Text>
           ),
         )}
         <Text> </Text>
-        {now.scenario && <Text wrap="wrap">シナリオ: {now.scenario}</Text>}
+        {now.scenario && <Text wrap="wrap">{words.scenario}: {now.scenario}</Text>}
         <Text color={now.current ? 'warning' : undefined} wrap="wrap">
-          ▶ 作業中: {now.current ?? 'なし'}
+          ▶ {words.current}: {now.current ?? words.none}
         </Text>
         {now.currentDetail && (
           <Text dimColor wrap="wrap">
@@ -232,18 +237,18 @@ export const register: Register = on => {
         )}
         {now.lastDone && (
           <Text color="success" wrap="wrap">
-            ✔ 直前に済んだ: {now.lastDone}
+            ✔ {words.lastDone}: {now.lastDone}
           </Text>
         )}
-        {now.parked > 0 && <Text color="warning">保留 {now.parked} 件</Text>}
+        {now.parked > 0 && <Text color="warning">{words.parkedCount(now.parked)}</Text>}
         {now.decisions > 0 && (
           <Text dimColor wrap="wrap">
-            判断 {now.decisions} 件 · 最新: {now.lastDecision}
+            {words.decisions(now.decisions, now.lastDecision)}
           </Text>
         )}
         <Text> </Text>
-        <Text bold>最近の動き</Text>
-        {recent.length === 0 && <Text dimColor>まだありません</Text>}
+        <Text bold>{words.activity}</Text>
+        {recent.length === 0 && <Text dimColor>{words.nothing}</Text>}
         {recent.map(one => (
           <Text
             wrap="truncate-end"
@@ -255,15 +260,15 @@ export const register: Register = on => {
           </Text>
         ))}
         <Text> </Text>
-        <Text bold>コミットしていない変更 {now.changes.length} 件</Text>
+        <Text bold>{words.changes(now.changes.length)}</Text>
         {now.changes.slice(0, 6).map(line => (
           <Text dimColor wrap="truncate-start">
             {line}
           </Text>
         ))}
-        {now.changes.length > 6 && <Text dimColor>ほか {now.changes.length - 6} 件</Text>}
+        {now.changes.length > 6 && <Text dimColor>{words.more(now.changes.length - 6)}</Text>}
         <Text> </Text>
-        <Text bold>最近のコミット</Text>
+        <Text bold>{words.commits}</Text>
         {now.commits.map(line => (
           <Text dimColor wrap="truncate-end">
             {line}

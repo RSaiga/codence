@@ -1,41 +1,36 @@
-# Contributing / 貢献のしかた
+# Contributing
 
-Issue とプルリクエストを歓迎します。日本語でも英語でも構いません。
-Issues and pull requests are welcome, in Japanese or English.
+**English** · [日本語](CONTRIBUTING.ja.md)
 
-## Issue
+Issues and pull requests are welcome, in English or Japanese.
 
-- **不具合**: どの入口を呼び、何を期待し、何が起きたか。使ったツール（Claude Code / Codex）と版、`profile.md`・`config.yaml` の該当する部分。
-  **Bug**: the entry you invoked, what you expected, what happened, the tool and version, and the relevant settings.
-- **提案**: 何に困っているか（実際に起きたこと）を先に書く。直し方の案はそのあとで。
-  **Proposal**: start from the problem you actually hit; the fix comes after.
+## Issues
 
-## プルリクエスト / Pull requests
+- **Bug**: which entry you invoked, what you expected, and what happened. The tool you used (Claude Code / Codex) and its version, and the relevant parts of `profile.md` and `config.yaml`.
+- **Proposal**: start with the problem you have (what actually happened). Your idea for a fix comes after.
 
-1. 1 つのプルリクエストに 1 つの目的。手順（`procedures/`）・観点（`lenses/`）を変えるなら、何がなぜ変わるかを書く。
-   One purpose per pull request. When a procedure or lens changes, say what changes and why.
-2. `bench/tests/*.sh` が通ること（GitHub Actions でも走る）。
-   `bench/tests/*.sh` must pass (they also run in GitHub Actions).
+## Pull requests
+
+1. One purpose per pull request. If you change a procedure (`procedures/`) or a lens (`lenses/`), say what changes and why.
+2. `bench/tests/*.sh` must pass (they also run in GitHub Actions).
    ```
-   bench/tests/flow.sh          # run.sh の通し（偽の CLI）/ end-to-end check with a fake CLI
-   bench/tests/tdd-order.sh     # TDD の順番の採点 / the TDD order grader
-   bench/tests/outer-order.sh   # 外側のループの順番の採点 / the outer-loop order grader
-   bench/tests/subagent-must.sh # 新しい文脈で読んだ担当の返事の採点 / grading what a fresh-context lens returned
-   bench/tests/readme-sync.sh   # 英語と日本語の README の節・入口・観点がそろうか / the English and Japanese READMEs match
-   bench/tests/examples-list.sh # review.md が見本ありとする観点と、言語パックのファイルがそろうか / review.md's example list matches the packs
-   bench/codex-stream.py        # Codex の出力を採点が読む形にする（bench の版を Codex で走らせるとき）/ converts Codex events for the grader
-   bench/fixtures/              # 外側の段階を確かめる練習用のプロジェクト / a practice project for the outer-loop stages
+   bench/tests/flow.sh          # end-to-end check of run.sh with a fake CLI
+   bench/tests/tdd-order.sh     # the TDD order grader
+   bench/tests/outer-order.sh   # the outer-loop order grader
+   bench/tests/subagent-must.sh # grading what a fresh-context lens returned
+   bench/tests/readme-sync.sh   # the English and Japanese READMEs match in sections, entries and lenses
+   bench/tests/examples-list.sh # the lenses review.md lists as having examples match the language-pack files
+   bench/tests/ja-sync.sh       # the Japanese translations under ja/ match the English files and headings
+   bench/codex-stream.py        # converts Codex output into the form the grader reads (when running the bench with Codex)
+   bench/fixtures/              # a practice project for checking the outer-loop stages
    ```
-3. 手順や観点の振る舞いを変えるなら、bench の結果を添える。採用の基準は `bench/criteria.md`（結果が落ちず、費用が下がるか、同じ費用でより単純になるなら採用）。
-   測っていない変更は、測っていないと書く。
-   Behaviour changes come with bench results; the adoption rule is in `bench/criteria.md`. Say so when something is unmeasured.
-4. 本文（`procedures/`・`lenses/`・`examples/`・`templates/`・入口の本文）にツールの名前やローカルのパスを書かない。
-   例は架空の題材で書き、実在の組織・製品・人の名前を出さない。
-   Keep the bodies tool-neutral and free of local paths; write examples in a fictional domain, never naming real organizations, products or people.
-5. 本文は日英併記（日本語の文のあとに英語の要約）。README は英語の `README.md` と日本語の `README.ja.md` に分け、両方を同じ変更で直す（`bench/tests/readme-sync.sh` が節・入口・観点の食い違いを止める）。
-   Bodies are bilingual: Japanese, then an English summary. The README is split into `README.md` (English) and `README.ja.md` (Japanese); change both together.
+3. If you change how a procedure or lens behaves, include bench results. The adoption rule is in `bench/criteria.md` (adopt when results do not drop and cost goes down, or when it gets simpler at the same cost).
+   If a change is unmeasured, say so.
+4. Do not write tool names or local paths in the bodies (`procedures/`, `lenses/`, `examples/`, `templates/`, and the entries' bodies).
+   Write examples in a fictional domain; never name real organizations, products or people.
+5. Write the bodies (procedures, lenses, entries, examples) in English. English is the only text the kit reads. Procedures and lenses have a Japanese translation for people under `ja/`; update it in the same change as the English (`bench/tests/ja-sync.sh` catches missing files and mismatched headings).
+   The README is split into `README.md` (English) and `README.ja.md` (Japanese), this guide into `CONTRIBUTING.md` and `CONTRIBUTING.ja.md`, the plan into `PLAN.md` and `PLAN.ja.md`, and the adoption criteria into `bench/criteria.md` and `bench/criteria.ja.md`; change both in the same change (`bench/tests/readme-sync.sh` catches mismatched sections, entries and lenses in the README).
 
-## 版 / Versions
+## Versions
 
-手順・観点・入口を変えたら、`.claude-plugin/plugin.json`・`.claude-plugin/marketplace.json`・`.codex-plugin/plugin.json` の `version` を上げる。
-Bump `version` in the three plugin manifests whenever procedures, lenses or entries change.
+When you change procedures, lenses or entries, bump `version` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `.codex-plugin/plugin.json`.

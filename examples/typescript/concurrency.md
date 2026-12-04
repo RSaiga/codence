@@ -1,29 +1,29 @@
-# TypeScript — concurrency の見本 / Concurrency examples
+# TypeScript — Concurrency examples
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
-単一スレッドでも、`await` のたびに別の要求が割り込む。 / A single thread still interleaves at every await.
+Remedy examples. A fictional plant nursery's ordering service. Not the project's requirements.
+Even on a single thread, another request can cut in at every `await`.
 
-## CON-1 確かめてから実行するまでの競合
+## CON-1 A race between checking and acting
 ```ts
-// ❌ 在庫を読んでから、await をはさんで減らす（2 つの要求が同じ在庫を見て、両方とも通る）
+// ❌ Reads the stock, then decrements it with an await in between (two requests see the same stock, and both go through)
 const stock = await db.stock.get(id); await audit(id); if (stock > 0) await db.stock.set(id, stock - 1)
-// ✅ 条件つきの 1 つの更新にする（成り立たなければ 0 件）
+// ✅ Make it one conditional update (0 rows when the condition does not hold)
 const changed = await db.run('UPDATE stock SET n = n - 1 WHERE id = ? AND n > 0', id)
 ```
 
-## CON-2 冪等性
+## CON-2 Idempotency
 ```ts
-// ❌ 支払いの通知が届くたびに出荷を作る（再送で 2 つ出荷される）
+// ❌ Creates a shipment every time a payment notification arrives (a redelivery ships twice)
 onPaid(async (ev) => db.shipment.create({ orderId: ev.orderId }))
-// ✅ 通知の ID で一度だけにする（一意の制約で 2 回目を弾く）
+// ✅ Make it happen once per notification ID (a unique constraint rejects the second one)
 onPaid(async (ev) => db.shipment.createIfAbsent({ eventId: ev.id, orderId: ev.orderId }))
 ```
 
-## CON-5 プロセス全体で共有する状態
+## CON-5 State shared across the process
 ```ts
-// ❌ モジュールの変数に要求ごとの値を置く（別の客の結果が返る）
+// ❌ Keeps a per-request value in a module variable (another customer's result comes back)
 let lastCart: Cart | undefined
 export const cart = async (user: User) => (lastCart ??= await load(user))
-// ✅ 要求の中に閉じ込める（キャッシュするなら利用者をキーに入れる）
+// ✅ Keep it inside the request (if you cache, put the user in the key)
 export const cart = async (user: User) => load(user)
 ```

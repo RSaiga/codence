@@ -1,26 +1,24 @@
-# commit — 緑から、意味の単位でコミットする / Commit one meaning at a time, from green
+# commit — Commit one meaning at a time, from green
 
-実装もテストも直さない。 / Change neither code nor tests here.
+Change neither the implementation nor the tests.
 
-1. **コミットしてよいかを決める**（`config.yaml` の `commit`）。
-   - `never`: コミットせず、コミットの案（ステージするファイルとメッセージ）を示して止まる。
-   - `on-request`: `tdd-commit` か `tdd-cycle` を明示的に呼んだことを、依頼とみなす。
-   - `on-green`: 緑になった区切りごとにコミットする。
-2. **緑を確かめる。** `slow` のスイートも全体を走らせる（`tdd.md`「どこまで走らせるか」）。赤ならコミットせず、何が落ちているかを報告して止まる。
-3. **差分を全部読む。** 作業で自分が触っていないファイルが混ざっていたら、ステージしない。切り分けられなければ止まる。
-4. **触ったファイルを名指しでステージする。** すべてをまとめてステージしない。リスト（`.codence/`）は入れない。
-5. **振る舞いの変更とリファクタを同じコミットに入れない。** 両方あれば、振る舞い → リファクタの順に分ける。種類が 2 つ浮かんだら、コミットも 2 つ。
-6. **メッセージ:** 形は `config.yaml` の `commit_style`（既定は `conventional`）、件名の言語は `commit_language` で決める。
-   - `conventional`: Conventional Commits（https://www.conventionalcommits.org/）の 1 行（`<type>(<scope>): <件名>`）。本文と破壊的変更の印は使わない。
-   - `history`: `git log -20 --format=%s` を読み、既存の件名の形（接頭辞やタグ、大文字と小文字、動詞の形、長さ）に合わせた 1 行。
-     下の type の区別はそのまま使い、履歴に種類の書き方があればそれで表す。無ければ件名の言葉で分かるようにする（リファクタだと読めるように）。
-     With `history`, match the form of the last 20 subjects; keep the type distinction below, expressed the way the history does.
-   - type: `feat` 新しい振る舞い / `fix` 不具合の修正 / `refactor` 振る舞いを変えない構造の変更 / `test` テストだけ / `docs` 文書だけ / `chore` 依存・設定など。
-     テストの期待値を書き換えた・テストを足したコミット（`[change]` を含む）は `refactor` にしない。`refactor` は期待値に触れていないコミットだけ。
-     A commit that changed or added an expectation (including `[change]`) is never `refactor`.
-   - 何を成したかは、前のコミットのあとに `[x]` になった項目から読む。製品にとって何が変わるかを書き、開発の経緯（「テストを緑にした」など）は書かない。
-7. **フックを迂回しない。** 落ちたら原因を報告して止まる。`tdd.hooks` が整形したファイルをステージし直すなら、コミットのあとに意図しない差分が残っていないか確かめる。
-8. **push しない。**
-9. **止まる。** コミットのハッシュと件名を報告する。
+1. **Decide whether you may commit** (`config.yaml`'s `commit`).
+   - `never`: do not commit; show the proposed commit (the files to stage and the message) and stop.
+   - `on-request`: an explicit call to `tdd-commit` or `tdd-cycle` counts as the request.
+   - `on-green`: commit at every point where things turned green.
+2. **Confirm green.** Run `slow` suites in full too (`tdd.md` "How much to run"). If red, do not commit; report what is failing and stop.
+3. **Read the whole diff.** If it includes files you did not touch in this work, do not stage them. If you cannot separate them, stop.
+4. **Stage the files you touched by name.** Never stage everything at once. Never include the list (`.codence/`).
+5. **Never put a behaviour change and a refactoring in the same commit.** If there are both, split them: behaviour first, then refactoring. If two kinds come to mind, make two commits.
+6. **Message:** `config.yaml`'s `commit_style` (default `conventional`) decides the form; `commit_language` decides the language of the subject.
+   - `conventional`: one line of Conventional Commits (https://www.conventionalcommits.org/) (`<type>(<scope>): <subject>`). Use no body and no breaking-change mark.
+   - `history`: read `git log -20 --format=%s` and write one line matching the form of the existing subjects (prefixes and tags, upper and lower case, verb form, length).
+     Keep the type distinction below as it is; if the history has a way of writing the kind, express it that way. If not, make it clear from the subject's words (so a refactoring reads as one).
+   - type: `feat` new behaviour / `fix` a bug fix / `refactor` a structural change that keeps behaviour / `test` tests only / `docs` documents only / `chore` dependencies, settings and the like.
+     A commit that rewrote a test's expected value or added a test (including `[change]`) is never `refactor`. `refactor` is only for a commit that did not touch an expected value.
+   - Read what was achieved from the items that became `[x]` since the previous commit. Write what changes for the product; do not write the development history ("made the test green" and the like).
+7. **Never bypass the hooks.** If they fail, report the cause and stop. If `tdd.hooks` re-stages files it formatted, check after the commit that no unintended diff is left.
+8. **Never push.**
+9. **Stop.** Report the commit hash and subject.
 
-**しないこと / Never:** 赤のままのコミット、すべてをまとめたステージ、フックの迂回、push、振る舞いとリファクタの混在、コミットを通すための実装やテストの修正。
+**Never:** commit while red, stage everything at once, bypass the hooks, push, mix behaviour and refactoring, or change the implementation or tests to get the commit through.

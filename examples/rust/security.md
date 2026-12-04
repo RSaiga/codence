@@ -1,27 +1,27 @@
-# Rust — security の見本 / Security examples（bench では未検証 / not yet validated by the bench）
+# Rust — Security examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant nursery's ordering service. Not the project's requirements.
 
-## SEC-2 テナント分離
+## SEC-2 Tenant isolation
 ```rust
-// ❌ ID だけで探す（別の店の注文に届く）
+// ❌ Looks up by ID only (reaches another shop's order)
 sqlx::query_as!(Order, "SELECT * FROM orders WHERE id = $1", id)
-// ✅ 店の ID でも絞る（合わなければ見つからない扱い）
+// ✅ Also filter by the shop's ID (treat a mismatch as not found)
 sqlx::query_as!(Order, "SELECT * FROM orders WHERE id = $1 AND shop_id = $2", id, shop_id)
 ```
 
-## SEC-4 エラーで内部を漏らさない
+## SEC-4 No internals leaked through errors
 ```rust
-// ❌ 依存先のエラーの文字列をそのまま応答に入れる
+// ❌ Puts the dependency's error string into the response as is
 Err(e) => HttpResponse::InternalServerError().body(e.to_string())
-// ✅ 中はログに、外には決まった文言だけ
-Err(e) => { tracing::error!(error = ?e, "order failed"); HttpResponse::InternalServerError().body("注文を受け付けられませんでした") }
+// ✅ Details go to the log; outside gets only a fixed message
+Err(e) => { tracing::error!(error = ?e, "order failed"); HttpResponse::InternalServerError().body("We could not take your order") }
 ```
 
-## SEC-6 組み立ての注入
+## SEC-6 Injection through construction
 ```rust
-// ❌ format! で SQL を組み立てる
+// ❌ Builds SQL with format!
 sqlx::query(&format!("SELECT * FROM seedlings WHERE name LIKE '%{q}%'"))
-// ✅ バインドする
+// ✅ Bind it
 sqlx::query("SELECT * FROM seedlings WHERE name LIKE $1").bind(format!("%{q}%"))
 ```

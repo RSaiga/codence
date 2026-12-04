@@ -1,29 +1,29 @@
-# PHP — concurrency の見本 / Concurrency examples（bench では未検証 / not yet validated by the bench）
+# PHP — Concurrency examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
 
 
-## CON-1 確かめてから実行するまでの競合
+## CON-1 A race between checking and acting
 ```php
-// ❌ 在庫を読んでから、別の文で減らす（2 つの要求が同じ在庫を見て、両方とも通る）
+// ❌ Reads the stock, then decrements it in a separate statement (two requests see the same stock and both go through)
 $stock = Stock::find($id);
 if ($stock->n > 0) { $stock->decrement('n'); }
-// ✅ 条件つきの 1 つの更新にする
+// ✅ Make it a single conditional update
 $ok = Stock::where('id', $id)->where('n', '>', 0)->decrement('n') === 1;
 ```
 
-## CON-2 冪等性
+## CON-2 Idempotency
 ```php
-// ❌ キューの仕事が再実行されるたびに出荷を作る（失敗のあとの再試行で 2 つ出荷される）
+// ❌ Creates a shipment every time the queued job is re-run (a retry after a failure ships twice)
 public function handle() { Shipment::create(['order_id' => $this->orderId]); }
-// ✅ 一意のキーで一度だけにする
+// ✅ Make it happen only once with a unique key
 public function handle() { Shipment::firstOrCreate(['order_id' => $this->orderId]); }
 ```
 
-## CON-3 トランザクションの範囲
+## CON-3 Transaction scope and isolation
 ```php
-// ❌ 注文と在庫を別々に書く（途中で失敗すると片方だけ残る）
+// ❌ Writes the order and the stock separately (a failure partway leaves only one of them)
 Order::create($data); Stock::where('id', $data['item_id'])->decrement('n');
-// ✅ 1 つのトランザクションにまとめる
+// ✅ Put them in one transaction
 DB::transaction(function () use ($data) { Order::create($data); Stock::where('id', $data['item_id'])->decrement('n'); });
 ```

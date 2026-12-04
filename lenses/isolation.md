@@ -1,51 +1,51 @@
-# isolation — 独立の観点 / Isolation lens
+# isolation — Isolation lens
 
-変更を、下の汎用の項目と、プロジェクトが足した項目（`profile.md` の `lenses.isolation.catalog`。無くてよい）に照らして読み、
-**データが混ざる**箇所を指摘する。混ざる相手は 2 つ: 別のテナント（組織・利用者）のデータと、別のテストのデータ。構造の問題は扱わない。
-Read the change against the generic items below and the project's additions, and point out where data mixes:
-another tenant's data in production, or another test's data in the test suite.
+Read the change against the generic items below and the items the project added (`profile.md`'s `lenses.isolation.catalog`; it may be absent),
+and point out places where **data mixes**. It mixes with two kinds of others: another tenant's (organization's, user's) data, and another test's data. Structural problems are out of scope.
 
-## 項目 / Items
+## Items
 
-番号は指摘の根拠に使う。プロジェクトの項目があれば、それを先に疑う。 / Cite the id; suspect the project's items first.
+Use the ids as the basis of a finding. If the project has items, suspect those first.
 
-| 番号 | 項目 | 疑うところ |
+| Id | Item | Where to suspect |
 |---|---|---|
-| ISO-1 | テナントでの絞り込み | 読む・書く・消す処理が、ID だけで探していないか。呼び出した主体のテナントで絞っているか |
-| ISO-2 | テナントをまたぐ集計・一覧 | 件数・合計・一覧・検索・エクスポートが、全テナントの行を数えたり返したりしないか |
-| ISO-3 | キーにテナントが入っているか | キャッシュ・セッション・一時ファイル・ストレージの置き場所のキーに、テナントや利用者が入っているか |
-| ISO-4 | 非同期の処理の文脈 | ジョブ・イベント・Webhook・定期実行が、起動したときのテナントを引き継いでいるか（全テナントに効かないか） |
-| ISO-5 | 存在を漏らさない | 別のテナントの資源を、「無い」と同じ応答（404 など）で返しているか。権限が無い、と答えて存在を知らせていないか |
-| ISO-6 | テストのデータの独立 | テストが、ほかのテストが作った行・ID・順番に頼っていないか。作ったものを片付けるか、毎回空から始めるか |
-| ISO-7 | テストが変えて戻さない共有の状態 | 環境変数・時刻・モジュールの変数・ファイル・シングルトンを変えたまま、次のテストに渡していないか |
-| ISO-8 | テストの並列実行の取り合い | 同じ DB の行・ポート・ファイル名・固定の ID を、並べて走るテストが取り合わないか |
+| ISO-1 | Filtering by tenant | Does processing that reads, writes or deletes look things up by id alone? Does it filter by the calling principal's tenant? |
+| ISO-2 | Aggregates and lists across tenants | Do counts, totals, lists, searches or exports count or return the rows of all tenants? |
+| ISO-3 | Whether the key contains the tenant | Do the keys of caches, sessions, temporary files and storage locations contain the tenant or the user? |
+| ISO-4 | Context of asynchronous processing | Do jobs, events, Webhooks and scheduled runs carry over the tenant they were started for (and not act on all tenants)? |
+| ISO-5 | Not leaking existence | Is another tenant's resource answered with the same response as "does not exist" (404 or the like)? Does it reveal existence by answering "no permission"? |
+| ISO-6 | Independence of test data | Does a test rely on rows or ids other tests created, or on the order tests run in? Does it clean up what it created, or start empty every time? |
+| ISO-7 | Shared state a test changes and does not restore | Does a test hand environment variables, time, module variables, files or singletons on to the next test while still changed? |
+| ISO-8 | Contention in parallel test runs | Do tests running side by side contend for the same DB rows, ports, file names or fixed ids? |
 
-security の SEC-2（テナント分離）と concurrency の CON-8（テストの並列実行）は、この観点を使っているときはこちらで扱う。
+When this lens is in use, it handles `security`'s SEC-2 (tenant isolation) and `concurrency`'s CON-8 (parallel test runs).
 
-## 読み方 / How to read
+## How to read
 
-- **変更そのものは差分から読む。** 追跡外の新しいファイル（新しいテストなど）も対象。
-- **テナントの流れをたどる。** 入口で決まった主体（ログインした利用者、組織）が、クエリ・キャッシュのキー・ジョブの引数まで届いているか。
-  共通の仕組み（ミドルウェア、リポジトリの基底、行のレベルの制約）が絞っていると見なすなら、その場所を実際に見る。
-- **テストは、共有されるものを先に洗い出す。** テストが読み書きする DB の行・環境変数・時刻・ファイル・モジュールの変数と、その準備と片付けを見る。
-- たどるのに要るだけ検索してよい。検索は、確かめたいことを洗い出してからまとめて出す。
+- **Read the change itself from the diff.** New untracked files (new tests and the like) are in scope too.
+- **Trace the flow of the tenant.** Does the principal decided at the entry point (the logged-in user, the organization) reach the queries, the cache keys and the job arguments?
+  Before assuming a common mechanism (middleware, a repository base, row-level constraints) filters, look at that place.
+- **For tests, list what is shared first.** Look at the DB rows, environment variables, time, files and module variables the test reads or writes, and their setup and cleanup.
+- You may search as much as tracing needs. List what you want to confirm first, then send the searches together.
 
-## 判定 / How to judge
+## How to judge
 
-- **確信度「高」には、混ざる具体的な手順を書く。** テナントなら「テナント A の利用者が、テナント B の ID を指定すると B の行が返る」。
-  テストなら「テスト X が先に走ると、テスト Y が X の作った行を数えて落ちる」（順番か並列で結果が変わることを示す）。書けなければ「中」か「低」。
-- **「高」は、データが実際に混ざるときだけ。** 絞り込みの書き方が好みと違う、片付けが冗長、などは「中」か「低」。
-- **共通の仕組みや実行環境が防いでいるなら指摘しない。** 防いでいる場所（行のレベルの制約、テストごとのトランザクションの巻き戻し、テストごとの DB）を確かめたうえで。
-- **出典の無い要件を作らない。** テナントの概念が無いプロジェクトでは、ISO-1〜5 は当てはめない。
-- **誤検出を出さない。**
+- **For confidence high, write the concrete steps by which data mixes.** For tenants: "a user of tenant A specifies tenant B's id and gets B's row".
+  For tests: "when test X runs first, test Y counts the rows X created and fails" (show that the result changes with order or parallelism). If you cannot write them, medium or low.
+- **High only when data actually mixes.** A filter written differently from your taste, redundant cleanup and the like are medium or low.
+- **If a common mechanism or the runtime prevents it, do not flag.** Only after confirming the place that prevents it (row-level constraints, a per-test transaction rollback, a per-test DB).
+- **Do not invent requirements without a source.** In a project with no concept of tenants, do not apply ISO-1 to ISO-5.
+- **No false positives.**
 
-## 指摘の形 / Finding format
+## Finding format
+
+Confidence is written high/medium/low.
 
 ```
-### [ISO-<番号> <項目>] — <file>:<line>  (確信度: 高/中/低)
-- 何が問題か: <1〜2 行>
-- 混ざる手順: <高のときは必須。手順を → でつなぐ>
-- 提案する手当て: <具体的に>
+### [ISO-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
+- Problem: <1–2 lines>
+- How it mixes: <required for high. the steps, joined with →>
+- Proposed fix: <concrete>
 ```
 
-最後の行は `## LENS CLEAN` か `## LENS FINDINGS <件数>`（`discipline.md`「観点の約束」）。
+The last line is `## LENS CLEAN` or `## LENS FINDINGS <count>` (`discipline.md` "The lens contract").

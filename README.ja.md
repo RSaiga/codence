@@ -12,7 +12,7 @@
 
 [入れる](#入れる) ·
 [プロジェクトで使う](#プロジェクトで使う) ·
-[計画](PLAN.md) ·
+[計画](PLAN.ja.md) ·
 [不具合の報告](https://github.com/RSaiga/codence/issues)
 
 </div>
@@ -24,17 +24,17 @@ codence は、進め方を plan → red → green → refactor に固定し、�
 
 - **プロジェクトの事実を推測しない。** テストのコマンド・置き場所・規約は、プロジェクトの `.codence/profile.md` から読む。足りなければ、どの項目かを示して止まる。
 - **呼んだときだけ動く。** どの入口も自動では起動しない。
-- **測ってから採る。** キット自身の変更は、bench で結果が落ちず、費用が下がるか、同じ費用でより単純になるときだけ採る（[`bench/criteria.md`](bench/criteria.md)）。採らなかった変更も、数字ごと記録に残す。
+- **測ってから採る。** キット自身の変更は、bench で結果が落ちず、費用が下がるか、同じ費用でより単純になるときだけ採る（[`bench/criteria.ja.md`](bench/criteria.ja.md)）。採らなかった変更も、数字ごと記録に残す。
 
 > 名前は code と dance、それに cadence（一定の歩調）を重ねた造語。AI とコードを書くことを、決まった歩調で踊るように刻み続ける。
 
 `review` の指摘は、たとえばこう返る（例）:
 
 ```
-### [SEC-1 認可] — src/orders/refund.ts:42  (確信度: 高)
-- 何が問題か: 返金の処理が、注文を ID だけで読み、呼んだ店のものかを確かめていない。
-- 破れる入力: 店 A が店 B の注文の orderId を送る → B の注文が返金される。
-- 提案する手当て: ID と呼んだ店の shopId の両方で注文を読み、無ければ「見つからない」を返す。
+### [SEC-1 authorization] — src/orders/refund.ts:42  (confidence: high)
+- Problem: 返金の処理が、注文を ID だけで読み、呼んだ店のものかを確かめていない。
+- Breaking input: 店 A が店 B の注文の orderId を送る → B の注文が返金される。
+- Proposed fix: ID と呼んだ店の shopId の両方で注文を読み、無ければ「見つからない」を返す。
 
 ## LENS FINDINGS 1
 ```
@@ -69,7 +69,7 @@ TDD は、内側のテストだけで回す **単層** と、受け入れテス�
 | acceptance | 緑になったシナリオの約束を、実装が本当に守っているか。書いた本人の結論を知らない新しい文脈で読む |
 
 既定で動くのは structure だけ。ほかの観点は `config.yaml` の `lenses` で足す。
-security と concurrency の確信度「高」の指摘には、実際に壊れる入力か、壊れる実行の順番を必ず添える。
+security と concurrency の確信度が high の指摘には、実際に壊れる入力か、壊れる実行の順番を必ず添える。
 
 ## 入れる
 
@@ -168,17 +168,17 @@ mods/         進み具合の帯とパネル（Claude Code の hooks のモジ�
 ```
 
 手順と観点の本文には、ツール固有の言葉を書かない。ツールの違いは、入口の 1 行、ツールごとの設定ファイル、`agents/` だけに置く。
-手順と観点は日本語で書き、段落ごとに英語の要約を添えている。報告は `profile.md` の言語で書く。
+手順と観点は英語で書いている（人が読むための日本語の訳を `ja/` に置いている）。報告は `profile.md` の言語で書く。リストと報告の決まった項目名（`## Acceptance`、`Changed:`、`(confidence: high)`）は、どの言語でも英語のまま。進み具合のパネルは profile の言語（日本語か英語）で表示する。
 
 ## bench
 
 `bench/run.sh` は、試す先のリポジトリを固定したコミットから毎回複製し直し、比べる版どうしで同じ課題を交互に走らせて、費用・往復の数・結果を記録する。
 `bench/grade.sh` は、指摘の名前と場所、呼ばれたときだけ動いたか、TDD の順番（テストが落ちてから実装を変えたか）を採点する。
-導入先の課題と結果は `bench/local/` に置き、公開しない。進める順番、決めたこと、測った結果は [`PLAN.md`](PLAN.md) にある。
+導入先の課題と結果は `bench/local/` に置き、公開しない。進める順番、決めたこと、測った結果は [`PLAN.ja.md`](PLAN.ja.md) にある。
 
 ## 貢献
 
-Issue とプルリクエストを歓迎する。手順は [`CONTRIBUTING.md`](CONTRIBUTING.md) にある。`main` への変更はプルリクエストだけで、`bench/tests` が通る必要がある。
+Issue とプルリクエストを歓迎する。手順は [`CONTRIBUTING.ja.md`](CONTRIBUTING.ja.md) にある。`main` への変更はプルリクエストだけで、`bench/tests` が通る必要がある。
 
 ## ライセンス
 

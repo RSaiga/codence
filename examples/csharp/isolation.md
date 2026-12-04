@@ -1,28 +1,28 @@
-# C# — isolation の見本 / Isolation examples（bench では未検証 / not yet validated by the bench）
+# C# — Isolation examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
 
-## ISO-1 テナントでの絞り込み
+## ISO-1 Filtering by tenant
 ```csharp
-// ❌ ID だけで探す（別の店の注文に届く）
+// ❌ Looks up by ID only (reaches another shop's orders)
 await db.Orders.FindAsync(id);
-// ✅ 店でも絞る（グローバルのクエリフィルターで絞るなら、IgnoreQueryFilters の箇所を疑う）
+// ✅ Also filter by the shop (if you filter with a global query filter, suspect the places that call IgnoreQueryFilters)
 await db.Orders.SingleOrDefaultAsync(o => o.Id == id && o.ShopId == tenant.ShopId);
 ```
 
-## ISO-3 キーにテナントが入っているか
+## ISO-3 Whether the key contains the tenant
 ```csharp
-// ❌ キャッシュのキーが商品の ID だけ（店ごとの価格が混ざる）
+// ❌ The cache key is only the item's ID (prices of different shops get mixed)
 cache.Set($"price:{itemId}", price);
-// ✅ 店の ID をキーに入れる
+// ✅ Put the shop's ID in the key
 cache.Set($"price:{shopId}:{itemId}", price);
 ```
 
-## ISO-6 テストのデータの独立
+## ISO-6 Independence of test data
 ```csharp
-// ❌ クラスで共有する DB に、ほかのテストが作った行の数で頼る
+// ❌ Relies on the number of rows other tests created in a DB shared across the class
 [Fact] public void ListsOrders() => Assert.Equal(3, service.List().Count);
-// ✅ テストごとに別の DB（またはトランザクションの巻き戻し）を使い、要るものはテストの中で作る
+// ✅ Use a separate DB per test (or a transaction rollback), and create what you need inside the test
 [Fact] public async Task ListsOrders() {
     await using var db = TestDb.CreateFresh();
     var shop = Seed.Shop(db); Seed.Orders(db, shop, 3);

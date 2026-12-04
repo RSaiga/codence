@@ -1,66 +1,58 @@
-# init — プロジェクトに設定を置く / Set up a project
+# init — Set up a project
 
-書いてよいのは `<根元>/.codence/` の中だけ。Git の設定、`.gitignore`、ほかのファイルは変えない。
 Write only inside `<root>/.codence/`. Never change Git config, `.gitignore`, or any other file.
 
-1. **根元を決める**（`discipline.md` の「動く条件」の 1）。
-2. **すでにあるか確かめる。** `profile.md` か `config.yaml` があれば、中身を示し、上書きするかをユーザーに聞く。答えがなければ止まる。
-   If either file exists, show it and ask before overwriting.
-3. **下書きを作る。** 根元の `templates/` の雛形を元に、プロジェクトを読んで値を埋める。
-   - `language`: これまでのやりとりの言語。
-   - `diff_base`: 既定のブランチ（`git symbolic-ref refs/remotes/origin/HEAD` など）。
-   - `code`: リポジトリに実際にある実装の拡張子。
-   - `examples`: リポジトリにある言語のうち、キットの `examples/` に言語パックがあるものをすべて、一覧で（例 `[rust, typescript]`。`typescript`・`rust`・`go`・`python`・`java`・`php`・`ruby`・`csharp`。Kotlin は `java`）。1 つも無ければ `none`。
-   - `lenses.structure.catalog`: プロジェクトのリファクタリングの規約やカタログ。推測で作らない。
-     見つからなければ空のままにし、構造の観点は観点のファイルにある汎用の項目だけで働くことを伝える。
-     With no catalog in the project, leave it empty; the structure lens then runs on its generic items.
-   - `lenses.structure.catalog_auto_loaded`: その規約が、フォルダを対象にして自動で読み込まれる設定になっているなら `true`。分からなければ `false`。
-   - `tdd.suites`: プロジェクトが実際に使っているテストのコマンド（README、タスクランナー、パッケージの scripts など）。全体と 1 本に絞る形を、試さずに書けるものだけ書く。
-     `speed` は分からなければ書かず、そのことを伝える（`tdd-cycle` が最初の全体の実行で決める。単独の段では `slow` として扱う）。
-   - `tdd.tests`: 既存のテストの置き場所と、倣うお手本にできるテストのファイル。種類ごとに `surface` を、お手本のテストが何を呼んでいるかで決める
-     （API・画面・外への連携の口を通すなら `true`、面を持たないコード（入口の無いライブラリなど）を直接呼ぶなら `false`）。面と直接のテストが同じ置き場所に混ざっていれば、種類を分ける。
-   - `tdd.checks`・`tdd.known_failures`・`tdd.hooks`・`tdd.rules`: プロジェクトから読み取れたものだけ。無ければ `none`。既知の失敗は推測で書かない。
-   - `tdd.acceptance`・`tdd.stack`: 受け入れテスト（外からスタックを動かして確かめるテスト）があれば、`tdd.md`「プロジェクトの情報」の表のキーを
-     すべて埋める。無ければ `acceptance: none`。とくに次を、走らせ方のスクリプトや設定を読んで確かめる:
-     - `format` に、進行中のシナリオの印（タグなど）と、それが既定の実行から外れる仕組みを書く。
-     - `run_one` は、その道具が実際に絞れる単位（名前・タグ・ファイル・行）で書く。名前で絞れなければ、そう書いて代わりの絞り方を書く。
-     - `selected` に、選ばれた件数の読み方と、0 件のときの出力（終了コードが 0 のままか）を書く。
-     Fill every acceptance and stack key from the project's scripts: the in-progress marker, a `run_one` the tool can actually do, and how zero selected looks.
-   - `commit_language`（`config.yaml`）: 既存のコミットの件名の言語。
-   - `commit_style`（`config.yaml`）: 既存の件名の多くが `<type>(<scope>): ` の形なら `conventional`、そうでなければ `history`。根拠に件名を 2〜3 件示す。
-   - `lenses`（`config.yaml`）: 使える観点を**すべて**下書きに並べ、プロジェクトを読んで、観点ごとに「入れる案／入れない案」と根拠（見つけたファイル）を書く。
-     | 観点 | 入れる案にする目安 |
+1. **Find the root** (`discipline.md` "Activation", step 1).
+2. **Check whether it already exists.** If `profile.md` or `config.yaml` exists, show its contents and ask the user whether to overwrite it. If there is no answer, stop.
+3. **Make a draft.** Start from the templates in the kit root's `templates/`, read the project, and fill in the values.
+   - `language`: the language of the conversation so far.
+   - `diff_base`: the default branch (`git symbolic-ref refs/remotes/origin/HEAD` or the like).
+   - `code`: the implementation file extensions that actually exist in the repository.
+   - `examples`: every language in the repository that has a language pack in the kit's `examples/`, as a list (e.g. `[rust, typescript]`; the packs are `typescript`, `rust`, `go`, `python`, `java`, `php`, `ruby`, `csharp`; Kotlin uses `java`). If there are none, `none`.
+   - `lenses.structure.catalog`: the project's refactoring conventions or catalog. Never invent one.
+     If none is found, leave it empty and say that the structure lens then works with only the generic items in the lens file.
+   - `lenses.structure.catalog_auto_loaded`: `true` if those conventions are set up to load automatically for a folder. If you cannot tell, `false`.
+   - `tdd.suites`: the test commands the project actually uses (README, task runner, package scripts and the like). Write only the forms for the whole suite and for a single test that you can write without trying them.
+     If you do not know `speed`, leave it out and say so (`tdd-cycle` decides it on the first full run; a standalone step treats it as `slow`).
+   - `tdd.tests`: where existing tests live, and test files that can serve as models to follow. For each kind, decide `surface` by what the model test calls
+     (`true` if it goes through an API, a screen, or an entry point for an outside integration; `false` if it calls code with no surface directly, such as a library with no entry point). If surface tests and direct tests are mixed in the same place, split them into separate kinds.
+   - `tdd.checks`, `tdd.known_failures`, `tdd.hooks`, `tdd.rules`: only what you can read from the project. If there is nothing, `none`. Never guess known failures.
+   - `tdd.acceptance`, `tdd.stack`: if there are acceptance tests (tests that drive the stack from outside to check it), fill in every key in the table in `tdd.md` "Project facts".
+     If there are none, `acceptance: none`. In particular, confirm the following by reading the scripts and settings that run them:
+     - In `format`, write the in-progress marker for a scenario (a tag or the like) and the mechanism that excludes it from the default run.
+     - Write `run_one` using a unit the tool can actually narrow to (name, tag, file, line). If it cannot narrow by name, say so and write the alternative way to narrow.
+     - In `selected`, write how to read the number selected, and what the output looks like when zero are selected (whether the exit code stays 0).
+   - `commit_language` (`config.yaml`): the language of the existing commit subjects.
+   - `commit_style` (`config.yaml`): `conventional` if most existing subjects have the form `<type>(<scope>): `, otherwise `history`. Show 2–3 subjects as evidence.
+   - `lenses` (`config.yaml`): list **every** available lens in the draft, read the project, and for each lens write a proposal to turn it on or off, with the evidence (the files you found).
+     | Lens | When to propose turning it on |
      |---|---|
-     | `structure` | 常に |
-     | `security` | 外から呼ばれる口がある（HTTP のルート・CLI の入力・Webhook・メッセージの受け口） |
-     | `concurrency` | 非同期の処理、DB への書き込み、ジョブ・定期実行、プロセス内のキャッシュがある |
-     | `isolation` | テナント（組織・利用者ごとのデータ）がある、またはテストが DB・ファイル・環境変数を共有している |
-     | `alerting` | 本番でユーザーが使っていて、エラーの追跡サービス（Sentry など）の初期化か、外から呼ばれる口がある |
-     | `logging` | 本番で動くサービスで、ログの口（ロガーの初期化、要求ごとの行を書く包み）がある |
-     | `datamodel` | リレーショナルなデータベースのスキーマ（マイグレーション、DDL、ORM のモデルの宣言）をこのリポジトリで変える |
-     | `acceptance` | `tdd.acceptance` が `none` でない（外側のシナリオを閉じるたびに新しい文脈を 1 つ起動する） |
-     `alerting` を入れる案なら、`profile.md` の `lenses.alerting.report` に、報告の口（送る関数、自動で送る包み・例外の処理）と、そこから人に通知が届くか（ログから通知が出るかも）を、見つけたファイルから書く。通知の設定がコードの外にあって確かめられなければ、そう書いてユーザーに聞く。
-     `logging` を入れる案なら、`profile.md` の `lenses.logging.logger` に、ログの口（関数、形式、自動で付く項目、要求ごとに出る行、残す期間）を、見つけたファイルから書く。
-     `lenses.logging.catalog` は、プロジェクトのログの一覧（何を残し、何を残さないかと理由）があればそのファイル。無ければ空のままにし、review の問いに答えるたびに一覧が育つことを伝える。推測で作らない。
-     `datamodel` を入れる案なら、`lenses.datamodel.catalog` に、プロジェクトのデータベースの規約（スキーマやマイグレーションの書き方の決まり）のファイルがあればそれを書く。無ければ空のままにする。推測で作らない。
-     観点を足すほど `review` の費用が増えることを、下書きに 1 行で書く。目安に当たらない観点も「入れない案」として理由つきで並べる（黙って落とさない）。
-     List every lens in the draft with a proposed on/off and the evidence; note that each lens adds review cost.
-   - `lints`（`config.yaml`）: キットの `lints/` にある lint を**すべて**下書きに並べ、「入れる案／入れない案」と根拠を書く。今あるのは `comments`
-     （コメントを足さない。新しく足した行だけを見るので、今あるコメントには触らない）。
-     - 入れる案の目安: プロジェクトの規約がコメントを控えるよう求めている、またはユーザーが望んでいる。見つからなければ「入れない案」。
-     - プロジェクトの lint の道具で同じ規則が書けるなら、そちらに足す案にする（キットの lint は入れない）。
-     - 言語: `code` の拡張子のうち、`lints/comments/` に規則があるもの（`typescript`・`tsx`・`javascript`・`rust`・`go`・`python`・`php`）。規則の無い言語には効かないと書く。
-     - 走らせる道具: `ast-grep` が入っていればそれ、無くて node があれば `npx -y -p @ast-grep/cli@0.51.3 ast-grep`（入れずに走らせる）。どちらも無ければ、入れ方を書いて「入れない案」にする。
-     - 残すコメント: 規則の既定は、説明用のコメント（`/**`・`///`、Go は宣言の直前のコメント）、道具への指示（lint の抑止、カバレッジの除外、型やビルドの指示など）、ライセンス、Given / When / Then。自動生成のファイルは見ない。プロジェクトの規約が違うものを求めていれば、案に書く。
-     List every kit lint with a proposed on/off and evidence; prefer the project's own linter when it can express the rule.
-   Fill values from the project itself; leave unknowns empty and say so — never invent a catalog, a command, or a known failure.
-4. **下書きを見せて、ユーザーの了承を得てから書く。** / Show the draft; write only after the user agrees.
-   `lints` を入れるなら、キットの `lints/new-lines.sh` と、使う言語の `lints/comments/<言語>.yml` を `.codence/lints/`（規則は `comments/` の下）に写し、
-   `.codence/lints/sgconfig.yml` に `ruleDirs: [comments]` と書き、`tdd.checks` に `AST_GREP="<道具>" bash .codence/lints/new-lines.sh <diff_base>` を足す。
-   コミットのフック（`--staged` を付ける）と CI に入れる行は、案として報告に書くだけにする（`.codence/` の外は変えない。個人用にしたなら、フックと CI からは使えないことも書く）。
-   Kit lints are copied under `.codence/lints/` and run from `tdd.checks`; hook and CI lines are proposed, not written.
-5. **個人用か共有かを聞く。**
-   - 個人用: `.git/info/exclude` に `/.codence/` を足す方法を**案内するだけ**（自分では足さない）。
-   - チームで共有: コミットしてよいと伝える（コミットはしない）。
-   Ask personal or shared; only explain how to exclude or commit — do neither.
-6. 書いたファイルと、空のままの項目を報告する。 / Report what was written and what is still empty.
+     | `structure` | Always |
+     | `security` | There is an entry point called from outside (HTTP routes, CLI input, webhooks, message receivers) |
+     | `concurrency` | There is asynchronous processing, DB writes, jobs or scheduled runs, or an in-process cache |
+     | `isolation` | There are tenants (data per organisation or per user), or tests share a DB, files, or environment variables |
+     | `alerting` | Users use it in production, and there is the initialisation of an error tracking service (Sentry or the like) or an entry point called from outside |
+     | `logging` | A service running in production with a logging entry point (logger initialisation, a wrapper that writes a line per request) |
+     | `datamodel` | This repository changes a relational database schema (migrations, DDL, ORM model declarations) |
+     | `acceptance` | `tdd.acceptance` is not `none` (it starts one fresh context each time an outer scenario closes) |
+     If you propose turning `alerting` on, write in `profile.md`'s `lenses.alerting.report`, from the files you found, the reporting entry point (the function that sends, the wrappers and exception handling that send automatically) and whether a notification reaches a person from there (including whether logs raise notifications). If the notification settings live outside the code and you cannot confirm them, say so and ask the user.
+     If you propose turning `logging` on, write in `profile.md`'s `lenses.logging.logger`, from the files you found, the logging entry point (the function, the format, the fields added automatically, the line written per request, how long logs are kept).
+     `lenses.logging.catalog` is the project's list of logs (what is kept and what is not, with reasons), if there is such a file. If not, leave it empty and say that the list grows each time a review question is answered. Never invent one.
+     If you propose turning `datamodel` on, write in `lenses.datamodel.catalog` the file of the project's database conventions (rules for writing schemas and migrations), if there is one. If not, leave it empty. Never invent one.
+     Write one line in the draft saying that each lens added increases the cost of `review`. List the lenses that meet none of the conditions too, as "off" proposals with reasons (never drop them silently).
+   - `lints` (`config.yaml`): list **every** lint in the kit's `lints/` in the draft, with a proposal to turn it on or off and the evidence. Today there is `comments`
+     (add no comments; it looks only at newly added lines, so it leaves existing comments alone).
+     - When to propose turning it on: the project's conventions ask to hold back on comments, or the user wants it. If you find neither, propose "off".
+     - If the project's lint tool can express the same rule, propose adding it there instead (do not install the kit's lint).
+     - Languages: the extensions in `code` that have a rule in `lints/comments/` (`typescript`, `tsx`, `javascript`, `rust`, `go`, `python`, `php`). Say that it has no effect on languages without a rule.
+     - Tool to run it: `ast-grep` if it is installed; if not and node is available, `npx -y -p @ast-grep/cli@0.51.3 ast-grep` (runs without installing). If neither, write how to install it and propose "off".
+     - Comments kept: by default the rules keep documentation comments (`/**`, `///`, and in Go the comment right before a declaration), directives to tools (lint suppressions, coverage exclusions, type or build directives and the like), licences, and Given / When / Then. Generated files are not checked. If the project's conventions ask for something different, write it in the proposal.
+   Never invent a catalog, a command, or a known failure.
+4. **Show the draft, and write only after the user agrees.**
+   If `lints` is turned on, copy the kit's `lints/new-lines.sh` and the `lints/comments/<language>.yml` for the languages in use into `.codence/lints/` (the rules under `comments/`),
+   write `ruleDirs: [comments]` in `.codence/lints/sgconfig.yml`, and add `AST_GREP="<tool>" bash .codence/lints/new-lines.sh <diff_base>` to `tdd.checks`.
+   Only propose, in the report, the lines for the commit hook (with `--staged`) and for CI (change nothing outside `.codence/`; if the setup is personal, also say that the hook and CI cannot use it).
+5. **Ask whether it is personal or shared.**
+   - Personal: **only explain** how to add `/.codence/` to `.git/info/exclude` (do not add it yourself).
+   - Shared with the team: say that it may be committed (do not commit).
+6. Report the files written and the items still empty.

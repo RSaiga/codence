@@ -1,27 +1,27 @@
-# TypeScript — security の見本 / Security examples
+# TypeScript — Security examples
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant nursery's ordering service. Not the project's requirements.
 
-## SEC-1 認可
+## SEC-1 Authorization
 ```ts
-// ❌ 受け取った ID の注文を、誰のものか確かめずに返す
+// ❌ Returns the order for the received ID without checking whose it is
 app.get('/orders/:id', async (req) => db.order.find(req.params.id))
-// ✅ 呼び出した人の注文の中から探す（無ければ 404。存在を漏らさない）
+// ✅ Look among the caller's own orders (404 if absent; do not reveal that it exists)
 app.get('/orders/:id', async (req) => db.order.findFirst({ where: { id: req.params.id, customerId: req.user.id } }) ?? notFound())
 ```
 
-## SEC-4 エラーで内部を漏らさない
+## SEC-4 No internals leaked through errors
 ```ts
-// ❌ 生のエラーをそのまま返す（SQL やスタックが出る）
+// ❌ Returns the raw error as is (SQL and the stack show)
 catch (e) { return Response.json({ error: String(e), stack: e.stack }, { status: 500 }) }
-// ✅ 中はログに、外には決まった文言だけ
-catch (e) { log.error('order failed', e); return Response.json({ error: '注文を受け付けられませんでした' }, { status: 500 }) }
+// ✅ Details go to the log; outside gets only a fixed message
+catch (e) { log.error('order failed', e); return Response.json({ error: 'We could not take your order' }, { status: 500 }) }
 ```
 
-## SEC-6 組み立ての注入
+## SEC-6 Injection through construction
 ```ts
-// ❌ 外からの値を SQL に連結する（`' OR '1'='1` で全件が返る）
+// ❌ Concatenates an outside value into SQL (`' OR '1'='1` returns every row)
 db.query(`SELECT * FROM seedlings WHERE name LIKE '%${q}%'`).all()
-// ✅ プレースホルダで渡す
+// ✅ Pass it through a placeholder
 db.query('SELECT * FROM seedlings WHERE name LIKE ?').all(`%${q}%`)
 ```

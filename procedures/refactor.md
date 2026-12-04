@@ -1,93 +1,82 @@
-# refactor — 緑のまま構造だけを直す / Restructure while green
+# refactor — Restructure while green
 
-振る舞いを変えない。テストの期待値を変えない。 / No behavior change; assertions untouched.
+Do not change behaviour. Do not change the tests' expected values.
 
-呼び出しの指定で、3 つの型に分かれる。 / The invocation picks one of three kinds.
+The invocation picks one of three kinds.
 
-| 指定 | 型 | いつ使うか |
+| Given | Kind | When to use |
 |---|---|---|
-| なし | type 1 — 散らかりを片づける | green の直後に、直近の差分の匂いを取る |
-| `type2` | type 2 — 変更を簡単にしてから、簡単な変更をする | green が「足すだけでは通せない」と止まったあと |
-| `outer` | 外側の棚卸し | 外側のシナリオが緑になった直後 |
+| Nothing | type 1 — tidy the mess | Right after green, to remove the smells from the latest diff |
+| `type2` | type 2 — make the change easy, then make the easy change | After green stopped with "It cannot be passed by adding alone" |
+| `outer` | Outer clean-up | Right after an outer scenario turns green |
 
-## 何のために整えるか / Why, how, what
+## Why, how, what
 
-- **WHY — 変更に備える。** Getting ready for change.
-- **HOW — 匂いを取り除く。** 基準は `lenses/structure.md` の項目と `profile.md` の `lenses.structure.catalog`。 / Remove code smells.
-- **WHAT — 設計が残る。** 設計の時間を別に取るのではなく、輪の中で少しずつ。リファクタは片づけであり、設計でもある。
-  Design emerges a little at a time inside the loop; refactoring is tidying and design at once.
+- **WHY — get ready for change.**
+- **HOW — remove smells.** The criteria are the items in `lenses/structure.md` and `profile.md`'s `lenses.structure.catalog`.
+- **WHAT — a design is left behind.** Not by setting aside separate time for design, but a little at a time inside the loop. Refactoring is tidying, and it is design too.
 
-## 設計原則 / Design principles
+## Design principles
 
-直すときは、**どの原則に向けて直すのか**を言う（報告に、直したものごとに書く）。原則は 3 つの群で、**変化に強い設計**（Dynamic Design）が疎結合と高凝集を束ねる。
-Say which principle each change moves toward.
+When you change something, say **which principle you are moving it toward** (write it in the report, for each thing changed). The principles fall into three groups, and **design that holds up under change** (Dynamic Design) ties low coupling and high cohesion together.
 
-- **疎結合 / Low coupling**
-- **高凝集 / High cohesion**
-- **モデリング / Modeling**
+- **Low coupling**
+- **High cohesion**
+- **Modeling**
 
-| 手 / Move | 原則 | どこから来るか |
+| Move | Principle | Where it comes from |
 |---|---|---|
-| 重複をなくす (No duplicate) | 疎結合・高凝集 | HOW（匂いを取る） |
-| 尋ねるな、命じよ (Tell, Don't Ask) | 高凝集 | HOW |
-| 型で表す (Typing) | 高凝集・モデリング | HOW |
-| 意図を示す — 命名 (Show your intent) | モデリング | HOW |
-| そのまま対応づける (Direct Mapping) | モデリング | WHAT（設計） |
-| 変化を守る (Protected Variation) | 疎結合 | type 2 |
-| SOLID? — Perhaps not | 疎結合 | — |
+| No duplicate | Low coupling, high cohesion | HOW (removing smells) |
+| Tell, Don't Ask | High cohesion | HOW |
+| Typing | High cohesion, modeling | HOW |
+| Show your intent — naming | Modeling | HOW |
+| Direct Mapping | Modeling | WHAT (design) |
+| Protected Variation | Low coupling | type 2 |
+| SOLID? — Perhaps not | Low coupling | — |
 
-- **Direct Mapping** — ドメインとコードを対応づける。ただし、ドメインモデルは着想のためのもので、そのまま置き換えるためのものではない。
-  Domain model is for inspiration, not for transformation.
-- **Protected Variation** — 継ぎ目は、変更が**実際に来た場所**に置く。予測した場所には置かない。
-  Put the seam where the change actually arrives, not where you predict it.
-- **SOLID? — Perhaps not** — 疎結合の本当の物差しは結合度と凝集度。SOLID はその一つの形にすぎず、開放閉鎖の原則は推測の拡張点を招きやすい。
-  来るかもしれない変更のための抽象やインターフェースは作らない。 / The real measures are coupling and cohesion; no speculative extension points.
+- **Direct Mapping** — Map the domain to the code. But the domain model is for inspiration; do not carry it over as it is.
+- **Protected Variation** — Put the seam where the change **actually arrived**. Never where you predict it.
+- **SOLID? — Perhaps not** — The real measures of low coupling are coupling and cohesion. SOLID is only one form of them, and the open-closed principle tends to invite speculative extension points.
+  Never build abstractions or interfaces for changes that might come.
 
-## type 1 — 散らかりを片づける / Tidy the mess green just left
+## type 1 — Tidy the mess green just left
 
-1. **緑であることを確かめる。** 直前の green の結果がまだ有効なら、それを使う。緑でなければ止まる。
-2. **直近の変更を読み、直す価値のある構造の問題を挙げる。** 基準は `lenses/structure.md` の項目と `profile.md` の `lenses.structure.catalog`
-   （`lenses/structure.md` の判定の心得に従う。`config.yaml` の `lenses` に `structure` が無ければ使わない）と、`tdd.rules` の規約。
-   プロジェクトの規約に反している箇所を先に直す。基準がどちらも無ければ、そう伝えて何もしない。
-   テストのコードも対象（準備の重複をまとめる、名前を直す）。ただし、何をどの値で確かめるか（アサーション、期待値、本数）は変えない。
-   **直すものが無ければ、無いと言って何もしない。** リファクタをひねり出さない。
-   Name the structural problems from the catalog and the project's rules. Nothing to fix → say so and change nothing.
-3. **バグを見つけたら直さない。** 報告し、落ちるテストを書く red からやり直すことを伝える。
-4. **1 つずつ直し、そのたびにその手が触った範囲のテストを走らせる。**
-5. **アサーションか期待値を変えないと緑にならないなら、それは設計の変更。** 止まって報告する。
-   期待値は変えずに、テストの呼び出し（関数の名前・引数・import）を直さないと緑にならないなら、そのテストは内部の形に縛られている。
-   呼び出しは直してよいが、そのテストを名指しで、面の入口から確かめる形に寄せる候補として報告に挙げる（寄せるかはユーザーが決める）。
-   当たるかは、消した・名前や引数を変えた関数をテストが呼んでいるかで分かる（走らせて確かめなくてよい）。呼び出しは、ファイルごとに 1 回の編集でまとめて直す。
-   A test that needs its calls (names, arguments, imports) edited to stay green is pinned to internals: edit the calls, and report it by name as a candidate to move to a surface.
-6. **段階の最後に、green と同じ範囲で緑を確かめる。**
-7. **止まる。** 報告し、次の段階を伝える（直したものがあればコミット、未着手が残っていれば red、無ければ完了）。
+1. **Confirm it is green.** If the result of the preceding green is still valid, use it. If it is not green, stop.
+2. **Read the latest change and list the structural problems worth fixing.** The criteria are the items in `lenses/structure.md` and `profile.md`'s `lenses.structure.catalog`
+   (follow `lenses/structure.md` "How to judge"; if `structure` is not in `config.yaml`'s `lenses`, do not use them), and the conventions in `tdd.rules`.
+   Fix places that break the project's conventions first. If neither set of criteria exists, say so and do nothing.
+   Test code is in scope too (merge duplicated setup, fix names). But never change what is checked with which values (assertions, expected values, the number of tests).
+   **If there is nothing to fix, say there is nothing and do nothing.** Never squeeze out a refactoring.
+3. **If you find a bug, do not fix it.** Report it, and say to start again from red, writing a failing test.
+4. **Fix one thing at a time, and each time run the tests for the area that move touched.**
+5. **If it cannot be green without changing an assertion or an expected value, that is a design change.** Stop and report.
+   If it cannot be green without changing a test's calls (function names, arguments, imports), while the expected values stay the same, that test is tied to the internal shape.
+   You may fix the calls, but name that test in the report as a candidate to move toward checking from a surface's entry point (the user decides whether to move it).
+   You can tell whether this applies by whether the test calls a function you deleted or whose name or arguments you changed (no need to run it to find out). Fix the calls in one edit per file.
+6. **At the end of the step, confirm green over the same scope as green.**
+7. **Stop.** Report, and name the next step (commit if anything was changed; red if unstarted items remain; otherwise done).
 
-## type 2 — 変更を簡単にしてから、簡単な変更をする / Make the change easy, then make the easy change（`type2`）
+## type 2 — Make the change easy, then make the easy change (`type2`)
 
-green が「足すだけでは通せない」と止まったあとに使う。 / Use after green stopped because it cannot pass by adding alone.
+Use after green stopped because it cannot pass by adding alone.
 
-1. **落ちている新しいテストを取り消す。** 取り消すのは、まだコミットしていない、green が通せなかったテスト 1 本の追加分だけ。ほかの変更には触らない。
-   そのテスト 1 本の分だけを消し、ファイル・名前・中身を報告に残す（あとで同じ中身をそのまま戻す。考え直して書き直さない）。
-   stash や checkout は使わない（許可を求められて止まることがある）。取り消す 1 本が特定できない（複数ある、コミット済み）なら止まる。
-   Undo only the single uncommitted failing test green could not pass, keeping its file, name and body to put back verbatim later; don't use stash or checkout.
-2. **緑に戻ったことを確かめる。** 戻らなければ止まる。
-3. **直すのは「取り消したテストを通しやすくする構造」だけ。** green が報告した「変更を難しくしているもの」から始める。
-   継ぎ目は、そのテストが実際に求めている場所に置き、それより先回りしない（Protected Variation）。直し方は type 1 の 3〜6 と同じ。
-   Restructure only as far as that test needs; put the seam where it asks, no further.
-4. **止まる。** 報告し、構造の変更は `refactor` の 1 コミットにすること（構造のファイルだけを add する）、次は取り消したテストをそのまま戻し、落ちるのを見てから green に進むことを伝える。
-   リストの項目は `[~]` のまま。 / Stop; the restructure is one `refactor` commit of the structural files only; then put the test back verbatim, watch it fail, and go to green. The item stays `[~]`.
+1. **Undo the new failing test.** Undo only the addition of the one uncommitted test that green could not pass. Touch no other change.
+   Delete only that one test, and keep its file, name and body in the report (later you put the same body back exactly; never rethink or rewrite it).
+   Do not use stash or checkout (they may stop to ask for permission). If you cannot pin down the one test to undo (there are several, or it is committed), stop.
+2. **Confirm it is back to green.** If it is not, stop.
+3. **Change only "the structure that makes the undone test easier to pass".** Start from what green reported as "what makes the change hard".
+   Put the seam where that test actually asks for it, and go no further ahead (Protected Variation). Fix things the same way as type 1, steps 3–6.
+4. **Stop.** Report, and say that the structural change is one `refactor` commit (add only the structural files), and that next you put the undone test back exactly as it was, watch it fail, and then go to green.
+   The list item stays `[~]`.
 
-## 外側の棚卸し / Outer inventory（`outer`）
+## Outer clean-up (`outer`)
 
-外側のシナリオが緑になった直後に、そのシナリオの内側で書いたテストを見直す。
-1. **残す:** 面のテスト（`tdd.tests` の `surface: true` の種類）と、面を持たないコードのテスト（`surface: false` の種類）。
-2. **消してよい:** 内部の構造を固定しているだけで、外側のシナリオか境界のテストが同じことを守っているテスト。
-   消すものごとに、**同じことを守っているテストの名前**を報告に書く。迷ったら残す。
-3. 消したら速いスイートを全体で走らせ、緑を確かめる。消すものが無ければ何もしない。
-4. 消したテストは、振る舞いの変更と分けて `test` の 1 コミットにする（`commit.md`）。
-Keep surface tests and tests of code with no surface; delete only tests that pin internals already guarded elsewhere,
-naming the guard for each. When in doubt, keep it.
+Right after an outer scenario turns green, review the tests written inside that scenario.
+1. **Keep:** surface tests (the kinds with `surface: true` in `tdd.tests`) and tests of code with no surface (the kinds with `surface: false`).
+2. **May delete:** tests that only pin the internal structure, where the outer scenario or a boundary test guards the same thing.
+   For each one you delete, write **the name of the test that guards the same thing** in the report. When in doubt, keep it.
+3. After deleting, run the fast suite in full and confirm green. If there is nothing to delete, do nothing.
+4. Make the deleted tests one `test` commit, separate from behaviour changes (`commit.md`).
 
-**しないこと / Never:** テストの追加・削除・期待値の変更、機能の追加、「ついで」の周りの修正、まとめて直して最後に 1 回だけ走らせること。
-例外は、type 2 での未コミットの新しいテスト 1 本の取り消しと、外側の棚卸しでの削除だけ。
-The only exceptions are type 2 undoing the single uncommitted new test and the outer inventory.
+**Never:** add or delete tests or change expected values, add features, fix surrounding things "while you are at it", or fix everything at once and run the tests only once at the end.
+The only exceptions are undoing the one uncommitted new test in type 2, and the deletions in the outer clean-up.

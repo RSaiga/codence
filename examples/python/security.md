@@ -1,37 +1,37 @@
-# Python — security の見本 / Security examples（bench では未検証 / not yet validated by the bench）
+# Python — Security examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
 
-## SEC-1 認可
+## SEC-1 Authorization
 ```python
-# ❌ 受け取った ID の注文を、誰のものか確かめずに返す
+# ❌ Returns the order with the received ID without checking whose it is
 @app.get("/orders/{order_id}")
 def get_order(order_id: int, db: Session = Depends(get_db)):
     return db.get(Order, order_id)
-# ✅ 呼び出した人の注文の中から探す（無ければ 404。存在を漏らさない）
+# ✅ Look it up among the caller's own orders (404 if absent; do not leak that it exists)
 @app.get("/orders/{order_id}")
 def get_order(order_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     order = db.scalar(select(Order).where(Order.id == order_id, Order.customer_id == user.id))
     if order is None:
-        raise HTTPException(status_code=404, detail="注文が見つかりません")
+        raise HTTPException(status_code=404, detail="Order not found")
     return order
 ```
 
-## SEC-4 エラーで内部を漏らさない
+## SEC-4 No internals leaked through errors
 ```python
-# ❌ 例外の文字列とトレースバックを応答に入れる
+# ❌ Puts the exception's string and traceback into the response
 except Exception as e:
     return JSONResponse({"error": str(e), "trace": traceback.format_exc()}, status_code=500)
-# ✅ 中はログに、外には決まった文言だけ
+# ✅ Details go to the log; outside gets only a fixed message
 except Exception:
     logger.exception("order failed")
-    return JSONResponse({"error": "注文を受け付けられませんでした"}, status_code=500)
+    return JSONResponse({"error": "We could not accept your order"}, status_code=500)
 ```
 
-## SEC-6 組み立ての注入
+## SEC-6 Injection through construction
 ```python
-# ❌ f-string で SQL を組み立てる（`' OR '1'='1` で全件が返る）
+# ❌ Builds SQL with an f-string (`' OR '1'='1` returns every row)
 cur.execute(f"SELECT * FROM seedlings WHERE name LIKE '%{q}%'")
-# ✅ パラメータで渡す
+# ✅ Pass it as a parameter
 cur.execute("SELECT * FROM seedlings WHERE name LIKE %s", (f"%{q}%",))
 ```

@@ -1,37 +1,37 @@
-# PHP — alerting の見本 / Alerting examples（bench では未検証 / not yet validated by the bench）
+# PHP — Alerting examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
-Laravel の `report()` は例外の処理（Sentry など）へ送る。手がかりをつけて送る例は `\Sentry\withScope` を使う。プロジェクトの報告の口（`lenses.alerting.report`）があればそれを使う。 / `report()` and `\Sentry` stand in for the project's own reporting path.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
+Laravel's `report()` sends to the exception handling (Sentry or similar). The example that sends with context uses `\Sentry\withScope`. If the project has its own reporting path (`lenses.alerting.report`), use that.
 
-## ALR-1 握りつぶし
+## ALR-1 Swallowed error
 ```php
-// ❌ 失敗を空の一覧にする（ユーザーには「配達できる日がありません」と出て、報告は出ない）
+// ❌ Turns the failure into an empty list (the user sees "No delivery dates available", and no report goes out)
 try { $slots = $this->slots->forShop($shopId); } catch (\Throwable) { $slots = collect(); }
-// ✅ 捕まえずに投げる（例外の処理が報告し、ユーザーにはエラーが出る）
+// ✅ Do not catch; let it throw (the exception handling reports it, and the user sees an error)
 $slots = $this->slots->forShop($shopId);
 ```
 
-## ALR-2 報告の口を通らないエラーの応答
+## ALR-2 An error response that bypasses the reporting path
 ```php
-// ❌ 捕まえて 500 を返すだけ（捕まえたので、例外の処理の報告にも届かない）
-catch (\Throwable $e) { Log::error('order failed', ['e' => $e]); return response()->json(['error' => '注文を受け付けられませんでした'], 500); }
-// ✅ 応答を返す前に報告の口へ送る
-catch (\Throwable $e) { report($e); return response()->json(['error' => '注文を受け付けられませんでした'], 500); }
+// ❌ Catches and only returns 500 (because it caught the exception, the exception handling's report never sees it)
+catch (\Throwable $e) { Log::error('order failed', ['e' => $e]); return response()->json(['error' => 'We could not accept your order'], 500); }
+// ✅ Send it to the reporting path before returning the response
+catch (\Throwable $e) { report($e); return response()->json(['error' => 'We could not accept your order'], 500); }
 ```
 
-## ALR-3 誰も見ていない処理の失敗
+## ALR-3 Failures in processing nobody watches
 ```php
-// ❌ キューのジョブが再試行を使い切ったときに、ログに残すだけ
+// ❌ When a queued job uses up its retries, it only leaves a log line
 public function failed(\Throwable $e): void { Log::warning('ready mails failed', ['e' => $e]); }
-// ✅ 使い切った失敗をジョブの名前つきで送る
+// ✅ Send the used-up failure with the job's name
 public function failed(\Throwable $e): void { \Sentry\withScope(function (Scope $scope) use ($e) { $scope->setTag('job', 'ready-mails'); \Sentry\captureException($e); }); }
 ```
 
-## ALR-7 運営が同時に知る業務の失敗
+## ALR-7 Business failures operators learn of at the same time
 ```php
-// ❌ 返金の失敗をユーザーに伝えるだけ（運営は問い合わせで知る）
-catch (PaymentException $e) { return response()->json(['error' => '返金できませんでした。時間をおいてお試しください'], 502); }
-// ✅ ユーザーに伝えるのと同時に、誰の・どの操作か・理由をつけて運営の口へ送る
+// ❌ Only tells the user the refund failed (the operators learn of it from a support inquiry)
+catch (PaymentException $e) { return response()->json(['error' => 'We could not refund your order. Please try again later'], 502); }
+// ✅ At the same time as telling the user, send it to the operators' path with whose it is, which operation, and the reason
 catch (PaymentException $e) {
     \Sentry\withScope(function (Scope $scope) use ($e, $shopId, $customerId, $orderId) {
         $scope->setLevel(Severity::warning());
@@ -39,6 +39,6 @@ catch (PaymentException $e) {
         $scope->setExtra('reason', $e->getCode());
         \Sentry\captureException($e);
     });
-    return response()->json(['error' => '返金できませんでした。時間をおいてお試しください'], 502);
+    return response()->json(['error' => 'We could not refund your order. Please try again later'], 502);
 }
 ```

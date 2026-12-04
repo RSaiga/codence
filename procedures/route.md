@@ -1,79 +1,70 @@
-# route — 依頼を入口に振り分ける / Route a request to an entry
+# route — Route a request to an entry
 
-`go` の入口が、`discipline.md` のあとに読む。依頼を言い直し、依頼と今の状態から既存の入口を 1 つ選び、その手順を todo に写してから実行する。
-この手順は規律を足さない。選んだ入口の手順と規律を、そのまま使う。
-Restate the request, pick one existing entry from the request and the state, copy its steps to a todo, then run it. Adds no rules of its own.
+The `go` entry reads this after `discipline.md`. Restate the request, pick one existing entry from the request and the current state, copy its steps to a todo, then run it.
+This procedure adds no discipline of its own. Use the chosen entry's procedure and discipline as they are.
 
-## 1. 状態を見る / Look at the state
+## 1. Look at the state
 
-最初の往復で、プロジェクトの現在のディレクトリで次をまとめて実行する（`discipline.md` の「まとめて行う」）:
+In the first turn, run the following together in the project's current directory (`discipline.md` "Batch independent reads and commands into one turn"):
 `git rev-parse --show-toplevel; git branch --show-current; git status --short; ls .codence/lists; cat .codence/profile.md .codence/config.yaml`
 
-`discipline.md` の「動く条件」のうち、`profile.md` か `config.yaml` が無いときだけは止まらず、3 で `init` に振り分ける。ほかの条件は、そのとおり止まる。
-A missing profile or config routes to `init` instead of stopping; every other activation condition still stops.
+Of the conditions in `discipline.md` "Activation", only a missing `profile.md` or `config.yaml` does not stop you; route it to `init` in 3. Every other condition stops you as written.
 
-## 2. 言い直す / Restate
+## 2. Restate
 
-最初の報告の先頭に、次の 3 行を `profile.md` の `language` で書く。確認は待たない（違っていれば、ユーザーが止める）。
-- 目的: 誰が何をできるようになるか、または何を知りたいか
-- 問題: いま何が足りないか、何がおかしいか
-- 期待する変化: 終わったとき、何が観察できれば完了か
+At the top of the first report, write the following three lines in `profile.md`'s `language`. Do not wait for confirmation (if they are wrong, the user stops you).
+- Goal: who becomes able to do what, or what they want to know
+- Problem: what is missing now, or what is wrong
+- Expected change: what, when observed, means the work is done
 
-依頼から読めない行は「不明」と書き、推測で埋めない。目的と期待する変化がどちらも不明なら、聞いて止まる。
-Write goal, problem and expected change before anything else; never wait for confirmation. Unknown is written as unknown, never guessed; if both goal and expected change are unknown, ask and stop.
+Write "unknown" for a line the request does not tell you; never fill it in by guessing. If both the goal and the expected change are unknown, ask and stop.
 
-## 3. 振り分ける / Route
+## 3. Route
 
-上から順に見て、最初に当たった行の入口を選ぶ。リストは `.codence/lists/<ブランチ>.md`（ブランチ名の `/` は `-`）。
+Check the rows from the top and choose the entry of the first row that matches. The list is `.codence/lists/<branch>.md` (a `/` in the branch name becomes `-`).
 
-| 条件 | 入口 |
+| Condition | Entry |
 |---|---|
-| `profile.md` か `config.yaml` が無い | `init`（依頼は設定のあとに持ち越すと伝える） |
-| キットや設定を新しくする依頼（最新にする、設定を今の版に合わせる） | `update` |
-| 振り返り・記録の依頼（何が起きたかを残す、対策が効いたか確かめる） | `retro` |
-| レビューの依頼（作業中の差分・ブランチ・コミットの範囲・PR の URL・ファイルを見てほしい） | `review` |
-| 振る舞いを変えない整理の依頼（リファクタ、重複を減らす、名前や置き場所を直す） | `refactor` |
-| TDD の段階を 1 つだけ名指しする依頼（落ちるテストを 1 本だけ書く、コミットする など） | その段階の入口（`tdd-red`・`tdd-green`・`tdd-refactor`・`tdd-accept`・`tdd-commit`） |
-| このブランチのリストがあり、依頼がその続き（続けて、リストの項目を指す、新しい振る舞いを言わない） | `tdd-cycle` |
-| 振る舞いを足す・変える・直す依頼（リストが無い、またはリストに無い振る舞い） | `tdd-plan`（今あるリストの扱いは `plan.md` の 1 が聞く） |
+| `profile.md` or `config.yaml` is missing | `init` (say that the request is carried over until after setup) |
+| A request to bring the kit or settings up to date (update to the latest, align the settings with the current version) | `update` |
+| A request for a retrospective or a record (keep a record of what happened, check whether a countermeasure worked) | `retro` |
+| A request for a review (look at the working change, a branch, a commit range, a PR URL, or files) | `review` |
+| A request to tidy up without changing behaviour (refactor, reduce duplication, fix names or where things live) | `refactor` |
+| A request that names exactly one TDD stage (write just one failing test, commit, and so on) | that stage's entry (`tdd-red`, `tdd-green`, `tdd-refactor`, `tdd-accept`, `tdd-commit`) |
+| This branch has a list and the request continues it (continue, points at a list item, names no new behaviour) | `tdd-cycle` |
+| A request to add, change or fix behaviour (there is no list, or the behaviour is not on the list) | `tdd-plan` (`plan.md` 1 asks what to do with an existing list) |
 
-- 2 つの行に当たりそうで、どちらを選ぶかで手順が大きく変わるときは、候補 2 つと違いを 1 行ずつ示して聞き、止まる。
-- 2 の 3 行のあとに `入口: <入口> — <当たった条件>` の 1 行を書く。
-First matching row wins. If two rows fit and the procedures differ a lot, show both in one line each, ask, and stop. Then write `Entry: <entry> — <the row that matched>`.
+- If two rows seem to match and the choice changes the procedure a lot, show the two candidates and the difference in one line each, ask, and stop.
+- After the three lines of 2, write one line: `Entry: <entry> — <the condition met>`.
 
-## 4. todo に写す / Copy the steps to a todo
+## 4. Copy the steps to a todo
 
-選んだ入口が実行する手順の見出し（`plan.md` なら 1〜7、`cycle.md` なら「始める前」から「報告」まで）を、todo の道具に 1 行ずつ写す
-（作業の一覧を持つ道具。無ければ報告の箇条書き）。
+Copy the headings of the steps the chosen entry runs (for `plan.md`, 1 to 7; for `cycle.md`, from "Before the loop" to "Report") to the todo tool, one line each
+(a tool that holds a list of work items; if there is none, a bulleted list in the report).
 
-- 写すのは見出しの粒度まで。手順の中の細かい項目は写さない。
-- 今回は要らない手順も消さず、`skip: <理由>` と書く（例: `skip: 単層のリストで外側が無い`）。理由の無い skip はしない。
-- 全部の行を 1 回の往復で作る。手順を終えたら、その行を更新する。
-- **todo の操作だけのために往復しない。** 作成も更新も、次の作業（読む・書く・走らせる）の呼び出しと同じ往復で送る。往復のたびに文脈を読み直すので、todo だけの往復は費用になる。
-Copy the entry's step headings, not their contents, all in one turn. A step that does not apply stays, marked `skip: <reason>`; never skip without a reason.
-Update a line when its step ends — never in a turn of its own: send todo calls alongside the next real call.
+- Copy only down to the level of the headings. Do not copy the detailed items inside a step.
+- Do not delete steps that are not needed this time; write `skip: <reason>` (e.g. `skip: single-layer list, no outer loop`). Never skip without a reason.
+- Create every line in one turn. When a step ends, update its line.
+- **Never spend a turn on todo operations alone.** Send both creating and updating in the same turn as the call for the next piece of work (reading, writing, running). Every turn re-reads the context, so a todo-only turn is a cost.
 
-## 5. 実行する / Run
+## 5. Run
 
-選んだ入口が読むものを、下の表から**1 回の往復でまとめて**読む（`discipline.md` と 1 の設定は読み直さない）。そのあと、その入口が呼ばれたときと同じに
-最後の列の手順を実行する。依頼の文は、その入口に続く文字列として扱う（`--second` があれば `procedures/second-opinion.md` も読む）。
-表に無い入口（TDD の段階を 1 つだけ）は、`skills/<入口>/SKILL.md` を読んで従う。
-Read everything the chosen entry reads, from the table, in one turn, then run its procedure as if it had been invoked with the request as its argument.
-An entry not in the table (a single TDD stage): read `skills/<entry>/SKILL.md` and follow it.
+Read everything the chosen entry reads, from the table below, **together in one turn** (do not re-read `discipline.md` or the settings from 1). Then run
+the procedure in the last column, just as if that entry had been invoked. Treat the request's text as the string that follows the entry (if there is `--second`, read `procedures/second-opinion.md` too).
+For an entry not in the table (a single TDD stage), read `skills/<entry>/SKILL.md` and follow it.
 
-| 入口 | 読む手順 | あわせて読むもの | 実行する手順 |
+| Entry | Procedures to read | Also read | Procedure to run |
 |---|---|---|---|
-| `tdd-plan` | `procedures/tdd.md`、`procedures/plan.md` | リスト（無くてよい）、`tdd.rules` の規約 | `procedures/plan.md` |
-| `tdd-cycle` | `procedures/tdd.md`、`procedures/cycle.md`、`procedures/accept.md`、`procedures/red.md`、`procedures/green.md`、`procedures/refactor.md`、`procedures/commit.md`、`lenses/structure.md` | リスト、`tdd.rules` の規約、`lenses.structure.catalog` | `procedures/cycle.md` |
-| `review` | `procedures/review.md`（対象の指定があれば `procedures/review-more.md` も） | なし | `procedures/review.md` |
-| `refactor` | `procedures/review.md`、`procedures/review-more.md`、`procedures/refactor-only.md`、`procedures/refactor.md`、`procedures/commit.md`、`lenses/structure.md` | `lenses.structure.catalog`、`tdd.rules` の規約 | `procedures/refactor-only.md` |
-| `retro` | `procedures/retro.md` | なし | `procedures/retro.md` |
-| `init` | `procedures/init.md` | なし | `procedures/init.md` |
-| `update` | `procedures/update.md` | なし | `procedures/update.md` |
+| `tdd-plan` | `procedures/tdd.md`, `procedures/plan.md` | the list (may be absent), the rules in `tdd.rules` | `procedures/plan.md` |
+| `tdd-cycle` | `procedures/tdd.md`, `procedures/cycle.md`, `procedures/accept.md`, `procedures/red.md`, `procedures/green.md`, `procedures/refactor.md`, `procedures/commit.md`, `lenses/structure.md` | the list, the rules in `tdd.rules`, `lenses.structure.catalog` | `procedures/cycle.md` |
+| `review` | `procedures/review.md` (and `procedures/review-more.md` if a target is given) | nothing | `procedures/review.md` |
+| `refactor` | `procedures/review.md`, `procedures/review-more.md`, `procedures/refactor-only.md`, `procedures/refactor.md`, `procedures/commit.md`, `lenses/structure.md` | `lenses.structure.catalog`, the rules in `tdd.rules` | `procedures/refactor-only.md` |
+| `retro` | `procedures/retro.md` | nothing | `procedures/retro.md` |
+| `init` | `procedures/init.md` | nothing | `procedures/init.md` |
+| `update` | `procedures/update.md` | nothing | `procedures/update.md` |
 
-**`tdd-plan` を選んだときの続き:** リストを書いたら、止まらずに `tdd-cycle` に進む。
-依頼が「計画だけ」「書いたら止まって」と言うとき、または `plan.md` が止まったとき（下書きを先に見せるよう頼まれた、今あるリストの扱いを聞いた）は進まない。
-After `tdd-plan`, once the list is written, go on to `tdd-cycle`. Stop instead if the request says to plan only, or `plan.md` stopped.
+**After choosing `tdd-plan`:** once the list is written, go on to `tdd-cycle` without stopping.
+Do not go on when the request says "plan only" or "stop after writing it", or when `plan.md` stopped (you were asked to show the draft first, or you asked what to do with an existing list).
 
-**しないこと / Never:** 選んだ入口の手順を省く・書き換えること、入口を 2 つ以上並べて回すこと（上の `tdd-plan` の続きは例外）、
-依頼に無い作業を足すこと、言い直しで推測を事実として書くこと。
+**Never:** skip or rewrite steps of the chosen entry's procedure; run two or more entries in a row (the `tdd-plan` continuation above is the exception);
+add work the request did not ask for; write a guess as a fact in the restatement.

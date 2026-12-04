@@ -1,14 +1,14 @@
-## 目的 / Purpose
+## Purpose
 
-<!-- 何をなぜ変えるか。関係する Issue があれば Closes #番号 -->
+<!-- What changes and why. If an issue is related, write Closes #number. English or Japanese is fine. -->
 
-## 変わるもの / What changes
+## What changes
 
-<!-- 手順・観点・入口・bench のどれが、どう変わるか -->
+<!-- Which of the procedures, lenses, entries or bench changes, and how -->
 
-## 確かめたこと / Evidence
+## Evidence
 
-- [ ] `bench/tests/*.sh` が通る
-- [ ] 振る舞いを変えるなら bench の結果（課題・回数・合否・費用）。測っていなければ、そう書く
-- [ ] 版を上げた（手順・観点・入口を変えたとき）
-- [ ] 本文にツールの名前・ローカルのパス・実在の名前が無い
+- [ ] `bench/tests/*.sh` pass
+- [ ] If behaviour changes: bench results (tasks, runs, pass/fail, cost). If unmeasured, say so
+- [ ] Version bumped (when procedures, lenses or entries change)
+- [ ] No tool names, local paths or real names in the bodies

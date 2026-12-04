@@ -32,9 +32,9 @@ A finding from `review` looks like this (an example):
 
 ```
 ### [SEC-1 authorization] — src/orders/refund.ts:42  (confidence: high)
-- What is wrong: the refund handler loads the order by id without checking it belongs to the caller's shop.
+- Problem: the refund handler loads the order by id without checking it belongs to the caller's shop.
 - Breaking input: shop A posts orderId of shop B's order → B's order is refunded.
-- Remedy: load the order with both id and the caller's shopId; return not found otherwise.
+- Proposed fix: load the order with both id and the caller's shopId; return not found otherwise.
 
 ## LENS FINDINGS 1
 ```
@@ -168,7 +168,7 @@ mods/         the progress band and pane (Claude Code hooks module)
 ```
 
 Procedures and lenses stay tool-neutral; tool differences live only in one line of each entry, the per-tool manifests, and `agents/`.
-The procedures and lenses are written in Japanese with an English summary after each paragraph; the agent reports in the language set in `profile.md`.
+The procedures and lenses are written in English (a Japanese translation for readers is in `ja/`); the agent reports in the language set in `profile.md`. The fixed labels of lists and reports (`## Acceptance`, `Changed:`, `(confidence: high)`) stay in English in every language; the progress panel follows the profile's language (Japanese or English).
 
 ## bench
 

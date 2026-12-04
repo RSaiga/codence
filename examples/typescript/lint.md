@@ -1,49 +1,47 @@
-# TypeScript / JavaScript — lint の見本 / Lint examples
+# TypeScript / JavaScript — Lint examples
 
-繰り返した直しを、lint の設定だけで止めるときの書き方。`cycle.md`「lint にできる候補」が、候補があるときだけ読む。
-How to stop a repeated fix with lint configuration alone; read only when `cycle.md` has a lint candidate.
+How to write it when you stop a repeated fix with lint configuration alone. `cycle.md` "Lint candidates" reads this only when there is a candidate.
 
-**道具を決める:** 根元に `eslint.config.*`（flat config）があれば ESLint、`.eslintrc*` なら旧形式の ESLint、`biome.json(c)` なら Biome。
-版で書き方が違う。lockfile の版を見て、書き方に自信が無ければそう書く。 / Check the installed version; say so when unsure.
+**Pick the tool:** if the root has `eslint.config.*` (flat config), ESLint; if `.eslintrc*`, ESLint in the old format; if `biome.json(c)`, Biome.
+The syntax differs by version. Check the version in the lockfile, and if you are not confident about the syntax, say so.
 
-## ESLint — 設定だけで書ける禁止 / Built-in bans
+## ESLint — Bans you can write with configuration alone
 
-| ルール | 止めるもの |
+| Rule | What it stops |
 |---|---|
-| `no-restricted-syntax` | 構文の形（AST のセレクタ）。特定の呼び出し・`new`・書き方 |
-| `no-restricted-imports` | モジュールの import（名前・パターン） |
-| `no-restricted-properties` | `object.property` の参照（`process.env` など） |
-| `no-restricted-globals` | グローバルの名前 |
+| `no-restricted-syntax` | A shape of syntax (an AST selector): a specific call, `new`, or way of writing |
+| `no-restricted-imports` | Importing a module (by name or pattern) |
+| `no-restricted-properties` | References to `object.property` (such as `process.env`) |
+| `no-restricted-globals` | Global names |
 
 ```js
-// eslint.config.js — 時刻は src/clock.ts の today() から取る
+// eslint.config.js — take the time from today() in src/clock.ts
 export default [
   {
     rules: {
       'no-restricted-syntax': ['error', {
         selector: "NewExpression[callee.name='Date']",
-        message: '今日の日付は src/clock.ts の today() から取る',
+        message: "Take today's date from today() in src/clock.ts",
       }],
       'no-restricted-imports': ['error', {
-        paths: [{ name: 'moment', message: 'date-fns を使う' }],
-        patterns: [{ group: ['**/server/**'], message: '画面から server のコードを import しない' }],
+        paths: [{ name: 'moment', message: 'Use date-fns' }],
+        patterns: [{ group: ['**/server/**'], message: 'Do not import server code from the UI' }],
       }],
     },
   },
-  // 置き換え先そのものは除く / Exempt the replacement itself
+  // Exempt the replacement itself
   { files: ['src/clock.ts'], rules: { 'no-restricted-syntax': 'off' } },
 ]
 ```
 
-- 同じルールを後ろの設定で書くと、前の選択肢は**置き換わる**（足されない）。プロジェクトにすでに `no-restricted-syntax` があれば、その配列に足す形で書く。
-  A later entry for the same rule replaces its options; append to an existing list instead.
+- When a later config entry names the same rule, the earlier options are **replaced** (not added to). If the project already has `no-restricted-syntax`, write yours as additions to that array.
 
 ## Biome
 
 ```json
 { "linter": { "rules": { "style": {
-  "noRestrictedImports": { "level": "error", "options": { "paths": { "moment": "date-fns を使う" } } },
-  "noRestrictedGlobals": { "level": "error", "options": { "deniedGlobals": { "$": "DOM の API を使う" } } }
+  "noRestrictedImports": { "level": "error", "options": { "paths": { "moment": "Use date-fns" } } },
+  "noRestrictedGlobals": { "level": "error", "options": { "deniedGlobals": { "$": "Use the DOM APIs" } } }
 } } } }
 ```
-Biome は任意の構文の形を禁止できない。呼び出しの形を止めたいなら、設定だけでは書けないと書く。 / Biome cannot ban arbitrary syntax.
+Biome cannot ban arbitrary shapes of syntax. If you want to stop a shape of call, say that it cannot be written with configuration alone.

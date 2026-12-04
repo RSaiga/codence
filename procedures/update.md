@@ -1,31 +1,24 @@
-# update — キットを最新にし、設定を合わせる / Update the kit and the settings
+# update — Update the kit and the settings
 
-書いてよいのは `<根元>/.codence/` の中だけ（`init.md` と同じ）。すでに決めてある値は変えない。
-Write only inside `<root>/.codence/`, and never change a value already chosen.
+You may write only inside `<root>/.codence/` (as in `init.md`). Never change a value already decided.
 
-1. **根元を決める**（`discipline.md` の「動く条件」の 1）。
-2. **キットを最新にする。** 根元の `README.md` の「Update」に、道具ごとの更新のコマンドと、読み込み直しのしかたがある。
-   - 根元の `.claude-plugin/plugin.json` の `version`（走っている版）と、公開されている最新の版
-     （`https://raw.githubusercontent.com/RSaiga/codence/main/.claude-plugin/plugin.json` の `version`）を比べる。取れなければ、そう書く。
-   - その節の道具のうち、このマシンにコマンドがあるもの（`command -v <コマンド>`）をすべて挙げ、それぞれの更新のコマンドをまとめて示し、ユーザーの了承を得て実行する。
-     走っている道具が最新でも、ほかの道具は古いことがあるので、版を比べた結果にかかわらず全部示す。最新の道具では何も変わらない。了承が無ければ走らせずに 3 へ。
-   - 走っている版が最新より古かったなら、ここで止まる。走っている手順は古い版のままなので、その節の読み込み直しのあとで update をもう一度呼ぶよう伝える。
-     ほかの道具は、次のセッションから新しい版になると伝える。走っている版が最新なら 3 へ。
-   Offer the update commands from "Update" in README.md for every tool installed on this machine, whatever the running version, and run them with consent.
-   If the running kit was behind, stop: the running procedure is still the old one; ask for a reload and another update. Otherwise go on.
-3. **設定があるか確かめる。** `profile.md` も `config.yaml` も無ければ、`init` を案内して止まる。片方だけなら、無いほうは `init.md` の 3 で下書きする。
-   With no settings, point to `init` and stop.
-4. **雛形と比べて、案を作る。** 根元の `templates/profile.md`（front matter）と `templates/config.yaml` を、`.codence/` のファイルとキーで比べる。
-   - **雛形にあってファイルに無いキー:** `init.md` の 3 の決め方で、プロジェクトを読んで値の案を作る（推測で作らない。分からなければ空のまま）。
-     動き方を選ぶキー（`on_doubt`・`router` など）は雛形の値にする。それが今の動きと同じ既定の値なので、何も変わらない。
-   - **選べるものが増えたキー:** `lenses` と `lints` で、雛形の注記やキットにあって、まだ選んでいないもの（新しい観点など）は、
-     `init.md` の 3 の目安で「入れる案／入れない案」と根拠を書く。足すのはユーザーが選んだものだけ。
-   - **ファイルにあって雛形に無いキー:** 消えたか名前が変わったものとして一覧にする。移し先が雛形の注記から分かれば案に書く。黙って消さない。
-   - **形が変わった値**（雛形は一覧なのに 1 つの値など）: 雛形の形に直す案にする。中身は変えない。
-   - **キットから写したファイル:** `lints` を入れていれば、`.codence/lints/` の写しをキットの `lints/` と比べ、違えば写し直す案にする。
-   - 残すもの: すでにある値、コメント、`profile.md` の front matter のあとの本文。注記のコメントは雛形の新しいものに替えてよい。
-   Draft missing keys as init would; behaviour switches take the template's value (today's default). Newly offered lenses and lints are proposals with evidence. Unknown keys are listed, never dropped silently. Keep every chosen value and the notes.
-5. **差分を見せ、了承を得てから書く。** 了承のあとで `lints` を新しく入れるなら、`init.md` の 4 のとおり写す。案に何も無ければ、そう伝えて終える。
-   Show the diff; write only after the user agrees.
-6. **報告する。** 道具ごとのキットの版（更新のコマンドの出力から）、足したキーと値、空のままのキー、ユーザーが決めること（選ばなかった観点・消えたキー）。
-   Report the version, what was added, what is still empty, and what the user still decides.
+1. **Find the root** (`discipline.md` "Activation" 1).
+2. **Bring the kit up to date.** "Update" in the root's `README.md` has each tool's update command and how to reload.
+   - Compare the `version` in the root's `.claude-plugin/plugin.json` (the running version) with the latest published version
+     (the `version` in `https://raw.githubusercontent.com/RSaiga/codence/main/.claude-plugin/plugin.json`). If you cannot get it, say so.
+   - List every tool in that section whose command exists on this machine (`command -v <command>`), show the update command for each together, and run them with the user's consent.
+     Even if the running tool is up to date, other tools may be old, so show them all whatever the version comparison says. Nothing changes for a tool that is up to date. Without consent, do not run them; go to 3.
+   - If the running version was older than the latest, stop here. The running procedure is still the old version, so tell the user to reload as that section says and then call update again.
+     Tell them the other tools will be on the new version from the next session. If the running version is the latest, go to 3.
+3. **Check that the settings exist.** If neither `profile.md` nor `config.yaml` exists, point to `init` and stop. If only one exists, draft the missing one as `init.md` 3 says.
+4. **Compare with the templates and draft a proposal.** Compare the root's `templates/profile.md` (front matter) and `templates/config.yaml` with the files in `.codence/`, key by key.
+   - **Keys in the template but not in the file:** draft a value by reading the project, the way `init.md` 3 decides it (never by guessing; if you cannot tell, leave it empty).
+     Keys that choose how things behave (`on_doubt`, `router` and so on) take the template's value. That is the default, the same as today's behaviour, so nothing changes.
+   - **Keys with more choices than before:** in `lenses` and `lints`, for what the template's notes or the kit offer that has not been chosen yet (a new lens and the like),
+     write a proposal to add it or not, with the evidence, by `init.md` 3's guidelines. Add only what the user chooses.
+   - **Keys in the file but not in the template:** list them as removed or renamed. If the template's notes show where they moved, write that in the proposal. Never drop them silently.
+   - **Values whose shape changed** (the template has a list but the file has a single value, and the like): propose putting them in the template's shape. Do not change the contents.
+   - **Files copied from the kit:** if `lints` are installed, compare the copies in `.codence/lints/` with the kit's `lints/`, and if they differ, propose copying them again.
+   - What to keep: existing values, comments, and the text after `profile.md`'s front matter. Note comments may be replaced with the template's new ones.
+5. **Show the diff and write only after the user agrees.** If `lints` are newly installed after the agreement, copy them as `init.md` 4 says. If the proposal is empty, say so and finish.
+6. **Report:** the kit's version per tool (from the update commands' output), the keys and values added, the keys still empty, and what the user decides (lenses not chosen, removed keys).

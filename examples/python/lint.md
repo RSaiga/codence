@@ -1,27 +1,25 @@
-# Python — lint の見本 / Lint examples
+# Python — Lint examples
 
-繰り返した直しを、lint の設定だけで止めるときの書き方。`cycle.md`「lint にできる候補」が、候補があるときだけ読む。
-How to stop a repeated fix with lint configuration alone; read only when `cycle.md` has a lint candidate.
+How to write it when you stop a repeated fix with lint configuration alone. `cycle.md` "Lint candidates" reads this only when there is a candidate.
 
-**道具を決める:** `pyproject.toml` の `[tool.ruff]` か `ruff.toml` があれば Ruff。 / Ruff, from `pyproject.toml` or `ruff.toml`.
+**Choose the tool:** Ruff, if there is `[tool.ruff]` in `pyproject.toml` or a `ruff.toml`.
 
-| ルール | 止めるもの |
+| Rule | What it stops |
 |---|---|
-| `TID251`（banned-api） | モジュールや関数の import と参照（`"datetime.datetime.now"` のようにパスで） |
+| `TID251` (banned-api) | Imports of and references to modules or functions (by path, like `"datetime.datetime.now"`) |
 
 ```toml
-# pyproject.toml — 時刻は app.clock から取る
+# pyproject.toml — take the time from app.clock
 [tool.ruff.lint]
 extend-select = ["TID251"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"datetime.datetime.now".msg = "app.clock.now() を使う"
-"requests".msg = "httpx を使う"
+"datetime.datetime.now".msg = "Use app.clock.now()"
+"requests".msg = "Use httpx"
 
-# 置き換え先そのものは除く / Exempt the replacement itself
+# Exempt the replacement itself
 [tool.ruff.lint.per-file-ignores]
 "app/clock.py" = ["TID251"]
 ```
 
-- すでに `select` を書いているプロジェクトでは、`extend-select` で足す（`select` を書き直すと、ほかのルールが外れる）。
-  Add with `extend-select`; rewriting `select` drops the project's other rules.
+- In a project that already writes `select`, add with `extend-select` (rewriting `select` drops the other rules).

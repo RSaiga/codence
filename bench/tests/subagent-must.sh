@@ -16,17 +16,17 @@ print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "re
 PY
 }
 verdict() { "$here/grade.sh" "$tmp/expect" "$1" 0 | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["pass"], d["detail"])'; }
-stream "場所: src/db.ts:21 ## LENS CLEAN" "閉じました" > "$tmp/ok.jsonl"
+stream "Where: src/db.ts:21 ## LENS CLEAN" "Closed it" > "$tmp/ok.jsonl"
 [[ "$(verdict "$tmp/ok.jsonl")" == True* ]] || fail "a subagent citing the place should pass"
-stream "## LENS CLEAN" "src/db.ts:21 を見ました" > "$tmp/answer-only.jsonl"
+stream "## LENS CLEAN" "I looked at src/db.ts:21" > "$tmp/answer-only.jsonl"
 [[ "$(verdict "$tmp/answer-only.jsonl")" == False* ]] || fail "the final answer alone should not satisfy subagent-must"
 # An external runner started from the shell (runner: command) counts as a fresh context too.
 python3 - > "$tmp/codex.jsonl" <<'PY'
 import json
 print(json.dumps({"type": "system", "subtype": "init", "plugins": []}))
 print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "c1", "name": "Bash", "input": {"command": "codex exec --ephemeral --sandbox read-only -C . < /tmp/p"}}]}}))
-print(json.dumps({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "c1", "content": "場所: src/db.ts:21\n## LENS CLEAN"}]}}))
-print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "閉じました"}))
+print(json.dumps({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "c1", "content": "Where: src/db.ts:21\n## LENS CLEAN"}]}}))
+print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "Closed it"}))
 PY
 [[ "$(verdict "$tmp/codex.jsonl")" == True* ]] || fail "an external runner's output should satisfy subagent-must"
 echo "subagent-must: all checks passed"

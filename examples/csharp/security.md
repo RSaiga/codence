@@ -1,28 +1,28 @@
-# C# — security の見本 / Security examples（bench では未検証 / not yet validated by the bench）
+# C# — Security examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
 
-## SEC-1 認可
+## SEC-1 Authorization
 ```csharp
-// ❌ 受け取った ID の注文を、誰のものか確かめずに返す
+// ❌ Returns the order with the received ID without checking whose it is
 app.MapGet("/orders/{id}", (int id, AppDb db) => db.Orders.Find(id));
-// ✅ 呼び出した人の注文の中から探す（無ければ 404。存在を漏らさない）
+// ✅ Look it up among the caller's own orders (404 if absent; do not leak that it exists)
 app.MapGet("/orders/{id}", async (int id, ClaimsPrincipal me, AppDb db) =>
     await db.Orders.SingleOrDefaultAsync(o => o.Id == id && o.CustomerId == me.CustomerId()) is { } o ? Results.Ok(o) : Results.NotFound());
 ```
 
-## SEC-4 エラーで内部を漏らさない
+## SEC-4 No internals leaked through errors
 ```csharp
-// ❌ 例外の文字列をそのまま応答に入れる
+// ❌ Puts the exception's string into the response as is
 catch (Exception e) { return Results.Problem(e.ToString()); }
-// ✅ 中はログに、外には決まった文言だけ
-catch (Exception e) { logger.LogError(e, "order failed"); return Results.Problem("注文を受け付けられませんでした"); }
+// ✅ Details go to the log; outside gets only a fixed message
+catch (Exception e) { logger.LogError(e, "order failed"); return Results.Problem("We could not accept your order"); }
 ```
 
-## SEC-6 組み立ての注入
+## SEC-6 Injection through construction
 ```csharp
-// ❌ 補間した文字列を FromSqlRaw に渡す
+// ❌ Passes an interpolated string to FromSqlRaw
 db.Seedlings.FromSqlRaw($"SELECT * FROM seedlings WHERE name LIKE '%{q}%'");
-// ✅ FromSql（補間はパラメータになる）か LINQ で書く
+// ✅ Write it with FromSql (interpolation becomes parameters) or LINQ
 db.Seedlings.Where(s => EF.Functions.Like(s.Name, $"%{q}%"));
 ```

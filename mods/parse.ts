@@ -3,7 +3,7 @@ import type { Group, Progress } from '../types'
 const ITEM = /^\s*- \[([ x~])\]\s*(?:\[[^\]]*\]\s*)?(.*)$/
 const SCENARIO = /^###\s+\[([ x~])\]\s*(.*)$/
 const SECTION = /^##\s+(.*)$/
-const PARKED = /保留 D\d+/
+const PARKED = /(?:parked|保留) D\d+/
 const DECISION = /^## (D\d+ .*)$/
 
 const short = (text = '') => (text.split(' — ')[0] ?? '').trim()

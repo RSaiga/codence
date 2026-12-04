@@ -1,158 +1,133 @@
-# tdd — TDD の共通の規律 / Shared TDD discipline
+# tdd — Shared TDD discipline
 
-TDD の入口（`tdd-plan`、`tdd-cycle`、`tdd-accept`、`tdd-red`、`tdd-green`、`tdd-refactor`、`tdd-commit`）が、`discipline.md` のあとに読む。
-リストを作るのは `plan.md`、外側の段階は `accept.md`、内側の段階は `red.md`・`green.md`・`refactor.md`・`commit.md`、通しの流れは `cycle.md` にある。
-Every TDD entry reads this after `discipline.md`. Stage procedures live in their own files.
+The TDD entries (`tdd-plan`, `tdd-cycle`, `tdd-accept`, `tdd-red`, `tdd-green`, `tdd-refactor`, `tdd-commit`) read this after `discipline.md`.
+`plan.md` builds the list; the outer stage is in `accept.md`; the inner stages are in `red.md`, `green.md`, `refactor.md` and `commit.md`; the end-to-end flow is in `cycle.md`.
 
-単層と二重ループ（受け入れテストを外側に置く）の両方を扱う。段階ごとの入口でも、通しの `tdd-cycle` でも回せる。
-Handles both the single layer and the double loop, stage by stage or end to end with `tdd-cycle`.
+Both the single layer and the double loop (acceptance tests outside) are handled, stage by stage through each entry or end to end with `tdd-cycle`.
 
-**二重ループ:** 外側は受け入れシナリオ 1 本、内側はそれを緑にするための項目。シナリオごとに、外側を書いて振る舞いで落とす（accept）→
-内側を red → green → refactor で 1 件ずつ → 内側が尽きたら外側を走らせる（accept）。外側の失敗が、次に足りない振る舞いを 1 つ示す。
-新しい機能の最初のシナリオは**最初の通り道**（`[skeleton]`）: 外側の 1 本だけで、全部の層を最も薄くつなぐ。内側のテストは書かない。
+**Double loop:** the outer loop is one acceptance scenario; the inner loop is the items that make it green. Per scenario: write the outer test and watch it fail on behaviour (accept) →
+run the inner items one at a time through red → green → refactor → when the inner items run out, run the outer test (accept). Each outer failure points at the next missing behaviour.
+The first scenario of a new feature is the **first path through** (`[skeleton]`): just the one outer test, wiring every layer as thinly as possible. Write no inner tests for it.
 
-## 絶対の規則 / Hard rules
+## Hard rules
 
-1. **呼ばれた段階だけを行う。** 次の段階を「ついでに」やらない（`tdd-cycle` は段階の境界だけを越える。中身の規律は緩めない）。
-   Do only the stage you were called for. `tdd-cycle` crosses stage boundaries, nothing else.
-2. **テストを消さない・飛ばさない・期待値を緩めない。** 落ちているテストは情報である。例外は、リストの `[change]`・`[remove]` の項目だけ
-   （依頼か仕様に出典のある仕様の変更を出典に、red で既存のテストを書き換える・消す）。
-   Never delete, skip, or weaken a test. Only `[change]` / `[remove]` items, backed by a spec change sourced in the request or spec, may, in RED.
-   ほかの例外は、外側が緑になった直後の**外側の棚卸し**と、type 2 での**未コミットの新しいテスト 1 本の取り消し**（どちらも `refactor.md`）。
-3. **その段階に要るファイルだけを触る。** / Touch only what the stage needs.
-4. **段階の最後に、実際にテストを走らせて、生の結果を報告する。** 「通るはず」で終えない。走らせる範囲は下の「どこまで走らせるか」。
-   End every stage with a real test run and its actual output.
-5. **期待値を発明しない。** アサーションの値は、(1) 置き換え元・参照の実装の実際の振る舞いと既存のテスト、(2) 仕様・スキーマ・文書、
-   (3) ユーザーの明示の指示（書かれたリストを含む）の順に取り、どこから取ったかを報告に書く。どれからも取れなければ、聞いて止まる。
-   Every expected value has a source, in that order; name it. If none gives the value, ask and stop.
-6. **迷ったら止まる。** 回しきることは目的ではない。 / When in doubt, stop.
-7. **失敗の原因を推測しない。** 意図しない失敗（赤のはずが別の理由で落ちた、緑のはずが落ちた、外側が赤のまま）は、直し方を考える前に、失敗が残した記録を見る。
-   テストの出力の全文、`tdd.stack` の `failure_artifacts` と出力が示す記録（画面の画像・DOM の写し・trace）、ブラウザで動くテストならコンソールのエラー。
-   画像と文字の記録を先に見る（動画は直接は読めない）。見たファイルと、そこで見えたことを報告の「記録」に書いてから、コードを読んで直し方を決める。
-   **記録を開かずに、推測で直して走らせ直さない。** 記録が無い・開けないならそう書き、出力から原因が決まらなければ止まる。
-   On an unintended failure, open what the failure left behind (full output, failure artifacts — screenshots, DOM snapshots, traces — and browser console) before touching code,
-   and name what you saw. Never guess, edit and rerun. If nothing can be opened and the output does not settle the cause, stop.
+1. **Do only the stage you were called for.** Never do the next stage "while you're at it" (`tdd-cycle` crosses stage boundaries only; it never loosens what happens inside a stage).
+2. **Never delete, skip, or weaken a test.** A failing test is information. The only exceptions are `[change]` and `[remove]` items on the list
+   (rewriting or deleting an existing test in red, on the strength of a spec change sourced in the request or the spec).
+   The other exceptions are the **outer clean-up** right after the outer test goes green, and in type 2 **withdrawing one new uncommitted test** (both in `refactor.md`).
+3. **Touch only the files the stage needs.**
+4. **End every stage by actually running the tests and reporting the raw result.** Never finish on "it should pass". How much to run is under "How much to run" below.
+5. **Never invent an expected value.** Take every assertion's value, in this order, from (1) the actual behaviour of the implementation being replaced or referenced and the existing tests,
+   (2) the spec, schema or documents, (3) the user's explicit instruction (including a written list), and say in the report where it came from. If none gives it, ask and stop.
+6. **When in doubt, stop.** Getting through the list is not the goal.
+7. **Never guess why something failed.** On an unintended failure (a red that failed for another reason, a green that failed, an outer test still red), look at what the failure left behind before thinking about a fix:
+   the full test output, the records `tdd.stack`'s `failure_artifacts` and the output point to (screenshots, DOM snapshots, traces), and the console errors for tests that run in a browser.
+   Look at images and text records first (video cannot be read directly). Write the files you opened and what you saw there under "Records" in the report, then read the code and decide the fix.
+   **Never edit on a guess and rerun without opening the records.** If there are none or they cannot be opened, say so; if the output does not settle the cause, stop.
 
-## テストの書き方 / How tests are written
+## How tests are written
 
-テストを書くとき（red、accept）は、お手本や隣のテストより先に、次を守る。プロジェクトの規約が別のことを決めていれば、規約に従う。
-When writing tests (red, accept), these come before the example and the neighbours; the project's rules win where they say otherwise.
+When writing tests (red, accept), follow these before the example and the neighbouring tests. Where the project's rules decide otherwise, follow the rules.
 
-1. **外から観察できることを、面の入口から確かめる。** 面は、外から見える応答や表示を確かめる境界（API の応答、画面、外への連携の口など）で、
-   `tdd.tests` の `surface: true` の種類がそれにあたる。テストは、変える関数を直接呼ばずに、面の入口から実際の経路を通して確かめる。
-   内部の構造をなぞるテスト（内部の関数をテストのためだけの引数で呼ぶ、内部の部品を差し替える）は書かない。
-   整形や計算の関数、エラーの文言、端の入力の変種も、面の入口から確かめる（変種ごとにテストを分けてよい）。時刻や外のサービスのような面の外の依存は、面のテストの中で差し替えてよい。
-   **面の入口から作れない入力や分岐は、直接のテストで埋めない。** 実際には届かない分岐の疑いとして、場所と理由を報告に書く（消すかどうかはユーザーが決める）。
-   関数を直接確かめるのは、面を持たないもの（入口の無いライブラリなど。`surface: false` の種類）だけ。
-   `surface` が書かれていなければ、種類の名前・置き場所・お手本が何を呼んでいるかで決め、決めたことを報告に書く。
-   Test what an outsider observes, through a surface's entry point (`surface: true`), never by calling the code under change directly
-   or mirroring internals — formatting, calculations, error text and edge variants included. An input or branch no entry point can produce
-   is not filled with a direct test: report it as possibly unreachable. Only code with no surface at all (`surface: false`) is tested directly.
-2. **長さの境界は、多バイトの文字でも確かめる。** 文字数の上限のテストには、日本語や絵文字の入力も入れる。ASCII だけでは、文字数・バイト数・コード単位の数の違いが出ない。
-   Test length limits with multibyte input too (Japanese, emoji); ASCII alone cannot tell characters, bytes and code units apart.
-3. **固定の時間だけ待たない。** 待つなら、条件（表示された、応答が来た、ファイルができた）を待つ。
-   Wait for a condition, never for a fixed time.
+1. **Test what an outsider can observe, through a surface's entry point.** A surface is a boundary where an outside response or display is checked (an API response, a screen, an outgoing integration, and so on);
+   the kinds in `tdd.tests` with `surface: true` are surfaces. A test does not call the function being changed directly; it goes through the real path from a surface's entry point.
+   Never write tests that mirror the internal structure (calling an internal function with test-only arguments, swapping internal parts).
+   Formatting and calculation functions, error text and edge variants of the input are also checked from a surface's entry point (one test per variant is fine). Dependencies outside the surface, such as the clock or an external service, may be substituted inside the surface test.
+   **Never fill an input or branch that no entry point can produce with a direct test.** Report its place and why, as a branch that may be unreachable (the user decides whether to remove it).
+   Only code with no surface (a library with no entry point, the kinds with `surface: false`) is tested by calling the function directly.
+   If `surface` is not written, decide from the kind's name, its location and what its example calls, and say what you decided in the report.
+2. **Test length limits with multibyte characters too.** Include Japanese or emoji in tests of a character limit. ASCII alone cannot tell characters, bytes and code units apart.
+3. **Never wait for a fixed time.** If you must wait, wait for a condition (it is shown, the response arrived, the file exists).
 
-## プロジェクトの情報 / Project facts
+## Project facts
 
-プロジェクト固有のことは、`profile.md` の `tdd` から読む。ここに書いていないことを推測で補わない。
-Project-specific facts come from the profile's `tdd` block; never guess what it doesn't say.
+Project-specific facts come from the profile's `tdd` block. Never fill in by guessing what is not written there.
 
-| 項目 | 中身 |
+| Key | Contents |
 |---|---|
-| `tdd.suites` | スイートごとに `name`、全体を走らせるコマンド `all`、1 本に絞るコマンド `one`（`<path>` と `<name>` を置き換える）、`speed`（`fast` / `slow`。無ければ `tdd-cycle` が最初の全体の実行で決め、単独の段では `slow` として扱う） |
-| `tdd.checks` | テストとは別に、緑の確認で走らせるもの（型の確認など）。無ければ `none` |
-| `tdd.tests` | テストの置き場所と、倣うお手本のファイル（種類ごと）。`surface` は、その種類が面の入口から確かめるもの（`true`）か、面を持たないコードを直接確かめるもの（`false`）か |
-| `tdd.known_failures` | 最初から落ちていて構わないテスト（スイート・テストの名前・条件）。**ここに名前のあるものだけ**を除く。無ければ `none` |
-| `tdd.hooks` | コミットのフックがすること（lint・整形・整形したファイルのステージのし直しなど）。無ければ `none` |
-| `tdd.rules` | 着手の前に一度だけ読む、プロジェクトの規約。自動で読み込まれるものは書かない |
-| `tdd.acceptance` | 受け入れテストの `format`・`path`・`example`、進行中のタグを含めて 1 本だけ走らせる `run_one`（`<name>` を置き換える）、タグを外したあとの既定の実行 `run_default`、選ばれた件数の読み方 `selected`。持たないプロジェクトは `none` |
-| `tdd.stack` | 受け入れテストが要るスタックの `up`（準備ができたかの確かめ方と待つ上限を含む）・`status`・`down`・`restart_when`（どの変更で何を再起動するか）・`migrate`・`reset`（テスト用のデータを空にする方法と確かめ方）・`owner`（自分が起動したものの見分け方）・`failure_artifacts`（失敗の記録の場所）。スタックが要らなければ `none` |
+| `tdd.suites` | per suite: `name`, the command to run all of it `all`, the command to run one test `one` (replace `<path>` and `<name>`), and `speed` (`fast` / `slow`; if absent, `tdd-cycle` decides on its first full run, and a single stage treats it as `slow`) |
+| `tdd.checks` | what runs besides the tests when confirming green (type checks and the like). `none` if there are none |
+| `tdd.tests` | where tests live and the example file to follow, per kind. `surface` says whether the kind checks through a surface's entry point (`true`) or tests code with no surface directly (`false`) |
+| `tdd.known_failures` | tests allowed to fail from the start (suite, test name, condition). Exclude **only the ones named here**. `none` if there are none |
+| `tdd.hooks` | what the commit hooks do (lint, formatting, re-staging formatted files, and so on). `none` if nothing |
+| `tdd.rules` | project rules to read once before starting. Leave out what is loaded automatically |
+| `tdd.acceptance` | the acceptance tests' `format`, `path` and `example`; `run_one`, which runs one scenario including the in-progress tag (replace `<name>`); `run_default`, the default run after the tag is removed; and `selected`, how to read how many were selected. `none` for a project without them |
+| `tdd.stack` | for the stack acceptance tests need: `up` (including how to tell it is ready and how long to wait), `status`, `down`, `restart_when` (which change restarts what), `migrate`, `reset` (how to empty the test data and how to check it), `owner` (how to tell what you started), `failure_artifacts` (where failure records go). `none` if no stack is needed |
 
-## テストのリスト / The test list
+## The test list
 
-- **置き場:** `<根元>/.codence/lists/<ブランチ>.md`（ブランチ名の `/` は `-` にする）。worktree では、その worktree の根元。
-  ツールの設定ディレクトリやプラグインの置き場には書かない。
-  Lives at `<root>/.codence/lists/<branch>.md`; never under a tool's config folder.
-- **ブランチを持たない（detached）ときや、そのブランチのリストが無いときは、止まって伝える。** 別のブランチのリストを使わない。
-- **リストを書けないとき**（権限が無い、書き込みが失敗した）は、**止まって報告する。** 状態を残せないまま進めない。
-  If the list cannot be written, stop and report — never carry on without the state.
-- **コミットに入れない。** ステージするのは、作業で触ったファイルを名指しで。
-- **形式:**
+- **Where:** `<root>/.codence/lists/<branch>.md` (a `/` in the branch name becomes `-`). In a worktree, that worktree's root.
+  Never write it under a tool's settings folder or a plugin's folder.
+- **With no branch (detached) or no list for this branch, stop and say so.** Never use another branch's list.
+- **If the list cannot be written** (no permission, the write failed), **stop and report.** Never go on without being able to keep the state.
+- **Never commit it.** Stage only the files the work touched, by name.
+- **Format:**
   ```
-  # <対象>
-  モード / Mode: 単層
-  出典 / Source: <期待値の出典>
-  完了条件 / Done when: <振る舞いに [ ] が無い、どのスイートが緑か>
+  # <target>
+  Mode: single layer
+  Source: <where the expected values come from>
+  Done when: <no [ ] left under Behaviors; which suites are green>
 
-  ## 振る舞い / Behaviors
-  - [ ] [<印>] <どこで>: <振る舞いを 1 文> — 出典: <どこから取るか>
+  ## Behaviors
+  - [ ] [<mark>] <where>: <the behaviour in one sentence> — source: <where it is taken from>
 
-  ## 今回やらない / Out of scope
-  - <項目> — 理由: <なぜ>
+  ## Out of scope
+  - <item> — reason: <why>
   ```
-- **印:** `[ ]` 未着手、`[~]` 着手中（red が付ける）、`[x]` 緑（green が付ける）。種類は ZOMBIES の頭文字（`[O/B]` など）か、
-  既存のテストを書き換える `[change]`、廃止する振る舞いのテストを消す `[remove]`、今の動きを固定する `[pin]`（下の「テストの無いコードを変えるとき」）、
-  観点の読み直しが足す `[fix]`（`final-review.md`）。
-- **二重ループのリスト**は `## 受け入れシナリオ` の下にシナリオ（`### [ ] A<n> <名前>`）を並べ、その下に内側の項目を置く（形式は `plan.md`）。
-  シナリオの印: `[ ]` 未着手、`[~]` 進行中のタグを付けて書き、振る舞いで落ちるのを見た、`[x]` 緑になってタグを外した。**進行中の `[~]` のシナリオは常に 1 本だけ。**
-  内側の項目は、進行中のシナリオの下から取る。
-- **項目を勝手に足さない。** 新しく要る振る舞いに気づいたら、報告して、足すかどうかはユーザーが決める。例外は 2 つ:
-  リストのシナリオの外側の失敗が示す、足りない振る舞いを 1 件、そのシナリオの内側に足す（`accept.md`。出典は「シナリオ A<n> の失敗」）。
-  もう 1 つ、リストが尽きたあとの観点の読み直しが、振る舞いの間違いを示す指摘を 1 件ずつ `[fix]` として足す（`final-review.md`）。
-  Never add items yourself — except the one inner item `accept.md` derives from a listed scenario's outer failure, and the `[fix]` items `final-review.md` adds from lens findings.
+- **Marks:** `[ ]` not started, `[~]` in progress (red sets it), `[x]` green (green sets it). The kind is a ZOMBIES initial (`[O/B]` and so on),
+  or `[change]` to rewrite an existing test, `[remove]` to delete the test of a behaviour being retired, `[pin]` to pin today's behaviour ("Changing untested code" below),
+  or `[fix]`, added by the lens re-read (`final-review.md`).
+- **A double-loop list** puts scenarios (`### [ ] A<n> <name>`) under `## Acceptance`, with their inner items beneath them (format in `plan.md`).
+  Scenario marks: `[ ]` not started, `[~]` written with the in-progress tag and seen failing on behaviour, `[x]` green with the tag removed. **There is always only one `[~]` scenario in progress.**
+  Inner items are taken from under the scenario in progress.
+- **Never add items yourself.** When you notice a behaviour that is needed, report it; the user decides whether to add it. Two exceptions:
+  one missing behaviour shown by a listed scenario's outer failure is added inside that scenario (`accept.md`; its source is "failure of scenario A<n>");
+  and the lens re-read after the list runs out adds one `[fix]` per finding that shows a wrong behaviour (`final-review.md`).
 
-## テストの無いコードを変えるとき / Changing untested code
+## Changing untested code
 
-- 変更する関数を守るテストが無ければ、変更の項目より先に `[pin]` の項目を置き、その関数の今の動きを、関数を通る面の入口から固定する
-  （「テストの書き方」の 1）。入口から届かない分岐は固定せず、届かない分岐の疑いとして報告に書く。面を持たない関数だけ、関数を直接呼んで固定する。
-  期待値は対象を実際に動かした出力から写す（絶対の規則 5 の (1)）。最初から緑でよい。
-- おかしな動きを見つけても直さずに固定し、報告する。直すかどうかは、ユーザーが別の項目として決める。
-- 入口からも依存の差し替えでも観察できないときは、依存の切り方を提案して止まる。テストを走らせる仕組みが無いときも、作らずに止まる。
-If no test guards the function you are changing, pin its behaviour today through the surface that reaches it (`[pin]`, expected values copied
-from actual output, green from the start) before any change item; report a branch no entry point reaches instead of pinning it, and call the function directly only when it has no surface. Pin odd behaviour as is and report it; never fix it.
-If it cannot be observed from an entry point or by substituting a dependency, propose how to cut the dependency and stop;
-with no way to run tests, stop without building one.
+- If no test guards the function you are changing, put `[pin]` items before any change item and pin the function's current behaviour through the surface entry point that reaches it
+  ("How tests are written" 1). Do not pin a branch the entry point cannot reach; report it as possibly unreachable. Only a function with no surface is pinned by calling it directly.
+  Copy the expected values from the actual output of running it (hard rule 5 (1)). Green from the start is fine.
+- If you find odd behaviour, pin it as it is and report it; do not fix it. Whether to fix it is a separate item the user decides on.
+- If it cannot be observed from an entry point or by substituting a dependency, propose how to cut the dependency and stop. If there is no way to run tests, stop without building one.
 
-## どこまで走らせるか / How much to run
+## How much to run
 
-| 段階 | 範囲 |
+| Stage | Scope |
 |---|---|
-| accept | 外側のシナリオ 1 本だけ（`run_one`）。閉じるときは、タグを外してから既定の実行（`run_default`） |
-| red | 書いたテスト 1 本だけ（`one`） |
-| green | ① そのテスト → ② `fast` のスイートは全体（`all`）と `tdd.checks` → ③ `slow` のスイートは触ったパスだけ |
-| refactor | 1 手ごとに、その手が触った範囲。段階の最後に green の②③ |
-| commit | `slow` のスイートも全体 |
+| accept | only the one outer scenario (`run_one`). When closing, remove the tag and then run the default (`run_default`) |
+| red | only the one test written (`one`) |
+| green | ① that test → ② the `fast` suites in full (`all`) and `tdd.checks` → ③ the `slow` suites, only the paths touched |
+| refactor | after each move, what that move touched. At the end of the stage, green's ② and ③ |
+| commit | the `slow` suites in full as well |
 
-- 同じ作業ツリーで、直前の段階が同じ範囲を走らせて結果がまだ有効なら、走らせ直さない（省いたことと、どの結果を使ったかを書く）。
-- `fast` の全体と `tdd.checks` は、1 つのコマンドにつないで同じ往復で走らせる（`<all> ; <checks>` のように、片方が落ちてももう片方の結果が出る形）。
-  Run the fast suites and `tdd.checks` as one command in one turn.
-- lint と整形は、`tdd.hooks` がするならフックに任せる。
-- `tdd.known_failures` に名前のある失敗だけを除く。それ以外の、作業と関係のないテストが落ちたら止まる。
-- **選ばれた件数を必ず確かめる。** 成功で終わっても、選ばれたテストが 0 件なら、それは緑ではない。`selected` の読み方で件数を確かめ、
-  0 件なら止まって報告する（走らせ方が対象を選べていない）。
-  A run that selected nothing is not green, whatever its exit code.
+- In the same working tree, if the previous stage ran the same scope and its result is still valid, do not rerun (say you skipped it and which result you used).
+- Chain the `fast` suites and `tdd.checks` into one command in the same turn (like `<all> ; <checks>`, so one failing still shows the other's result).
+- Leave lint and formatting to the hooks if `tdd.hooks` does them.
+- Exclude only the failures named in `tdd.known_failures`. If any other test unrelated to the work fails, stop.
+- **Always check how many were selected.** Even if the run succeeds, zero tests selected is not green. Check the count as `selected` says;
+  if it is zero, stop and report (the command is not selecting its target).
 
-## スタック / The stack
+## The stack
 
-受け入れテストがスタックを要るときの約束。コマンドは `tdd.stack` から読む。
-- **自分が起動したものだけを使い回し、止める。** 起動の前に `status` を見る。ポートを他のプロセスが使っていたら、**止めずに**報告して止まる。
-  自分のものでないプロセスを止めない。
-  Reuse and stop only what you started; if another process holds the port, report and stop — never stop it.
-- **準備ができたかを確かめてから走らせる。** `up` が待つ上限のうちに準備ができなければ、報告して止まる。
-- **変更のあとは `restart_when` のとおりに再起動し、`migrate` を当ててから**走らせる。古いコードに対して走らせた結果を使わない。
-- **データの残りを疑う。** 外側の失敗が前の実行の残りに見えたら、`reset` で空にして走らせ直して切り分ける。
-- **片付け:** リストが尽きたとき、止まるとき、中断するときは、自分が起動したスタックを `down` で止め、止めたことを報告する。
-  段階の入口を 1 つだけ呼ばれたときは、次の段階で使えるよう動かしたままにしてよい（そのことを報告に書く）。
+Rules for when acceptance tests need a stack. Read the commands from `tdd.stack`.
+- **Reuse and stop only what you started.** Check `status` before starting. If another process holds the port, report it and stop **without stopping it**.
+  Never stop a process that is not yours.
+- **Check it is ready before running.** If it is not ready within the limit `up` waits for, report and stop.
+- **After a change, restart as `restart_when` says and apply `migrate`** before running. Never use a result run against old code.
+- **Suspect leftover data.** If an outer failure looks like leftovers from a previous run, empty it with `reset` and rerun to tell them apart.
+- **Clean up:** when the list runs out, when you stop, or when you break off, stop the stack you started with `down` and report that you did.
+  When only one stage entry was called, you may leave it running for the next stage (say so in the report).
 
-## 報告 / Report
+## Report
 
-段階の最後をこの形で締める（当てはまらない行は省く）。報告は `profile.md` の `language` で書く。
+End the stage in this form (leave out lines that do not apply). Write the report in the profile's `language`.
 ```
-変更: <触ったファイルと一言>
-テスト: <走らせたコマンド> → <生の出力の要点>
-記録: <意図しない失敗で開いた記録と、そこで見えたこと>
-出典: <期待値をどこから取ったか>
-残り: <未着手 n 件。0 なら「完了」>
-次:   <次の段階>
+Changed: <files touched, a few words each>
+Tests:   <the command run> → <the gist of the raw output>
+Records: <records opened for an unintended failure, and what they showed>
+Source:  <where the expected values were taken from>
+Left:    <n not started; "done" if 0>
+Next:    <the next stage>
 ```
