@@ -1,47 +1,47 @@
-# TypeScript — alerting の見本 / Alerting examples
+# TypeScript — Alerting examples
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
-`Sentry` はプロジェクトの報告の口（`lenses.alerting.report`）の代わり。プロジェクトの口があればそれを使う。 / `Sentry` stands in for the project's own reporting path.
+Remedy examples. A fictional plant nursery's ordering service. Not the project's requirements.
+`Sentry` stands in for the project's reporting path (`lenses.alerting.report`). If the project has its own path, use that.
 
-## ALR-1 握りつぶし
+## ALR-1 Swallowed error
 ```ts
-// ❌ DB が落ちても空の一覧にする（ユーザーには「配達できる日がありません」と出て、報告は出ない）
+// ❌ Turns a database outage into an empty list (the user sees "No delivery dates available", and nothing is reported)
 const slots = await db.deliverySlot.findMany({ where: { shopId } }).catch(() => [])
-// ✅ 捕まえずに投げる（上の例外の処理が報告し、ユーザーにはエラーが出る）
+// ✅ Let it throw instead of catching it (the exception handling above reports it, and the user sees an error)
 const slots = await db.deliverySlot.findMany({ where: { shopId } })
 ```
 
-## ALR-2 報告の口を通らないエラーの応答
+## ALR-2 An error response that bypasses the reporting path
 ```ts
-// ❌ 捕まえて 500 を返すだけ（捕まえたので、上の自動の報告にも届かない）
-catch (e) { log.error('order failed', e); return Response.json({ error: '注文を受け付けられませんでした' }, { status: 500 }) }
-// ✅ 応答を返す前に報告の口へ送る
-catch (e) { Sentry.captureException(e, { tags: { operation: 'order.create' } }); return Response.json({ error: '注文を受け付けられませんでした' }, { status: 500 }) }
+// ❌ Catches and only returns a 500 (because it was caught, it never reaches the automatic reporting above either)
+catch (e) { log.error('order failed', e); return Response.json({ error: 'We could not take your order' }, { status: 500 }) }
+// ✅ Send it to the reporting path before returning the response
+catch (e) { Sentry.captureException(e, { tags: { operation: 'order.create' } }); return Response.json({ error: 'We could not take your order' }, { status: 500 }) }
 ```
 
-## ALR-3 誰も見ていない処理の失敗
+## ALR-3 Failures in processing nobody watches
 ```ts
-// ❌ 夜のジョブの失敗がログに残るだけ（翌朝、届かない「準備できました」のメールで知る）
+// ❌ The nightly job's failure only stays in the log (you find out the next morning, from the "Your order is ready" mails that never arrived)
 cron.schedule('0 3 * * *', () => sendReadyMails().catch((e) => console.error(e)))
-// ✅ 失敗をジョブの名前つきで送る
+// ✅ Send the failure with the job's name
 cron.schedule('0 3 * * *', () => sendReadyMails().catch((e) => Sentry.captureException(e, { tags: { job: 'ready-mails' } })))
 ```
 
-## ALR-5 画面側の失敗
+## ALR-5 Failures on the screen side
 ```tsx
-// ❌ エラーの境界が画面に出すだけ
-<ErrorBoundary fallback={<p>表示できませんでした</p>}><Cart /></ErrorBoundary>
-// ✅ 境界で捕まえたものを送る
-<Sentry.ErrorBoundary fallback={<p>表示できませんでした</p>}><Cart /></Sentry.ErrorBoundary>
+// ❌ The error boundary only shows it on screen
+<ErrorBoundary fallback={<p>Could not display this</p>}><Cart /></ErrorBoundary>
+// ✅ Send what the boundary catches
+<Sentry.ErrorBoundary fallback={<p>Could not display this</p>}><Cart /></Sentry.ErrorBoundary>
 ```
 
-## ALR-7 運営が同時に知る業務の失敗
+## ALR-7 Business failures operators learn of at the same time
 ```ts
-// ❌ 返金の失敗をユーザーに伝えるだけ（運営は問い合わせで知る）
-catch (e) { return Response.json({ error: '返金できませんでした。時間をおいてお試しください' }, { status: 502 }) }
-// ✅ ユーザーに伝えるのと同時に、誰の・どの操作か・理由をつけて運営の口へ送る
+// ❌ Only tells the user the refund failed (the operators find out from a support inquiry)
+catch (e) { return Response.json({ error: 'We could not refund you. Please try again later' }, { status: 502 }) }
+// ✅ At the same time as telling the user, send it to the operators' path with whose it is, which operation, and the reason
 catch (e) {
   Sentry.captureException(e, { level: 'warning', tags: { operation: 'refund', shopId, customerId, orderId }, extra: { reason: (e as { code?: string }).code } })
-  return Response.json({ error: '返金できませんでした。時間をおいてお試しください' }, { status: 502 })
+  return Response.json({ error: 'We could not refund you. Please try again later' }, { status: 502 })
 }
 ```

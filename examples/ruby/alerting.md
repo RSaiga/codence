@@ -1,49 +1,49 @@
-# Ruby — alerting の見本 / Alerting examples（bench では未検証 / not yet validated by the bench）
+# Ruby — Alerting examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
-`Sentry` はプロジェクトの報告の口（`lenses.alerting.report`）の代わり。Rails の `Rails.error.report` を使っていればそれでよい。 / `Sentry` stands in for the project's own reporting path.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
+`Sentry` stands in for the project's reporting path (`lenses.alerting.report`). If the project uses Rails' `Rails.error.report`, that is fine.
 
-## ALR-1 握りつぶし
+## ALR-1 Swallowed error
 ```ruby
-# ❌ 失敗を空の一覧にする（ユーザーには「配達できる日がありません」と出て、報告は出ない）
+# ❌ Turns the failure into an empty list (the user sees "No delivery dates available", and no report goes out)
 slots = SlotClient.fetch(shop_id) rescue []
-# ✅ 捕まえずに投げる（例外の処理が報告し、ユーザーにはエラーが出る）
+# ✅ Do not catch; let it throw (the exception handling reports it, and the user sees an error)
 slots = SlotClient.fetch(shop_id)
 ```
 
-## ALR-2 報告の口を通らないエラーの応答
+## ALR-2 An error response that bypasses the reporting path
 ```ruby
-# ❌ 捕まえて 500 を返すだけ（捕まえたので、自動の報告にも届かない）
+# ❌ Catches and only returns 500 (because it caught the exception, the automatic report never sees it)
 rescue => e
   Rails.logger.error(e)
-  render json: { error: "注文を受け付けられませんでした" }, status: :internal_server_error
-# ✅ 応答を返す前に報告の口へ送る
+  render json: { error: "We could not accept your order" }, status: :internal_server_error
+# ✅ Send it to the reporting path before returning the response
 rescue => e
   Sentry.capture_exception(e)
-  render json: { error: "注文を受け付けられませんでした" }, status: :internal_server_error
+  render json: { error: "We could not accept your order" }, status: :internal_server_error
 ```
 
-## ALR-3 誰も見ていない処理の失敗
+## ALR-3 Failures in processing nobody watches
 ```ruby
-# ❌ 再試行を使い切ったジョブがログに残るだけ
+# ❌ A job that used up its retries only stays in the log
 class ReadyMailsJob < ApplicationJob
   retry_on StandardError, attempts: 3 do |job, e| Rails.logger.warn(e) end
 end
-# ✅ 使い切った失敗をジョブの名前つきで送る
+# ✅ Send the used-up failure with the job's name
 class ReadyMailsJob < ApplicationJob
   retry_on StandardError, attempts: 3 do |job, e| Sentry.capture_exception(e, tags: { job: job.class.name }) end
 end
 ```
 
-## ALR-7 運営が同時に知る業務の失敗
+## ALR-7 Business failures operators learn of at the same time
 ```ruby
-# ❌ 返金の失敗をユーザーに伝えるだけ（運営は問い合わせで知る）
+# ❌ Only tells the user the refund failed (the operators learn of it from a support inquiry)
 rescue PaymentError
-  render json: { error: "返金できませんでした。時間をおいてお試しください" }, status: :bad_gateway
-# ✅ ユーザーに伝えるのと同時に、誰の・どの操作か・理由をつけて運営の口へ送る
+  render json: { error: "We could not refund your order. Please try again later" }, status: :bad_gateway
+# ✅ At the same time as telling the user, send it to the operators' path with whose it is, which operation, and the reason
 rescue PaymentError => e
   Sentry.capture_exception(e, level: :warning,
     tags: { operation: "refund", shop_id: shop.id, customer_id: current_user.id, order_id: order.id },
     extra: { reason: e.code })
-  render json: { error: "返金できませんでした。時間をおいてお試しください" }, status: :bad_gateway
+  render json: { error: "We could not refund your order. Please try again later" }, status: :bad_gateway
 ```

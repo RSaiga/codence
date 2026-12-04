@@ -1,30 +1,30 @@
-# Ruby — security の見本 / Security examples（bench では未検証 / not yet validated by the bench）
+# Ruby — Security examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
 
-## SEC-1 認可
+## SEC-1 Authorization
 ```ruby
-# ❌ 受け取った ID の注文を、誰のものか確かめずに返す
+# ❌ Returns the order with the received ID without checking whose it is
 def show = render json: Order.find(params[:id])
-# ✅ 呼び出した人の注文の中から探す（無ければ 404。存在を漏らさない）
+# ✅ Look it up among the caller's own orders (404 if absent; do not leak that it exists)
 def show = render json: current_user.orders.find(params[:id])
 ```
 
-## SEC-4 エラーで内部を漏らさない
+## SEC-4 No internals leaked through errors
 ```ruby
-# ❌ 例外のメッセージとバックトレースを応答に入れる
+# ❌ Puts the exception's message and backtrace into the response
 rescue => e
   render json: { error: e.message, trace: e.backtrace }, status: 500
-# ✅ 中はログに、外には決まった文言だけ
+# ✅ Details go to the log; outside gets only a fixed message
 rescue => e
   Rails.logger.error(e.full_message)
-  render json: { error: "注文を受け付けられませんでした" }, status: 500
+  render json: { error: "We could not accept your order" }, status: 500
 ```
 
-## SEC-6 組み立ての注入
+## SEC-6 Injection through construction
 ```ruby
-# ❌ 外からの値を SQL に補間する
+# ❌ Interpolates an outside value into SQL
 Seedling.where("name LIKE '%#{params[:q]}%'")
-# ✅ プレースホルダで渡す
+# ✅ Pass it through a placeholder
 Seedling.where("name LIKE ?", "%#{Seedling.sanitize_sql_like(params[:q])}%")
 ```

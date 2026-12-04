@@ -1,29 +1,27 @@
-# Rust — lint の見本 / Lint examples
+# Rust — Lint examples
 
-繰り返した直しを、lint の設定だけで止めるときの書き方。`cycle.md`「lint にできる候補」が、候補があるときだけ読む。
-How to stop a repeated fix with lint configuration alone; read only when `cycle.md` has a lint candidate.
+How to write it when you stop a repeated fix with lint configuration alone. `cycle.md` "Lint candidates" reads this only when there is a candidate.
 
-**道具を決める:** clippy。設定は根元（かクレート）の `clippy.toml` / `.clippy.toml`。 / Clippy, configured in `clippy.toml`.
+**Pick the tool:** clippy. The configuration is `clippy.toml` / `.clippy.toml` at the root (or in the crate).
 
-| 設定 | 止めるもの |
+| Setting | What it stops |
 |---|---|
-| `disallowed-methods` | 関数・メソッドの呼び出し（パスで） |
-| `disallowed-types` | 型の使用 |
-| `disallowed-macros` | マクロの呼び出し |
+| `disallowed-methods` | Calls to functions and methods (by path) |
+| `disallowed-types` | Use of a type |
+| `disallowed-macros` | Calls to a macro |
 
 ```toml
-# clippy.toml — 時刻は crate::clock から取る
+# clippy.toml — take the time from crate::clock
 disallowed-methods = [
-  { path = "chrono::Utc::now", reason = "crate::clock::now() を使う" },
+  { path = "chrono::Utc::now", reason = "Use crate::clock::now()" },
 ]
 disallowed-types = [
-  { path = "std::collections::HashMap", reason = "順序が要るので IndexMap を使う" },
+  { path = "std::collections::HashMap", reason = "Order matters here, so use IndexMap" },
 ]
 disallowed-macros = [
-  { path = "std::println", reason = "tracing を使う" },
+  { path = "std::println", reason = "Use tracing" },
 ]
 ```
 
-- これらは既定で警告。CI が `-D warnings` で走るなら失敗になる。走らせ方（`tdd.checks` や `tdd.hooks`）が警告で止まるかを確かめて書く。
-  These lints warn by default; they fail only where clippy runs with `-D warnings`.
-- 置き換え先そのものは、その関数に `#[allow(clippy::disallowed_methods)]` を付けて除く。 / Exempt the replacement with `#[allow(...)]`.
+- These are warnings by default. If CI runs with `-D warnings`, they fail it. Check whether the way they are run (`tdd.checks` or `tdd.hooks`) stops on warnings, and write accordingly.
+- Exempt the replacement itself by putting `#[allow(clippy::disallowed_methods)]` on that function.

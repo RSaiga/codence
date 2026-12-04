@@ -1,32 +1,32 @@
-# Ruby — concurrency の見本 / Concurrency examples（bench では未検証 / not yet validated by the bench）
+# Ruby — Concurrency examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
 
-## CON-1 確かめてから実行するまでの競合
+## CON-1 A race between checking and acting
 ```ruby
-# ❌ 在庫を読んでから減らす（2 つの要求が同じ在庫を見て、両方とも通る）
+# ❌ Reads the stock, then decrements it (two requests see the same stock and both go through)
 stock = Stock.find(id)
 stock.update!(n: stock.n - 1) if stock.n.positive?
-# ✅ 条件つきの 1 つの更新にする（または lock! で行を押さえる）
+# ✅ Make it a single conditional update (or hold the row with lock!)
 ok = Stock.where(id: id).where("n > 0").update_all("n = n - 1") == 1
 ```
 
-## CON-2 冪等性
+## CON-2 Idempotency
 ```ruby
-# ❌ ジョブが再実行されるたびに出荷を作る
+# ❌ Creates a shipment every time the job is re-run
 def perform(order_id) = Shipment.create!(order_id: order_id)
-# ✅ 一意の制約と find_or_create_by で一度だけにする
+# ✅ Make it happen only once with a unique constraint and find_or_create_by
 def perform(order_id) = Shipment.create_or_find_by!(order_id: order_id)
 ```
 
-## CON-5 プロセス全体で共有する状態
+## CON-5 State shared across the process
 ```ruby
-# ❌ クラスの変数に要求ごとの値を置く（スレッドをまたいで別の客の結果が返る）
+# ❌ Keeps a per-request value in a class variable (another customer's result comes back across threads)
 class CartService
   @@last = nil
   def self.cart(user) = (@@last ||= load(user))
 end
-# ✅ 要求の中に閉じ込める（要求ごとの値は Current の属性に置く）
+# ✅ Keep it inside the request (put per-request values in Current attributes)
 class CartService
   def self.cart(user) = load(user)
 end

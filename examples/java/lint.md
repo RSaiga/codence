@@ -1,39 +1,36 @@
-# Java / Kotlin — lint の見本 / Lint examples
+# Java / Kotlin — Lint examples
 
-繰り返した直しを、lint の設定だけで止めるときの書き方。`cycle.md`「lint にできる候補」が、候補があるときだけ読む。
-How to stop a repeated fix with lint configuration alone; read only when `cycle.md` has a lint candidate.
+How to write it when you stop a repeated fix with lint configuration alone. `cycle.md` "Lint candidates" reads this only when there is a candidate.
 
-**道具を決める:** `checkstyle.xml`（Checkstyle）。Kotlin なら detekt（`detekt.yml` の `ForbiddenMethodCall`・`ForbiddenImport`）。
-Checkstyle for Java; detekt for Kotlin.
+**Choose the tool:** `checkstyle.xml` (Checkstyle). For Kotlin, detekt (`ForbiddenMethodCall` and `ForbiddenImport` in `detekt.yml`).
 
-| モジュール | 止めるもの |
+| Module | What it stops |
 |---|---|
-| `IllegalImport` | パッケージやクラスの import |
-| `IllegalType` | 型の使用 |
-| `RegexpSinglelineJava` | 1 行の文字の形（呼び出しの形を正規表現で） |
+| `IllegalImport` | Imports of packages or classes |
+| `IllegalType` | Uses of a type |
+| `RegexpSinglelineJava` | A character pattern on one line (the shape of a call, as a regular expression) |
 
 ```xml
-<!-- checkstyle.xml の TreeWalker の中 — 時刻は Clock を渡して取る -->
+<!-- Inside TreeWalker in checkstyle.xml — take the time from a Clock that is passed in -->
 <module name="IllegalImport">
   <property name="illegalPkgs" value="org.joda.time"/>
 </module>
 <module name="RegexpSinglelineJava">
   <property name="format" value="LocalDate\.now\(\)"/>
-  <property name="message" value="Clock を受け取り LocalDate.now(clock) を使う"/>
+  <property name="message" value="Take a Clock and use LocalDate.now(clock)"/>
   <property name="ignoreComments" value="true"/>
 </module>
 ```
 
 ```yaml
-# detekt.yml（Kotlin）
+# detekt.yml (Kotlin)
 style:
   ForbiddenMethodCall:
     active: true
     methods:
       - value: 'java.time.LocalDate.now'
-        reason: 'Clock を渡す'
+        reason: 'Pass a Clock'
 ```
 
-- 置き換え先そのものは、Checkstyle なら `suppressions.xml`、detekt なら `excludes` で除く。 / Exempt the replacement via suppressions or excludes.
-- 層をまたぐ依存（パッケージの向き）は ArchUnit のテストで止めるのが普通だが、それはテストのコードなので設定だけでは書けない、と書く。
-  Layer boundaries usually need ArchUnit tests, which are code, not configuration.
+- Exempt the replacement itself with `suppressions.xml` for Checkstyle, or `excludes` for detekt.
+- Dependencies that cross layers (the direction of packages) are usually stopped with ArchUnit tests, but those are test code, so write that it cannot be done with configuration alone.

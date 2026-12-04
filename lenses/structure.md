@@ -1,95 +1,83 @@
-# structure — 構造の観点 / Structure lens
+# structure — Structure lens
 
-変更を、下の汎用の項目と、プロジェクトのリファクタリングのカタログ（`profile.md` の `lenses.structure.catalog`。無くてよい）に照らして読み、
-構造の問題（code smell）を**名前つき**で指摘し、取るべき手当て（move）を示す。挙動の問題（バグ）はこの観点では扱わない。
-Read the change against the generic items below and the project's refactoring catalog (optional), name each smell, and propose the move. Bugs are out of scope.
+Read the change against the generic items below and the project's refactoring catalog (`profile.md`'s `lenses.structure.catalog`; it may be absent),
+point out structural problems (code smells) **by name**, and show the move to take. Behavior problems (bugs) are out of scope for this lens.
 
-## 基準 / The rubric
+## The rubric
 
-- **判定の基準は、下の項目とプロジェクトのカタログだけ。** 記憶にある smell の一覧は使わない。カタログの定義と、そこが指す根拠（各 smell の置き場所）を使う。
-  The rubric is the items below plus the project's catalog; never rely on a list kept in memory.
-- **カタログを先に疑う。** 順番はカタログの並び順（優先度が書いてあればその順）。そのあとで、下の項目のうちカタログに無いものを疑う。
-  Suspect the catalog first, in its order; then the items below that the catalog lacks.
-- **カタログが勝つ。** 同じ名前の smell がカタログにあれば、カタログの定義を使う。名前が違っても同じ匂いを指していれば、カタログの名前で指摘する。
-  The catalog wins: same name → its definition; same smell under another name → its name.
+- **The rubric is only the items below and the project's catalog.** Do not use a list of smells from memory. Use the catalog's definitions and the sources it points to (where each smell lives).
+- **Suspect the catalog first.** In the catalog's order (in priority order, if priorities are written). After that, suspect the items below that the catalog lacks.
+- **The catalog wins.** If the catalog has a smell of the same name, use the catalog's definition. If a different name points to the same smell, raise the finding under the catalog's name.
 
-## 項目 / Items
+## Items
 
-カタログが無くても、この 17 個は疑う。「手」は Fowler の手の名前。「放置」に当たれば指摘しない。 / Always suspect these seventeen.
-**行き先は、規則を持つ型。** 関数の切り出しや移動は途中の手。規則が型の中に収まり、正しくない値を作れなくなったところで終える。
-データだけの型と外の検証の関数の組は、まだ途中。型は言語の形でよい（クラス、型と作る関数を置いたモジュール、構造体と `impl`）。
-The destination is a type that owns the rule; a data-only type plus an outside validator is still halfway.
+Suspect these seventeen even without a catalog. The "Move" column gives Fowler's names for the moves. If "Leave it" applies, do not flag.
+**The destination is a type that owns the rule.** Extracting or moving a function is a move along the way. Stop when the rule sits inside the type and an invalid value can no longer be made.
+A data-only type paired with an outside validation function is still halfway. The type may take the language's form (a class, a module holding a type and the functions that make it, a struct and its `impl`).
 
-型が足りない・痩せている / Missing or anemic types:
+Missing or anemic types:
 
-| smell | 疑うところ | 手 | 放置 |
+| smell | Where to suspect | Move | Leave it |
 |---|---|---|---|
-| Primitive Obsession | 意味と規則を持つ値が素の文字列や数値のまま | Replace Primitive with Object（作るときに確かめる型にし、規則の関数を型へ） | 規則も意味も無い値 |
-| Data Clumps | いつも一緒に渡される値の組 | Introduce Parameter Object、組を使う規則は Move Function で型へ | まとめると不要な依存が増える |
-| Data Class | データだけの型で、その規則はほかに散っている | Move Function で規則を型へ。Encapsulate Record で外から書き換えさせない | 境界を渡るだけの形（応答・行） |
-| Feature Envy | ほかのモジュールのデータばかり読む関数 | Move Function でデータを持つ型へ（一部なら Extract Function してから） | 意図して差し替えている |
-| Message Chains | `a.b().c()` とほかの型の中をたどる | Hide Delegate、たどった先の計算はその型へ | 中継だけの型が増える |
-| Wrong Direction | 内側（規則・型）が外側（画面・API・保存・外のサービス）を import する | Move Function / Move Field で内側に置き、外から内を呼ぶ | — |
+| Primitive Obsession | A value with meaning and rules stays a bare string or number | Replace Primitive with Object (make it a type that checks on creation, and move the rule functions into the type) | A value with neither rules nor meaning |
+| Data Clumps | A group of values always passed together | Introduce Parameter Object; Move Function the rules that use the group into the type | Grouping them adds needless dependencies |
+| Data Class | A data-only type whose rules are scattered elsewhere | Move Function the rules into the type. Encapsulate Record so outsiders cannot rewrite it | A shape that only crosses a boundary (a response, a row) |
+| Feature Envy | A function that reads mostly another module's data | Move Function into the type that holds the data (Extract Function first if only part of it) | Intentionally swapped out |
+| Message Chains | `a.b().c()`, walking through the insides of other types | Hide Delegate; move the computation on what you reach into that type | It adds types that only relay |
+| Wrong Direction | The inside (rules, types) imports the outside (screens, APIs, storage, outside services) | Move Function / Move Field to put it inside, and call the inside from the outside | — |
 
-兆し（下に足りない型があることが多い。持つべき型を先に決める） / Indicators — decide the owning type first:
+Indicators (a missing type often lies beneath; decide first which type should own it):
 
-| smell | 疑うところ | 手 | 放置 |
+| smell | Where to suspect | Move | Leave it |
 |---|---|---|---|
-| Duplicated Code | 同じ規則や計算が 2 か所 | 持つべき型に 1 つ置き、両方から呼ぶ | 形は同じでも変わる理由が違う |
-| Shotgun Surgery | 1 つの変更で、多くの場所を少しずつ直すことになる（差分そのものがそうなっている） | Move Function / Move Field で 1 つの型に集める（無ければ Extract Class） | 層をまたぐ機能を各層に 1 か所ずつ足す |
-| Divergent Change | 1 つのモジュールが関係のない理由で何度も変わる | Extract Class / Split Phase で理由ごとに分ける | 理由が実際は 1 つ |
-| Long Function | いくつものことを順にする関数、大きすぎるモジュール | 段ごとに Extract Function し、扱うデータの型へ Move Function | 1 つのことだけをする長い関数 |
-| Mysterious Name | 目的を語らない名前 | Rename。名前が付かなければ切り方を疑う | 慣例の短い名前 |
+| Duplicated Code | The same rule or computation in two places | Put one in the type that should own it and call it from both | Same shape, but different reasons to change |
+| Shotgun Surgery | One change means small edits in many places (the diff itself looks like that) | Move Function / Move Field to gather them into one type (Extract Class if there is none) | A feature that spans layers adds one place in each layer |
+| Divergent Change | One module changes again and again for unrelated reasons | Extract Class / Split Phase to split it by reason | There is in fact only one reason |
+| Long Function | A function that does several things in turn; a module that is too big | Extract Function step by step, and Move Function into the type of the data it handles | A long function that does only one thing |
+| Mysterious Name | A name that does not tell its purpose | Rename. If no name fits, suspect how it was cut | A conventional short name |
 
-要らないもの / Dispensables:
+Dispensables:
 
-| smell | 疑うところ | 手 | 放置 |
+| smell | Where to suspect | Move | Leave it |
 |---|---|---|---|
-| Dead Code | 使われない変数・引数・関数・分岐。テストからしか呼ばれないものも | Remove Dead Code・Remove Parameter。テストだけが呼ぶものは消す候補として報告 | 公開ライブラリの API |
-| Speculative Generality | 今の呼び出し元が使わない抽象・引数・設定（実装 1 つのインターフェース、渡されない引数） | Inline Function / Inline Class / Remove Parameter で要る形まで戻す | 公開ライブラリで使う人がいる |
+| Dead Code | Unused variables, parameters, functions, branches. Including things called only from tests | Remove Dead Code, Remove Parameter. Report things only tests call as candidates for removal | The API of a public library |
+| Speculative Generality | Abstractions, parameters or settings the current callers do not use (an interface with one implementation, a parameter never passed) | Inline Function / Inline Class / Remove Parameter back to the shape that is needed | It is in a public library and someone uses it |
 
-エージェントが次に読む前提（見つけた道をそのまま使うので、道が増えると誤りも増える） / Agent-reader smells:
+Assuming an agent reads it next (it uses the path it finds as is, so more paths mean more mistakes):
 
-| smell | 疑うところ | 手 |
+| smell | Where to suspect | Move |
 |---|---|---|
-| Two Ways | 同じことをする道が 2 つ（関数・経路・設定・名前の違う同じ働きの型） | 1 つに寄せ、もう一方は消すか呼ぶだけにする |
-| Leaky Internals | 内部を外から import できる（テストのためだけの export も）、ほかの内部の値を直接読む | 公開をやめ、外から見える入口で確かめる |
-| Hand-Synced List | 片方を変えたら手で直す一覧（定数と分岐、一覧と文書） | 一方から導くか、型で漏れを止める |
-| Split Ownership | 1 つの規則や状態を 2 つのモジュールが書き換える | 持ち主を 1 つに決め、ほかはそれを呼ぶ |
+| Two Ways | Two paths that do the same thing (functions, routes, settings, types with different names but the same job) | Bring them to one; delete the other or make it only call the one |
+| Leaky Internals | Internals can be imported from outside (including exports only for tests); something reads another part's internal values directly | Stop exposing them; check through an entry point visible from outside |
+| Hand-Synced List | A list you must fix by hand when the other side changes (constants and branches, a list and its document) | Derive one from the other, or stop omissions with types |
+| Split Ownership | Two modules rewrite one rule or state | Decide on one owner; the others call it |
 
-## 読み方 / How to read
+## How to read
 
-- **変更そのものは差分から読む。** / Read the change itself from the diff.
-- **周りを確かめるときは、ファイルを開かずに、前後の行を付けた検索で必要な行だけを見る**（`grep -n -C 3` の類い）。
-  ファイルを開くと、そのフォルダを対象にしたプロジェクトの規約がまとめて読み込まれることがある。ファイル全体が要るときだけ開く。
-  Check surroundings with a context search, not by opening files — opening one can pull in folder-scoped rules. Open a whole file only when needed.
-- **確かめたいことを先に洗い出し、検索は 1 回の往復でまとめて出す。** 差分を読み終えたら、疑っている smell ごとに「どこを見れば決められるか」を挙げ、
-  その検索をすべて同じ往復で行う。結果を見て追加で確かめるのは、多くても 1 往復まで。
-  List what you need to confirm, then send all those searches in one turn; allow at most one follow-up turn.
-- **確かめずに判断しない。** 「別の場所が同じ規則を持っている」「型がすでに持っている」と指摘するなら、その場所を検索で実際に見てから書く。
-  Before claiming another place already holds the rule, look at it.
+- **Read the change itself from the diff.**
+- **To check the surroundings, do not open files; look at only the lines you need with a search that includes the lines around each hit** (the likes of `grep -n -C 3`).
+  Opening a file can load all of the project's rules scoped to that folder. Open a file only when you need the whole of it.
+- **List what you want to confirm first, and send the searches together in one turn.** After reading the diff, list for each suspected smell "where to look to decide",
+  and run all those searches in the same turn. Checking more after seeing the results takes at most one more turn.
+- **Do not judge without checking.** Before flagging "another place holds the same rule" or "the type already holds it", look at that place with a search.
 
-## 判定の心得 / How to judge
+## How to judge
 
-- **具体的な手当てが言えない指摘はしない。** 一般論ではなく、**その行がなぜその smell か**を 1〜2 行で示す。
-  No finding without a concrete move; say why this line is that smell.
-- **「移しただけ」を疑う。** 処理を関数やファイルに移しても、別の型の中身を読み続けているなら、責務は動いていない（Feature Envy が残っている）。
-  Suspect "moved, not re-homed": extracted code that still reads another type's internals.
-- **同じ知識が 2 か所にないか。** 「〜層でも防御」のようなコメントは、重複の目印になりやすい。
-  Look for the same rule in two places; defensive "also checked here" comments often mark it.
-- **確信度を付ける**（高 / 中 / 低）。低いものは「観点」として軽く出す。
-- **誤検出を出さない。** 指摘の数より、指摘の正しさを優先する。
-  Prefer precision over count.
+- **Do not raise a finding without a concrete move.** Not a generality: show in one or two lines **why this line is that smell**.
+- **Suspect "only moved".** If processing was moved into a function or a file but still keeps reading another type's contents, the responsibility has not moved (Feature Envy remains).
+- **Is the same knowledge in two places?** A comment like "also guarded in the X layer" is often a mark of duplication.
+- **Attach a confidence** (high / medium / low). Raise low ones lightly, as "a point to consider".
+- **No false positives.** Put the correctness of findings before their number.
 
-## 指摘の形 / Finding format
+## Finding format
 
-指摘ごとに、この形で書く（優先度の高い順）:
+Write each finding in this form (highest priority first):
 
 ```
-### [<smell 名>] — <file>:<line>  (確信度: 高/中/低)
-- 何が問題か: <その行がなぜその smell か。1〜2 行>
-- 提案する move: <手の名前と、規則を持つことになる型。具体的な手当て>
-- 根拠: <カタログのファイル、または lenses/structure.md> → "<smell 名>"
+### [<smell name>] — <file>:<line>  (confidence: high/medium/low)
+- Problem: <why that line is that smell. 1–2 lines>
+- Proposed move: <the move's name and the type that will hold the rule. the concrete fix>
+- Basis: <the catalog file, or lenses/structure.md> → "<smell name>"
 ```
 
-`<smell 名>` は、カタログの見出しか上の項目の名前をそのまま使う。 / Use the catalog's or the items' own smell names.
+For `<smell name>`, use the catalog's heading or the name of an item above, as is.

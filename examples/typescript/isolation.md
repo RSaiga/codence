@@ -1,42 +1,42 @@
-# TypeScript — isolation の見本 / Isolation examples
+# TypeScript — Isolation examples
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant nursery's ordering service. Not the project's requirements.
 
-## ISO-1 テナントでの絞り込み
+## ISO-1 Filtering by tenant
 ```ts
-// ❌ ID だけで探す（別の店の注文に届く）
+// ❌ Looks up by ID only (reaches another shop's order)
 const order = await db.order.findUnique({ where: { id } })
-// ✅ 店の ID でも絞る（合わなければ見つからない扱い）
+// ✅ Also filter by the shop's ID (treat a mismatch as not found)
 const order = await db.order.findFirst({ where: { id, shopId: session.shopId } })
 ```
 
-## ISO-3 キーにテナントが入っているか
+## ISO-3 Whether the key contains the tenant
 ```ts
-// ❌ キャッシュのキーが商品の ID だけ（店ごとの価格が混ざる）
+// ❌ The cache key is only the item's ID (prices from different shops get mixed)
 cache.set(`price:${itemId}`, price)
-// ✅ 店の ID をキーに入れる
+// ✅ Put the shop's ID in the key
 cache.set(`price:${shopId}:${itemId}`, price)
 ```
 
-## ISO-6 テストのデータの独立
+## ISO-6 Independence of test data
 ```ts
-// ❌ ファイルの中で 1 つのアプリを共有し、前のテストが足した行に頼る（そのテストだけ走らせると落ちる）
+// ❌ Shares one app across the file and relies on the row an earlier test added (running that test alone fails)
 const app = createApp(openStore(':memory:'))
-test('注文を足す', async () => { await app.post('/orders', { item: 'バラ' }) })
-test('一覧に 1 件', async () => { expect(await app.get('/orders')).toHaveLength(1) })
-// ✅ テストごとに空から作り、要るものはそのテストの中で用意する
-test('一覧に 1 件', async () => {
+test('adds an order', async () => { await app.post('/orders', { item: 'rose' }) })
+test('lists one order', async () => { expect(await app.get('/orders')).toHaveLength(1) })
+// ✅ Start each test from empty, and set up what it needs inside that test
+test('lists one order', async () => {
   const app = createApp(openStore(':memory:'))
-  await app.post('/orders', { item: 'バラ' })
+  await app.post('/orders', { item: 'rose' })
   expect(await app.get('/orders')).toHaveLength(1)
 })
 ```
 
-## ISO-7 テストが変えて戻さない共有の状態
+## ISO-7 Shared state a test changes and does not restore
 ```ts
-// ❌ process.env を変えたまま戻さない（同じプロセスの後のテストに漏れる）
+// ❌ Changes process.env and leaves it changed (leaks into later tests in the same process)
 process.env.TAX_RATE = '0.1'
-// ✅ 前の値を覚えて、終わったら戻す
+// ✅ Remember the previous value and restore it at the end
 const before = process.env.TAX_RATE
 beforeEach(() => { process.env.TAX_RATE = '0.1' })
 afterEach(() => { if (before === undefined) delete process.env.TAX_RATE; else process.env.TAX_RATE = before })

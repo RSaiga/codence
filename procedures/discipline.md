@@ -1,68 +1,63 @@
-# discipline — 共通の規律 / Shared discipline
+# discipline — Shared discipline
 
-どの入口からも最初に読む。ここに書いた条件を満たさないときは、先に進まずに止まる。
-Every entry reads this first. If a condition below is not met, stop.
+Every entry reads this first. If a condition below is not met, stop before going further.
 
-**互いに依存しない読み込みとコマンドは、1 回の往復でまとめて行う。** 往復のたびに、それまでの文脈をすべて読み直すことになる。
-Batch independent reads and commands into one turn; every turn re-reads the whole context.
-キットのファイル（手順・観点・見本）は Read で読む。複数あれば、同じ往復で Read を並べる。シェルの `cat` でまとめない（プロジェクトの外にあるので、許可を求められて止まる）。
-Read the kit's files with Read, several in one turn; never batch them with `cat` — they sit outside the project and the shell asks for permission.
+**Batch independent reads and commands into one turn.** Every turn re-reads the whole context so far.
+Read the kit's files (procedures, lenses, examples) with Read; when there are several, put the Reads in the same turn.
+Never batch them with shell `cat`: they sit outside the project, and the shell stops to ask for permission.
 
-**読む量を絞る。** 場所を探すときは、まず検索（grep の類い）で絞り、要るファイルだけを開く。周りを確かめるときは、前後の行を付けた検索で足りることが多い。
-ファイルを開くと、そのフォルダを対象にしたプロジェクトの規約がまとめて読み込まれることがある。一度読んだ規約や手順は、読み直さない。
-Search first and open only what you need — opening a file can pull in the project's folder-scoped rules. Never re-read a rule or procedure already read.
+**Read as little as you can.** To find a place, narrow it with a search (grep or the like) first and open only the files you need.
+To check the surroundings, a search with a few lines of context is usually enough.
+Opening a file can pull in the project's rules scoped to that folder. Never re-read a rule or procedure you have already read.
 
-**報告の文では、記号や内部の名前を説明なしに使わない。** シナリオの `A<n>`、判断の `D<n>`、項目の印、手順やファイルの名前を文で初めて出すときは、
-何のことかを短く添える（例: 「A2（日付を送らずに読み終えた本を数えるシナリオ）」）。手順が決めた報告の形（コードの塊の行、「完了:」などの行）は、
-省かず、形も変えずに書き、説明はその外の文に書く。
-In prose, say briefly what a label is the first time you use it (scenario `A<n>`, decision `D<n>`, a mark, a procedure name).
-Always write the report's fixed lines and blocks too, unchanged; explanations go outside them.
+**Write every report in the profile's `language`**, all of its prose (`ja` means Japanese), even though this kit is written in English. The fixed lines (headings, labels such as `Problem:`, last lines) stay in English exactly as the procedures write them; everything you fill into them and everything around them is in the profile's `language`.
 
-## 動く条件 / Activation
+**In report prose, never use a symbol or internal name without saying what it is.** The first time a sentence mentions a scenario `A<n>`,
+a decision `D<n>`, an item mark, or a procedure or file name, add a short note on what it is (e.g. "A2 (the scenario that counts a book
+finished when no date is sent)"). Write the report's fixed forms that a procedure prescribes (lines in a code block, lines such as "Done:")
+in full and unchanged; put explanations in the prose outside them.
 
-1. **プロジェクトの根元を決める。** `git rev-parse --show-toplevel` の結果。Git の管理外なら現在のディレクトリ。
-   サブディレクトリで呼ばれても、根元のものを使う。worktree では、その worktree の根元を使う。
-   The project root is `git rev-parse --show-toplevel`, or the current directory outside Git.
-2. **`<根元>/.codence/profile.md` を読む。** 無ければ「このプロジェクトはまだ設定されていない。`init` で設定できる」と伝えて止まる。
-   No profile → say so, point to `init`, and stop.
-3. **`<根元>/.codence/config.yaml` を読む。** 無ければ 2 と同じく止まる。
-4. **必須の項目を確かめる。** 欠けている・値が読めない項目があれば、**どのファイルのどの項目か**を示して止まる。推測で補わない。
-   Missing or unreadable required keys → name the file and key, and stop. Never fill them in by guessing.
+## Activation
 
-| ファイル | 必須の項目 | 値 | 要る入口 |
+1. **Find the project root.** It is the output of `git rev-parse --show-toplevel`; outside Git, the current directory.
+   Use the root's settings even when called from a subdirectory. In a worktree, use that worktree's root.
+2. **Read `<root>/.codence/profile.md`.** If it is missing, say "this project is not set up yet; `init` sets it up" and stop.
+3. **Read `<root>/.codence/config.yaml`.** If it is missing, stop as in 2.
+4. **Check the required keys.** If a key is missing or its value cannot be read, name **the file and the key** and stop. Never fill it in by guessing.
+
+| File | Required key | Value | Needed by |
 |---|---|---|---|
-| `profile.md`（先頭の YAML） | `language` | 報告に使う言語（例 `ja`, `en`） | すべて |
-| | `diff_base` | 差分の基準にするブランチ | すべて |
-| | `code` | 実装のファイルとみなすパターンの一覧 | すべて |
-| | `lenses.<観点>.catalog` | `config.yaml` の `lenses` に挙げた観点ごとの、判定の基準のファイル（根元からの相対パス）。どの観点もプロジェクトが足す項目で、無くてよい（空なら読まない。汎用の項目は観点のファイルにある）。`acceptance` は要らない（基準はシナリオの出典） | すべて |
-| | `tdd.suites` | テストのスイートの一覧（`tdd.md` の「プロジェクトの情報」） | TDD の入口、`refactor` |
-| `config.yaml` | `runner` | `inline`・`subagent`・`command`（`review-more.md`「別の文脈で動かす」。`subagent` は任意で `runner_mode`（`parallel`・`combined`、既定は `parallel`）と `runner_model`、`command` は必須の `runner_command`（引数の配列）と任意の `runner_mode`） | すべて |
-| | `lenses` | 使う観点の一覧（`structure`・`acceptance`・`security`・`concurrency`・`isolation`・`alerting`・`logging`・`datamodel`）。`[]` なら観点を使わない（`review` は観点が無いと伝えて止まる）。`acceptance` は常に新しい文脈で動かす（`runner` に関わらない） | すべて |
-| | `commit` | `never` / `on-request` / `on-green` | すべて |
-| | `commit_language` | コミットメッセージの言語（例 `ja`, `en`） | TDD の入口 |
+| `profile.md` (leading YAML) | `language` | language of the reports (e.g. `ja`, `en`) | all |
+| | `diff_base` | the branch diffs are taken against | all |
+| | `code` | list of patterns counted as implementation files | all |
+| | `lenses.<lens>.catalog` | for each lens listed in `config.yaml`'s `lenses`, the file holding its criteria (relative to the root). Every lens's catalog is something the project adds and may be absent (empty means nothing to read; the generic items live in the lens file). `acceptance` needs none (its criteria are the scenario's source) | all |
+| | `tdd.suites` | the list of test suites (`tdd.md` "Project facts") | the TDD entries, `refactor` |
+| `config.yaml` | `runner` | `inline`, `subagent` or `command` (`review-more.md` "Fresh-context runners"). `subagent` optionally takes `runner_mode` (`parallel` or `combined`, default `parallel`) and `runner_model`; `command` requires `runner_command` (an argument array) and optionally takes `runner_mode` | all |
+| | `lenses` | the lenses in use (`structure`, `acceptance`, `security`, `concurrency`, `isolation`, `alerting`, `logging`, `datamodel`). `[]` means none (`review` says there are no lenses and stops). `acceptance` always runs in a fresh context, whatever `runner` says | all |
+| | `commit` | `never` / `on-request` / `on-green` | all |
+| | `commit_language` | language of commit messages (e.g. `ja`, `en`) | the TDD entries |
 
-任意の項目: `profile.md` の `examples`（言語パックの名前か、その一覧。`typescript`・`rust`・`go`・`python`・`java`・`php`・`ruby`・`csharp`・`none`）、`config.yaml` の `backlog`（`file`・`none`。既定は `none`。`plan.md`「ストーリーに分ける」）、`router`（`none`・`inert`。既定は `none`。`review-more.md`「観点を選ぶ」）、`commit_style`（`conventional`・`history`。既定は `conventional`。`commit.md`）、`second_opinion_commands`（引数の配列の一覧。`--second` で使う別の AI の候補。`second-opinion.md`）、`lints`（入れたキットの lint の一覧。`comments`。既定は空。中身は `.codence/lints/` にあり、`tdd.checks` から走る。`init.md`）、`on_doubt`（`stop`・`log`。既定は `stop`。`tdd-cycle` だけが使う。その回の依頼が「止まらずに」「朝まで」のように止まらずに回すことを明示すれば `log`、「迷ったら止まって」なら `stop`（優先順位の 1）。`unattended.md`）。言語パック（キットの `examples/`）は、無ければ `none`。
-Optional: the profile's `examples` names one language pack or a list of them; absent means none.
+Optional keys: the profile's `examples` (a language pack name or a list of them: `typescript`, `rust`, `go`, `python`, `java`, `php`, `ruby`, `csharp`, `none`);
+in `config.yaml`, `backlog` (`file` or `none`, default `none`; `plan.md` "Split into stories"), `router` (`none` or `inert`, default `none`; `review-more.md` "Route"),
+`commit_style` (`conventional` or `history`, default `conventional`; `commit.md`), `second_opinion_commands` (a list of argument arrays: the other AIs `--second` may use; `second-opinion.md`),
+`lints` (the kit's lints installed, e.g. `comments`; default empty. They live in `.codence/lints/` and run from `tdd.checks`; `init.md`),
+`on_doubt` (`stop` or `log`, default `stop`; used only by `tdd-cycle`. A request that explicitly says to keep going without stopping, such as "don't stop" or "until morning", means `log`;
+"stop if in doubt" means `stop` (precedence 1); `unattended.md`). Language packs (the kit's `examples/`) default to `none` when absent.
 
-`profile.md` の YAML の後ろの本文は、このプロジェクトについての自由なメモ。手順が参照を指示したときに読む。
-The prose after the profile's YAML is free-form project notes; read it when a procedure says so.
+The prose after the profile's YAML is free-form notes about this project. Read it when a procedure tells you to.
 
-## 規律の優先順位 / Precedence
+## Precedence
 
-1. ユーザーのその場の指示 / The user's instruction in the moment
+1. The user's instruction in the moment
 2. `config.yaml`
-3. プロジェクトのルール（`profile.md` が指すもの） / Project rules the profile points to
-4. このキットの規律 / This kit's discipline
+3. Project rules (what `profile.md` points to)
+4. This kit's discipline
 
-## 観点の約束 / The lens contract
+## The lens contract
 
-- **読むだけ。** 観点を実行しているあいだは、ファイルを書かない。Git の状態（ブランチ、index、コミット、stash）を変えない。書き込みをするコマンドを実行しない。
-  Lenses are read-only: no file writes, no Git state changes, no writing commands.
-- **基準のファイルが自動で読み込まれるなら、自分で開かない。** `lenses.<観点>.catalog_auto_loaded: true` のときは、
-  先に対象の変更したファイルを 1 つ開く（どのみち読むもので、開いたときにカタログが読み込まれる）。そのあとも文脈に無ければ、そのときだけ開く。
-  If the catalog is auto-loaded, open a changed file first (you need it anyway and it pulls the catalog in);
-  open the catalog only if it is still not in context.
-- **返し方を固定する。** 観点の手順が決めた見出しの形で指摘を書き、最後の行を `## LENS CLEAN`（指摘 0 件）か `## LENS FINDINGS <件数>` にする。
-  `acceptance` はこれに `## LENS UNVERIFIED <件数>` と `## LENS STOPPED` が加わる（`lenses/acceptance.md`）。
-  End with `## LENS CLEAN` or `## LENS FINDINGS <n>`.
-- 報告は `profile.md` の `language` で書く。 / Report in the profile's `language`.
+- **Read only.** While running a lens, write no files. Do not change Git state (branch, index, commits, stash). Run no command that writes.
+- **If the criteria file is loaded automatically, do not open it yourself.** When `lenses.<lens>.catalog_auto_loaded: true`,
+  open one of the changed files first (you will read it anyway, and opening it loads the catalog). Open the catalog only if it is still not in context after that.
+- **Fix the return format.** Write findings with the heading form the lens prescribes, and make the last line `## LENS CLEAN` (no findings) or `## LENS FINDINGS <count>`.
+  `acceptance` adds `## LENS UNVERIFIED <count>` and `## LENS STOPPED` (`lenses/acceptance.md`).
+- Write the report in the profile's `language`.

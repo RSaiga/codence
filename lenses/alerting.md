@@ -1,59 +1,57 @@
-# alerting — 知らせの観点 / Alerting lens
+# alerting — Alerting lens
 
-変更を、下の汎用の項目と、プロジェクトが足した項目（`profile.md` の `lenses.alerting.catalog`。無くてよい）に照らして読み、
-提供者が失敗をユーザーからの連絡で初めて知る箇所（遅れて知る、知らないままの箇所）を指摘する。知らせはユーザーが気づくより先か同時に届かなければならない
-（DORA の proactive failure notification、Google SRE の symptom-based alerting）。
-Point out failures the provider would first hear of from users, or never (DORA's proactive failure notification; Google SRE's symptom-based alerting).
+Read the change against the generic items below and the items the project added (`profile.md`'s `lenses.alerting.catalog`; it may be absent),
+and point out places where the provider would first learn of a failure from a user's contact (learns late, or never learns). An alert must arrive before the user notices, or at the same time
+(DORA's proactive failure notification, Google SRE's symptom-based alerting).
 
-## 報告の口 / The reporting path
+## The reporting path
 
-`profile.md` の `lenses.alerting.report` に、プロジェクトの報告の口（エラーの追跡サービスに送る関数、自動で送る包み・例外の処理）と、
-そこから人に通知が届くこと、運営の見る通知の口（あれば）が書いてある。これを前提に読む。ログに残すだけでは届かない（`report` がログからの通知を書いていれば届く）。
-`report` が無ければ、コードから報告の口を探す（Sentry などの初期化、送る関数）。見つからなければ、報告に「報告の口が無い」と 1 行書き、`ALR` の「高」は出さない。
-Read with `lenses.alerting.report` (what reports, and that it pages someone). Logging alone does not alert unless `report` says logs do. With no reporting path, say so once and raise no high finding.
+`profile.md`'s `lenses.alerting.report` describes the project's reporting path (the function that sends to the error-tracking service, the wrappers and exception handlers that send automatically),
+that a notification reaches a person from there, and the notification channel the operators watch (if any). Read with this as the premise. Only writing to a log does not reach anyone (it does if `report` says logs raise notifications).
+If there is no `report`, look for the reporting path in the code (the initialization of Sentry or the like, the function that sends). If none is found, write one line "no reporting path" in the report, and raise no `ALR` finding with high confidence.
 
-## 項目 / Items
+## Items
 
-番号は指摘の根拠に使う。プロジェクトの項目があれば、それを先に疑う。 / Cite the id; suspect the project's items first.
+Use the ids as the basis of a finding. If the project has items, suspect those first.
 
-| 番号 | 項目 | 疑うところ |
+| Id | Item | Where to suspect |
 |---|---|---|
-| ALR-1 | 握りつぶし（swallowed error） | 失敗を既定値・空・`null` に変えて、正しい結果のように続ける（空の `catch`、`.catch(() => …)`、`.ok()`、`unwrap_or_default()`、捨てた `err`）。ユーザーには、失敗と分からないおかしな結果が見え、報告は出ない |
-| ALR-2 | 報告の口を通らないエラーの応答 | 失敗を捕まえてエラーの応答・表示を返すが、報告の口を呼ばない。捕まえたことで、上の自動の報告にも届かない |
-| ALR-3 | 誰も見ていない処理の失敗 | ジョブ・定期実行・Webhook の受け口・キューの消費・リトライを使い切ったときの失敗が、ログに残るだけ |
-| ALR-4 | 黙った劣化 | 失敗に備えて用意した代わり（古いキャッシュ、前回の値、代わりの経路、一部を飛ばす）に切り替えて続けるのに、知らせが無い。ユーザーには古い・欠けた表示が出る。用意した代わりでなく、空や既定値で続けるのは ALR-1 |
-| ALR-5 | 画面側の失敗 | エラーの境界・通信の失敗・処理されない Promise の拒否が、画面に出るだけで送られない |
-| ALR-6 | 予期の分け方 | 予期しない失敗（依存先の障害、壊れたデータ、ありえないはずの状態）を、予期したもの（入力の誤り、見つからない）として扱い、報告しない |
-| ALR-7 | 運営が同時に知る業務の失敗 | 利用者の操作で動く、お金・契約・権利の処理（決済、請求、返金、契約、解約、プランの変更）の失敗を、ユーザーには伝えるが運営に知らせない。または知らせに、誰の（利用者・テナント・プロダクト）、どの操作か、失敗の理由が欠けている。利用者の操作でない処理（起動、設定の読み込み）はほかの項目で見る |
+| ALR-1 | Swallowed error | A failure is turned into a default, an empty value or `null`, and processing continues as if the result were correct (an empty `catch`, `.catch(() => …)`, `.ok()`, `unwrap_or_default()`, a discarded `err`). The user sees a strange result not recognizable as a failure, and no report goes out |
+| ALR-2 | An error response that bypasses the reporting path | A failure is caught and an error response or message is returned, but the reporting path is not called. Because it was caught, it does not reach the automatic reporting above either |
+| ALR-3 | Failures in processing nobody watches | A failure of a job, a scheduled run, a Webhook receiver, a queue consumer, or after retries are used up, is only written to a log |
+| ALR-4 | Silent degradation | It switches to a fallback prepared for failure (a stale cache, the previous value, an alternative path, skipping a part) and continues, with no alert. The user sees stale or partial content. Continuing with an empty or default value rather than a prepared fallback is ALR-1 |
+| ALR-5 | Failures on the screen side | Error boundaries, communication failures and unhandled Promise rejections only show on the screen and are not sent |
+| ALR-6 | Sorting expected from unexpected | An unexpected failure (an outage of a dependency, corrupt data, a state that should be impossible) is treated as an expected one (an input error, not found) and not reported |
+| ALR-7 | Business failures operators learn of at the same time | A failure in processing of money, contracts or rights triggered by a user's action (payment, billing, refund, contract, cancellation, plan change) is told to the user but not notified to the operators. Or the notification lacks whose it is (the user, the tenant, the product), which operation, or the reason for the failure. Processing not triggered by a user's action (startup, loading settings) is covered by the other items |
 
-## 読み方 / How to read
+## How to read
 
-- **変更そのものは差分から読む。** 対象と差分は呼び出しが渡す（`review.md`）。追跡外の新しいファイルも対象。
-- **失敗する場所を先に洗い出す。** 変更が呼ぶ I/O（DB、外部のサービス、ファイル）、パース、ジョブ。それぞれの失敗が、どこで捕まり、ユーザーに何が見え、報告の口に届くかをたどる。
-- **上で自動に送られているかを確かめる。** 包み・フレームワークの例外の処理・ジョブの基盤が送るなら、捕まえずに投げる変更は指摘しない。その場所を実際に見る。
-- たどるのに要るだけ検索してよい。検索は、確かめたいことを洗い出してからまとめて出す。
+- **Read the change itself from the diff.** The caller passes the target and the diff (`review.md`). New untracked files are in scope too.
+- **List the places that can fail first.** The I/O the change calls (DB, outside services, files), parsing, jobs. For each failure, trace where it is caught, what the user sees, and whether it reaches the reporting path.
+- **Check whether it is sent automatically further up.** If a wrapper, the framework's exception handling or the job platform sends it, do not flag a change that throws without catching. Look at that place.
+- You may search as much as tracing needs. List what you want to confirm first, then send the searches together.
 
-## 判定 / How to judge
+## How to judge
 
-- **確信度「高」には、気づく順番を書く。** 失敗（入力か出来事）→ ユーザーに見えるもの → 提供者に届くもの（何も無い・ログだけ）。書けなければ「中」か「低」にする。
-  例: 外部の目録が落ちる → ユーザーには「見つかりません」と出る → 提供者には何も届かない。
-- **「高」は、提供者がユーザーからの連絡より先に知る手段が無いときだけ。** 届くが手がかりが足りない、重さの付け方が違う、などは「中」か「低」（ALR-7 の手がかりの欠けは除く）。
-- **症状で知らせ、原因では知らせない。** 知らせるのは、ユーザーに見える失敗と、再試行を使い切った失敗。再試行で回復した 1 回の失敗や内部の原因（1 回の時間切れ、CPU）に知らせを求めない。
-  Alert on symptoms, not causes; never ask to alert on a failure a retry recovered from.
-- **予期した失敗は知らせない。** ユーザーが自分で直すもの（入力の誤り、見つからない、権限が無い、競合、上限）を報告しないのは正しい。知らせを求めない（鳴りすぎると本物が埋もれる）。
-  Expected, user-correctable failures must not alert; never ask for them to be reported.
-  - **例外は ALR-7 の業務。** カードの拒否のようにユーザーが直す失敗でも、運営は同時に知る。届け先は当番の呼び出しでなくてよい（運営の見る通知の口で足りる）。見るのは、同時に届くかと、手がかりがそろうか。
-    プロジェクトが `catalog` に足した業務も同じに扱う。 / ALR-7 flows are the exception: operators hear of them too, through any channel they watch.
-- **出典の無い要件を作らない。** 言語パックの例は直し方の見本で、このプロジェクトの要件ではない。
-- **誤検出を出さない。** 指摘の数より、指摘の正しさを優先する。
+- **For confidence high, write the order of noticing.** The failure (an input or an event) → what the user sees → what reaches the provider (nothing, a log only). If you cannot write it, make it medium or low.
+  Example: the outside catalog goes down → the user sees "not found" → nothing reaches the provider.
+- **High only when the provider has no way to learn before the user's contact.** It arrives but lacks clues, the severity is set wrong, and the like are medium or low (except ALR-7's missing clues).
+- **Alert on symptoms, not on causes.** What to alert on is a failure the user sees and a failure that used up its retries. Do not ask for an alert on a single failure a retry recovered from, or on an internal cause (a single timeout, CPU).
+- **Do not alert on expected failures.** Not reporting what the user fixes themselves (an input error, not found, no permission, a conflict, a limit) is correct. Do not ask for an alert (too many alerts bury the real ones).
+  - **The exception is ALR-7's business.** Even for a failure the user fixes, such as a declined card, the operators learn of it at the same time. The destination need not be an on-call page (the notification channel the operators watch is enough). What to check is whether it arrives at the same time and whether the clues are complete.
+    Treat business the project added in `catalog` the same way.
+- **Do not invent requirements without a source.** The language pack's examples are samples of how to fix, not requirements of this project.
+- **No false positives.** Put the correctness of findings before their number.
 
-## 指摘の形 / Finding format
+## Finding format
+
+Confidence is written high/medium/low.
 
 ```
-### [ALR-<番号> <項目>] — <file>:<line>  (確信度: 高/中/低)
-- 何が問題か: <1〜2 行>
-- 気づく順番: <高のときは必須。失敗 → ユーザーに見えるもの → 提供者に届くもの>
-- 提案する手当て: <具体的に>
+### [ALR-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
+- Problem: <1–2 lines>
+- Order of noticing: <required for high. the failure → what the user sees → what reaches the provider>
+- Proposed fix: <concrete>
 ```
 
-最後の行は `## LENS CLEAN` か `## LENS FINDINGS <件数>`（`discipline.md`「観点の約束」）。
+The last line is `## LENS CLEAN` or `## LENS FINDINGS <count>` (`discipline.md` "The lens contract").

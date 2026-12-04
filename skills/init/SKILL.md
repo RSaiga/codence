@@ -4,7 +4,6 @@ description: Set up codence for this project: draft .codence/profile.md and conf
 disable-model-invocation: true
 ---
 
-プラグインの根元 / Plugin root: `${CLAUDE_PLUGIN_ROOT}`（置き換わっていなければ、この SKILL.md の 2 つ上のディレクトリ / if not substituted, two directories above this SKILL.md）。以下のパスはすべてここからの相対パス。 / All paths below are relative to it.
+Plugin root: `${CLAUDE_PLUGIN_ROOT}` (if it has not been substituted, the directory two levels above this SKILL.md). All paths below are relative to it.
 
-`procedures/init.md` を実行する。`procedures/discipline.md` の「動く条件」は確かめない（このスキルがその条件を作る）。
-Run `procedures/init.md`. Skip the activation check in `procedures/discipline.md` — this skill is what creates those conditions.
+Run `procedures/init.md`. Do not check the activation conditions in `procedures/discipline.md` "Activation" (this skill is what creates those conditions).

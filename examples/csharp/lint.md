@@ -1,19 +1,17 @@
-# C# — lint の見本 / Lint examples
+# C# — Lint examples
 
-繰り返した直しを、lint の設定だけで止めるときの書き方。`cycle.md`「lint にできる候補」が、候補があるときだけ読む。
-How to stop a repeated fix with lint configuration alone; read only when `cycle.md` has a lint candidate.
+How to write it when you stop a repeated fix with lint configuration alone. `cycle.md` "Lint candidates" reads this only when there is a candidate.
 
-**道具を決める:** プロジェクトが `Microsoft.CodeAnalysis.BannedApiAnalyzers` を参照していれば、`BannedSymbols.txt`（規則 RS0030）。
-参照していなければ、パッケージを足すことになるので、そう書く（設定だけでは済まない）。
-BannedApiAnalyzers with `BannedSymbols.txt`; if the package is not referenced, say that adding it is required.
+**Choose the tool:** if the project references `Microsoft.CodeAnalysis.BannedApiAnalyzers`, `BannedSymbols.txt` (rule RS0030).
+If it does not, a package has to be added, so write that (configuration alone is not enough).
 
 ```text
-# BannedSymbols.txt（.csproj の <AdditionalFiles Include="BannedSymbols.txt" />）— 時刻は IClock から取る
-P:System.DateTime.Now;IClock.Now を使う
-P:System.DateTime.UtcNow;IClock.UtcNow を使う
-T:System.Net.WebClient;HttpClient を使う
-M:System.Console.WriteLine(System.String);ILogger を使う
+# BannedSymbols.txt (<AdditionalFiles Include="BannedSymbols.txt" /> in the .csproj) — take the time from IClock
+P:System.DateTime.Now;Use IClock.Now
+P:System.DateTime.UtcNow;Use IClock.UtcNow
+T:System.Net.WebClient;Use HttpClient
+M:System.Console.WriteLine(System.String);Use ILogger
 ```
 
-- 先頭の文字は種類（`T:` 型、`M:` メソッド、`P:` プロパティ、`F:` フィールド）。 / The prefix names the symbol kind.
-- 置き換え先そのものは `#pragma warning disable RS0030` か、`.editorconfig` でそのパスの重大度を下げて除く。 / Exempt the replacement with a pragma or `.editorconfig`.
+- The leading characters name the kind (`T:` type, `M:` method, `P:` property, `F:` field).
+- Exempt the replacement itself with `#pragma warning disable RS0030`, or by lowering the severity for its path in `.editorconfig`.

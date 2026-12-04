@@ -1,42 +1,42 @@
-# Go — isolation の見本 / Isolation examples（bench では未検証 / not yet validated by the bench）
+# Go — Isolation examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant nursery's ordering service. Not the project's requirements.
 
-## ISO-1 テナントでの絞り込み
+## ISO-1 Filtering by tenant
 ```go
-// ❌ ID だけで探す（別の店の注文に届く）
+// ❌ Looks up by ID only (reaches another shop's order)
 db.First(&o, id)
-// ✅ 店の ID でも絞る（合わなければ見つからない扱い）
+// ✅ Also filter by the shop's ID (treat a mismatch as not found)
 db.Where("id = ? AND shop_id = ?", id, shopID).First(&o)
 ```
 
-## ISO-3 キーにテナントが入っているか
+## ISO-3 Whether the key contains the tenant
 ```go
-// ❌ キャッシュのキーが商品の ID だけ（店ごとの価格が混ざる）
+// ❌ The cache key is only the item's ID (prices from different shops get mixed)
 key := fmt.Sprintf("price:%d", itemID)
-// ✅ 店の ID をキーに入れる
+// ✅ Put the shop's ID in the key
 key := fmt.Sprintf("price:%d:%d", shopID, itemID)
 ```
 
-## ISO-6 テストのデータの独立
+## ISO-6 Independence of test data
 ```go
-// ❌ ほかのテストが作った行の数に頼る（順番や並列で結果が変わる）
+// ❌ Relies on the number of rows other tests created (the result changes with order and parallelism)
 func TestListOrders(t *testing.T) {
 	orders := listOrders(testDB)
 	assert.Len(t, orders, 3)
 }
-// ✅ テストの中で自分の店を作り、その店の中だけを数える
+// ✅ Create the test's own shop inside the test, and count only within that shop
 func TestListOrders(t *testing.T) {
-	shop := createShop(t, testDB) // t.Cleanup で片付ける
+	shop := createShop(t, testDB) // cleaned up with t.Cleanup
 	createOrders(t, testDB, shop.ID, 3)
 	assert.Len(t, listOrdersFor(testDB, shop.ID), 3)
 }
 ```
 
-## ISO-7 テストが変えて戻さない共有の状態
+## ISO-7 Shared state a test changes and does not restore
 ```go
-// ❌ os.Setenv で変えたまま戻さない（後のテストや並列のテストに漏れる）
+// ❌ Changes it with os.Setenv and does not restore it (leaks into later tests and parallel tests)
 os.Setenv("TAX_RATE", "0.1")
-// ✅ t.Setenv はテストの終わりに戻す（t.Parallel とは併用できないことも守ってくれる）
+// ✅ t.Setenv restores it at the end of the test (and also enforces that it cannot be combined with t.Parallel)
 t.Setenv("TAX_RATE", "0.1")
 ```

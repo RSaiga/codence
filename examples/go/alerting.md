@@ -1,40 +1,40 @@
-# Go — alerting の見本 / Alerting examples（bench では未検証 / not yet validated by the bench）
+# Go — Alerting examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
-`sentry` はプロジェクトの報告の口（`lenses.alerting.report`）の代わり。プロジェクトの口があればそれを使う。 / `sentry` stands in for the project's own reporting path.
+Remedy examples. A fictional plant nursery's ordering service. Not the project's requirements.
+`sentry` stands in for the project's reporting path (`lenses.alerting.report`). If the project has its own path, use that.
 
-## ALR-1 握りつぶし
+## ALR-1 Swallowed error
 ```go
-// ❌ err を捨てる（失敗すると空の一覧になり、ユーザーには「配達できる日がありません」と出る）
+// ❌ Discards err (on failure the list is empty, and the user sees "No delivery dates available")
 slots, _ := h.repo.DeliverySlots(ctx, shopID)
-// ✅ 呼び出し元へ返す（返された err を報告の口へ送る層まで届き、ユーザーにはエラーが出る）
+// ✅ Return it to the caller (it reaches the layer that sends returned errors to the reporting path, and the user sees an error)
 slots, err := h.repo.DeliverySlots(ctx, shopID)
 if err != nil {
 	return fmt.Errorf("delivery slots: %w", err)
 }
 ```
 
-## ALR-2 報告の口を通らないエラーの応答
+## ALR-2 An error response that bypasses the reporting path
 ```go
-// ❌ 500 を返すだけ（ログには残るが、誰にも届かない）
+// ❌ Only returns a 500 (it stays in the log, but reaches no one)
 if err != nil {
 	log.Printf("order failed: %v", err)
-	c.JSON(http.StatusInternalServerError, gin.H{"error": "注文を受け付けられませんでした"})
+	c.JSON(http.StatusInternalServerError, gin.H{"error": "We could not take your order"})
 	return
 }
-// ✅ 応答を返す前に報告の口へ送る
+// ✅ Send it to the reporting path before returning the response
 if err != nil {
 	sentry.CaptureException(err)
-	c.JSON(http.StatusInternalServerError, gin.H{"error": "注文を受け付けられませんでした"})
+	c.JSON(http.StatusInternalServerError, gin.H{"error": "We could not take your order"})
 	return
 }
 ```
 
-## ALR-3 誰も見ていない処理の失敗
+## ALR-3 Failures in processing nobody watches
 ```go
-// ❌ 定期実行の失敗がログに残るだけ
+// ❌ The scheduled job's failure only stays in the log
 c.AddFunc("0 3 * * *", func() { if err := sendReadyMails(ctx); err != nil { log.Println(err) } })
-// ✅ 失敗をジョブの名前つきで送る
+// ✅ Send the failure with the job's name
 c.AddFunc("0 3 * * *", func() {
 	if err := sendReadyMails(ctx); err != nil {
 		hub := sentry.CurrentHub().Clone()
@@ -44,20 +44,20 @@ c.AddFunc("0 3 * * *", func() {
 })
 ```
 
-## ALR-7 運営が同時に知る業務の失敗
+## ALR-7 Business failures operators learn of at the same time
 ```go
-// ❌ 返金の失敗をユーザーに伝えるだけ（運営は問い合わせで知る）
+// ❌ Only tells the user the refund failed (the operators find out from a support inquiry)
 if err != nil {
-	c.JSON(http.StatusBadGateway, gin.H{"error": "返金できませんでした。時間をおいてお試しください"})
+	c.JSON(http.StatusBadGateway, gin.H{"error": "We could not refund you. Please try again later"})
 	return
 }
-// ✅ ユーザーに伝えるのと同時に、誰の・どの操作か・理由をつけて運営の口へ送る
+// ✅ At the same time as telling the user, send it to the operators' path with whose it is, which operation, and the reason
 if err != nil {
 	hub := sentry.CurrentHub().Clone()
 	hub.Scope().SetLevel(sentry.LevelWarning)
 	hub.Scope().SetTags(map[string]string{"operation": "refund", "shop_id": shopID, "customer_id": customerID, "order_id": orderID})
 	hub.CaptureException(err)
-	c.JSON(http.StatusBadGateway, gin.H{"error": "返金できませんでした。時間をおいてお試しください"})
+	c.JSON(http.StatusBadGateway, gin.H{"error": "We could not refund you. Please try again later"})
 	return
 }
 ```

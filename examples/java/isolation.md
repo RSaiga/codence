@@ -1,29 +1,29 @@
-# Java — isolation の見本 / Isolation examples（bench では未検証 / not yet validated by the bench）
+# Java — Isolation examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
-Kotlin でも同じ書き方で読める。 / The same idioms apply to Kotlin.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
+They read the same way in Kotlin.
 
-## ISO-1 テナントでの絞り込み
+## ISO-1 Filtering by tenant
 ```java
-// ❌ ID だけで探す（別の店の注文に届く）
+// ❌ Looks up by ID only (reaches another shop's orders)
 orders.findById(id)
-// ✅ 店の ID でも絞る（合わなければ見つからない扱い）
+// ✅ Also filter by the shop's ID (if it does not match, treat it as not found)
 orders.findByIdAndShopId(id, currentShopId())
 ```
 
-## ISO-3 キーにテナントが入っているか
+## ISO-3 Whether the key contains the tenant
 ```java
-// ❌ キャッシュのキーが商品の ID だけ（店ごとの価格が混ざる）
+// ❌ The cache key is only the item's ID (prices of different shops get mixed)
 @Cacheable(value = "price", key = "#itemId")
-// ✅ 店の ID をキーに入れる
+// ✅ Put the shop's ID in the key
 @Cacheable(value = "price", key = "#shopId + ':' + #itemId")
 ```
 
-## ISO-6 テストのデータの独立
+## ISO-6 Independence of test data
 ```java
-// ❌ ほかのテストが作った行の数に頼る（実行の順番で結果が変わる）
+// ❌ Relies on the number of rows other tests created (the result changes with the run order)
 @Test void listsOrders() { assertThat(service.list()).hasSize(3); }
-// ✅ テストの中で自分の店と注文を作り、@Transactional でテストの終わりに巻き戻す
+// ✅ Create the test's own shop and orders inside the test, and roll back at the end of the test with @Transactional
 @Test @Transactional void listsOrders() {
     Shop shop = shops.save(new Shop("test"));
     orders.saveAll(List.of(new Order(shop), new Order(shop), new Order(shop)));

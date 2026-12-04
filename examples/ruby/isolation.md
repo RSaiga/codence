@@ -1,31 +1,31 @@
-# Ruby — isolation の見本 / Isolation examples（bench では未検証 / not yet validated by the bench）
+# Ruby — Isolation examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
 
-## ISO-1 テナントでの絞り込み
+## ISO-1 Filtering by tenant
 ```ruby
-# ❌ ID だけで探す（別の店の注文に届く）
+# ❌ Looks up by ID only (reaches another shop's orders)
 Order.find(params[:id])
-# ✅ 店の関連から探す（default_scope で絞るなら、unscoped で外す箇所を疑う）
+# ✅ Look it up through the shop's association (if you filter with default_scope, suspect the places that remove it with unscoped)
 Current.shop.orders.find(params[:id])
 ```
 
-## ISO-3 キーにテナントが入っているか
+## ISO-3 Whether the key contains the tenant
 ```ruby
-# ❌ キャッシュのキーが商品の ID だけ（店ごとの価格が混ざる）
+# ❌ The cache key is only the item's ID (prices of different shops get mixed)
 Rails.cache.fetch(["price", item_id]) { compute_price(item_id) }
-# ✅ 店の ID をキーに入れる
+# ✅ Put the shop's ID in the key
 Rails.cache.fetch(["price", shop_id, item_id]) { compute_price(shop_id, item_id) }
 ```
 
-## ISO-6・ISO-7 テストの独立
+## ISO-6, ISO-7 Independence of test data / Shared state a test changes and does not restore
 ```ruby
-# ❌ ほかのテストが作った行の数に頼る。ENV を変えたまま戻さない
+# ❌ Relies on the number of rows other tests created. Changes ENV and does not restore it
 it "lists orders" do
   ENV["TAX_RATE"] = "0.1"
   expect(Order.count).to eq 3
 end
-# ✅ テストの中で作り（トランザクションの巻き戻しで片付く）、ENV は stub する
+# ✅ Create the data inside the test (the transaction rollback cleans it up), and stub ENV
 it "lists orders" do
   stub_const("ENV", ENV.to_h.merge("TAX_RATE" => "0.1"))
   shop = create(:shop); create_list(:order, 3, shop: shop)

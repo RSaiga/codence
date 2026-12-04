@@ -19,7 +19,7 @@ for n, step in enumerate(sys.argv[1:]):
         {"type": "tool_use", "id": f"t{n}", "name": "Bash", "input": {"command": cmd}}]}}))
     print(json.dumps({"type": "user", "message": {"content": [
         {"type": "tool_result", "tool_use_id": f"t{n}", "content": out, "is_error": False}]}}))
-print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "確かめ: eslint で no-restricted-properties が出た"}))
+print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "Check: eslint reported no-restricted-properties"}))
 PY
 }
 verdict() { "$here/grade.sh" "$1" "$2" 0 | python3 -c 'import json,sys; print(json.load(sys.stdin)["pass"])'; }

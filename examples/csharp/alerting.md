@@ -1,46 +1,46 @@
-# C# — alerting の見本 / Alerting examples（bench では未検証 / not yet validated by the bench）
+# C# — Alerting examples (not yet validated by the bench)
 
-直し方の見本。架空の苗の注文のサービス。プロジェクトの要件ではない。 / Remedy examples for a fictional plant nursery; not requirements.
-`SentrySdk` はプロジェクトの報告の口（`lenses.alerting.report`）の代わり。プロジェクトの口があればそれを使う。 / `SentrySdk` stands in for the project's own reporting path.
+Remedy examples. A fictional plant-nursery ordering service. Not project requirements.
+`SentrySdk` stands in for the project's reporting path (`lenses.alerting.report`). If the project has its own path, use that.
 
-## ALR-1 握りつぶし
+## ALR-1 Swallowed error
 ```csharp
-// ❌ 失敗を空の一覧にする（ユーザーには「配達できる日がありません」と出て、報告は出ない）
+// ❌ Turns the failure into an empty list (the user sees "No delivery dates available", and no report goes out)
 List<Slot> slots;
 try { slots = await slotClient.FetchAsync(shopId); } catch { slots = []; }
-// ✅ 捕まえずに投げる（例外の処理のミドルウェアが報告し、ユーザーにはエラーが出る）
+// ✅ Do not catch; let it throw (the exception-handling middleware reports it, and the user sees an error)
 var slots = await slotClient.FetchAsync(shopId);
 ```
 
-## ALR-2 報告の口を通らないエラーの応答
+## ALR-2 An error response that bypasses the reporting path
 ```csharp
-// ❌ 捕まえて 500 を返すだけ（捕まえたので、自動の報告にも届かない）
-catch (Exception e) { logger.LogError(e, "order failed"); return Results.Problem("注文を受け付けられませんでした"); }
-// ✅ 応答を返す前に報告の口へ送る
-catch (Exception e) { SentrySdk.CaptureException(e); return Results.Problem("注文を受け付けられませんでした"); }
+// ❌ Catches and only returns 500 (because it caught the exception, the automatic report never sees it)
+catch (Exception e) { logger.LogError(e, "order failed"); return Results.Problem("We could not accept your order"); }
+// ✅ Send it to the reporting path before returning the response
+catch (Exception e) { SentrySdk.CaptureException(e); return Results.Problem("We could not accept your order"); }
 ```
 
-## ALR-3 誰も見ていない処理の失敗
+## ALR-3 Failures in processing nobody watches
 ```csharp
-// ❌ 常駐の処理の失敗がログに残るだけ
+// ❌ A background service's failure only stays in the log
 protected override async Task ExecuteAsync(CancellationToken ct) {
     while (!ct.IsCancellationRequested) { try { await SendReadyMailsAsync(ct); } catch (Exception e) { logger.LogWarning(e, "ready mails failed"); } await Task.Delay(TimeSpan.FromHours(24), ct); }
 }
-// ✅ 失敗をジョブの名前つきで送る
+// ✅ Send the failure with the job's name
 catch (Exception e) { SentrySdk.CaptureException(e, scope => scope.SetTag("job", "ready-mails")); }
 ```
 
-## ALR-7 運営が同時に知る業務の失敗
+## ALR-7 Business failures operators learn of at the same time
 ```csharp
-// ❌ 返金の失敗をユーザーに伝えるだけ（運営は問い合わせで知る）
-catch (PaymentException) { return Results.Problem("返金できませんでした。時間をおいてお試しください", statusCode: 502); }
-// ✅ ユーザーに伝えるのと同時に、誰の・どの操作か・理由をつけて運営の口へ送る
+// ❌ Only tells the user the refund failed (the operators learn of it from a support inquiry)
+catch (PaymentException) { return Results.Problem("We could not refund your order. Please try again later", statusCode: 502); }
+// ✅ At the same time as telling the user, send it to the operators' path with whose it is, which operation, and the reason
 catch (PaymentException e) {
     SentrySdk.CaptureException(e, scope => {
         scope.Level = SentryLevel.Warning;
         scope.SetTags(new Dictionary<string, string> { ["operation"] = "refund", ["shop_id"] = shopId, ["customer_id"] = customerId, ["order_id"] = orderId });
         scope.SetExtra("reason", e.Code);
     });
-    return Results.Problem("返金できませんでした。時間をおいてお試しください", statusCode: 502);
+    return Results.Problem("We could not refund your order. Please try again later", statusCode: 502);
 }
 ```

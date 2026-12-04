@@ -1,36 +1,29 @@
-# green — 落ちているテストを最小の実装で通す / Make the failing test pass
+# green — Make the failing test pass
 
-リファクタはしない。テストは変えない。 / No refactoring. Never edit the test.
+No refactoring. Never change the test.
 
-1. **落ちているテストがあることを確かめる。** 直前の red が同じ作業ツリーで赤を報告していれば、その結果を使う。
-   全部緑なら、書くものは無い。何が起きているかを報告して止まる。
-2. **いちばん簡単な実装で通す。** きれいでなくてよい。
-   - そのテストだけなら固定値で通るなら、固定値で通す（Fake It）。前の固定値がこのテストで通らなくなったときに初めて、一般化する（Triangulate）。
-   - テストが求めていない処理・エラーの扱い・設定・抽象を足さない。次の振る舞いを先取りしない。
-   - 周りのコードが `tdd.rules` の規約に反していても倣わない。規約に従って書き、食い違いを報告する（周りは直さない）。
-     Existing code that breaks the rules is not a model; follow the rules and report it.
-   - `[remove]`: 廃止する振る舞いのコードと、それで使われなくなったコードを消す。残りのテストが緑なら green。
-   - **最初の通り道（進行中のシナリオが `[skeleton]`）:** 対象のテストは外側のシナリオそのもの。全部の層を**最も薄くつなぐ**ことだけをする。
-     中身は固定値でよい。**内側のテストは書かない。** 下の「1 つの責務に収まらない」で止まる規則は、ここだけ当てはまらない。
-     走らせる前に、`tdd.stack` の `restart_when` のとおりに再起動する。
-   Pass it the simplest way; fake it until the next test forces generality. The skeleton connects every layer as thinly as possible against
-   the outer scenario alone, with no inner tests — the one green that may span layers.
-3. **止まる場合:**
-   - **足すだけでは通せない** → 構造の変更が要る。通すのに、このブランチより前からある行を、振る舞いを足すためではなく、置き場所や形を変えるために
-     書き換えることになるとき（データの持ち方を替える、規則を別の場所へ移す、関数の引数や戻り値の形を変える）がこれに当たる。
-     「置き換えるだけ」「1 関数の中で済む」と小さく見えても、当たれば当たる。このブランチで自分が足した行を直すこと（固定値の一般化など）は当たらない。
-     実装せずに、何がその変更を難しくしているかを報告して止まる。次は `refactor` の type 2（変更を簡単にしてから、簡単な変更をする。`refactor.md`）と伝える
-     （`tdd-cycle` の中では、`cycle.md` がそのまま type 2 を行って続ける）。
-     Cannot pass by adding alone: if passing means rewriting lines older than this branch to change where something lives or its shape
-     (data layout, moving a rule, a function's signature) — however small it looks — stop, say what makes it hard, and point to refactor type 2.
-     Rewriting lines this branch added (generalizing a fake) does not count.
-   - 変更が 1 つの責務に収まらない（最初の通り道を除く） → その項目は大きすぎる。小さな例への割り方を提案して止まる（リストは書き換えない）。
-   - テストの側が間違っていると判断した → 直さずに止まる（red のやり直しになる）。
-4. **テストを走らせる**（`tdd.md`「どこまで走らせるか」の green）。
-   **既存のテストが落ちたら、直さずに止まる。** リストの `[change]`・`[remove]` に載っていない、古い振る舞いを確かめるテストが落ちたなら、
-   どのテストが新しい仕様と食い違うかを報告する。リストに足すかはユーザーが決める。
-   If an existing test breaks and the list does not cover it, stop and report — never rewrite it.
-5. **項目を `[x]` にする。** 最初の通り道は印を付けない（外側が緑になったら `tdd-accept` が `[x]` にする）。新しく要る振る舞いに気づいたら、足さずに報告する。
-6. **止まる。** 報告し、気づいたリファクタの候補は**やらずに**挙げる。次は refactor と伝える（最初の通り道なら `tdd-accept`）。
+1. **Check that there is a failing test.** If the red just before reported red in the same working tree, use that result.
+   If everything is green, there is nothing to write. Report what is happening and stop.
+2. **Make it pass with the simplest implementation.** It need not be clean.
+   - If a fixed value passes that test alone, pass it with a fixed value (Fake It). Generalise only when an earlier fixed value no longer passes this test (Triangulate).
+   - Do not add processing, error handling, settings or abstractions the test does not ask for. Do not get ahead of the next behaviour.
+   - Even if the surrounding code breaks the rules in `tdd.rules`, do not copy it. Write by the rules and report the mismatch (do not fix the surroundings).
+   - `[remove]`: delete the code of the behaviour being retired and the code that is no longer used because of it. If the remaining tests are green, it is green.
+   - **First path through (the scenario in progress is `[skeleton]`):** the target test is the outer scenario itself. Only **wire every layer as thinly as possible**.
+     The contents may be fixed values. **Write no inner tests.** The rule below that stops you when the change "does not fit in one responsibility" is the only rule that does not apply here.
+     Before running, restart as `tdd.stack`'s `restart_when` says.
+3. **When to stop:**
+   - **It cannot be passed by adding alone** → a structural change is needed. This is the case when passing it means rewriting lines that existed before this branch, not to add behaviour but
+     to change where something lives or its shape (changing how data is held, moving a rule elsewhere, changing a function's arguments or return shape).
+     However small it looks ("it's just a replacement", "it stays inside one function"), if it matches, it counts. Fixing lines you added on this branch (generalising a fixed value and the like) does not count.
+     Do not implement; report what makes the change hard and stop. Say that next is `refactor` type 2 (make the change easy, then make the easy change; `refactor.md`)
+     (inside `tdd-cycle`, `cycle.md` does type 2 directly and goes on).
+   - The change does not fit in one responsibility (except the first path through) → the item is too big. Propose how to split it into smaller examples and stop (do not rewrite the list).
+   - You judged that the test side is wrong → do not fix it; stop (red is redone).
+4. **Run the tests** (green in `tdd.md` "How much to run").
+   **If an existing test fails, do not fix it; stop.** If a test that checks old behaviour and is not on the list's `[change]` or `[remove]` items fails,
+   report which test disagrees with the new spec. The user decides whether to add it to the list.
+5. **Mark the item `[x]`.** The first path through gets no mark (`tdd-accept` marks it `[x]` when the outer test goes green). If you notice a newly needed behaviour, report it without adding it.
+6. **Stop.** Report, and list the refactoring candidates you noticed **without doing them**. Say that next is refactor (`tdd-accept` for the first path through).
 
-**しないこと / Never:** リファクタ・名前の変更・関数の切り出し、テストの書き換え、求められていない処理の追加。
+**Never:** refactor, rename, or extract functions; rewrite the test; add processing nobody asked for.

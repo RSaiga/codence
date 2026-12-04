@@ -1,69 +1,60 @@
-# review-more — review の、ふだん使わない分岐 / Review: the less common branches
+# review-more — Review: the less common branches
 
-`review.md` が指したときだけ読む。 / Read only when `review.md` points here.
+Read this only when `review.md` points here.
 
-## 対象の指定 / Targets
+## Targets
 
-呼び出しの指定で、対象と読み方が 4 つに分かれる。 / The invocation picks one of four targets.
+The invocation picks one of four targets and ways of reading.
 
-| 指定 | 対象 | 見るところ |
+| Given | Target | What is looked at |
 |---|---|---|
-| なし | 作業中の変更（コミット済み・未ステージ・ステージ済みを合わせたもの） | 変更した行 |
-| ブランチ名かコミットの範囲（`main..HEAD`・`HEAD~3..`・PR のブランチ） | その範囲の差分（実装したあとのレビュー） | 変更した行 |
-| プルリクエストの URL | そのプルリクエストの差分（手元に取り込まずに読む） | 変更した行 |
-| ファイルかディレクトリ | **そのコード全体**（コードのレビュー。変更に限らない） | ファイルのすべての行 |
+| Nothing | The working change (committed, unstaged and staged combined) | Changed lines |
+| A branch name or commit range (`main..HEAD`, `HEAD~3..`, a PR's branch) | The diff of that range (a review after implementing) | Changed lines |
+| A pull request URL | That pull request's diff (read without bringing it into the working tree) | Changed lines |
+| A file or directory | **All of that code** (a code review, not limited to a change) | Every line of the files |
 
-- ブランチ名かコミットの範囲なら、下のコマンドの `<diff_base>` と作業中の差分の代わりに、その範囲の `git diff --name-only <範囲>` と `git diff <範囲>` を使う。
-- プルリクエストの URL なら、URL から番号を取り、それを参照する名前に直す（`/pull/<番号>` は `pull/<番号>/head`、
-  `/merge_requests/<番号>` は `merge-requests/<番号>/head`）。どちらの形でもなければ、ブランチ名か範囲で指定し直すよう伝えて止まる。
-  `git remote -v` から、URL のホストとリポジトリに合うリモートを選ぶ（無ければ止まる）。次の 1 つのコマンドで取り込む:
+- For a branch name or commit range, use `git diff --name-only <range>` and `git diff <range>` for that range in place of `<diff_base>` and the working diff in the command below.
+- For a pull request URL, take the number from the URL and turn it into a ref name (`/pull/<number>` becomes `pull/<number>/head`,
+  `/merge_requests/<number>` becomes `merge-requests/<number>/head`). If it is in neither form, tell the user to give a branch name or range instead, and stop.
+  From `git remote -v`, pick the remote that matches the URL's host and repository (if there is none, stop). Fetch with this one command:
   ```
-  git fetch -q <リモート> <diff_base> && git fetch -q <リモート> <参照する名前> && git rev-parse FETCH_HEAD
+  git fetch -q <remote> <diff_base> && git fetch -q <remote> <ref> && git rev-parse FETCH_HEAD
   ```
-  出てきたコミットを `<先頭>` として、範囲 `<リモート>/<diff_base>...<先頭>` で上の範囲と同じに読む。作業ツリーは変えない（checkout しない）。
-  周りの文脈も作業ツリーではなく `git show '<先頭>:<パス>'` で読む（作業ツリーは別のブランチのことがある）。
-  比べる先は `diff_base` と見なす。プルリクエストが別のブランチに向いているなら、要約にそう書き、範囲で指定し直せることを添える。
-  For a pull/merge request URL, fetch its head ref without checking out, review `<remote>/<diff_base>...<head>`, and read context with `git show`, not the working tree.
-- ファイルかディレクトリなら、差分ではなくファイルそのものを読む。`profile.md` の `code` に当てはまるファイルが 30 を超えるなら、
-  分け方（フォルダごと、機能ごと）を示して止まる（一度に読むと、どの観点も浅くなる）。`acceptance` は対象にしない（リストのシナリオがあるときだけの観点）。
-- 変更を対象にするときは、変更した行を中心に見る。ファイルかディレクトリを対象にするときは、すべての行が対象。
-  For a change, focus on changed lines; for files or directories, every line is in scope.
+  Take the commit it prints as `<head>`, and read the range `<remote>/<diff_base>...<head>` the same way as a range above. Do not change the working tree (do not check out).
+  Read the surrounding context with `git show '<head>:<path>'` too, not from the working tree (the working tree may be on another branch).
+  Treat `diff_base` as the base to compare against. If the pull request targets a different branch, say so in the summary, and add that the user can give a range instead.
+- For a file or directory, read the files themselves, not a diff. If more than 30 files match `profile.md`'s `code`,
+  show a way to split them (by folder, by feature) and stop (reading them all at once makes every lens shallow). Do not run `acceptance` on it (that lens applies only when the list has scenarios).
+- When the target is a change, focus on the changed lines. When the target is a file or directory, every line is in scope.
 
-## 観点を選ぶ / Route
+## Route
 
-`config.yaml` の `router` が `inert` のときだけ行う（既定の `none` では、すべての観点を実行する）。観点のファイルを読む前に、1 の差分だけで決める。
-- **security・concurrency・isolation・alerting・logging・datamodel を飛ばしてよいのは、変更したすべての行が次のどれかに当たるときだけ。** 1 行でも当たらなければ、すべて実行する。迷ったら実行する。
-  - コメントか空行だけの変更。
-  - テストのファイル（`tdd.tests` の置き場所）に、新しいテストのケースを足すだけ。共有の準備・環境変数・時刻・モジュールの変数・ファイルに触れない。
-    この場合も `isolation` は飛ばさない（テスト同士のデータの独立は、この観点が見るもの）。
-  - 1 つの関数の中だけで、名前を変えるだけ（ほかの字句は同じ）。
-- `structure` は常に実行する。`acceptance` はリストで決まる（`router` に関わらない）。プロジェクトが足した項目（`catalog`）を持つ観点は飛ばさない。
-- 飛ばした観点と、当たった条件を報告に書く（「飛ばした: security, concurrency — コメントだけの変更」）。飛ばした観点は `CLEAN` ではない。
-Run only with `router: inert`: skip security, concurrency, isolation, alerting, logging and datamodel only when every changed line is a comment, a new test case that touches no
-shared state (isolation still runs on test changes), or a rename inside one function; otherwise run everything. Report what was skipped and why; a skipped lens is not CLEAN.
+Do this only when `config.yaml`'s `router` is `inert` (with the default `none`, run every lens). Decide from the diff in 1 alone, before reading the lens files.
+- **You may skip security, concurrency, isolation, alerting, logging and datamodel only when every changed line falls under one of the following.** If even one line does not, run them all. When in doubt, run.
+  - A change of comments or blank lines only.
+  - Only adding new test cases to test files (the places in `tdd.tests`), touching no shared setup, environment variables, time, module variables or files.
+    Even in this case, do not skip `isolation` (keeping tests' data independent of each other is what this lens looks at).
+  - Only renaming, inside one function (every other token unchanged).
+- Always run `structure`. `acceptance` is decided by the list (regardless of `router`). Never skip a lens that has items the project added (`catalog`).
+- Write in the report the lenses skipped and the condition met ("skipped: security, concurrency — comment-only change"). A skipped lens is not `CLEAN`.
 
-## 別の文脈で動かす / Fresh-context runners
+## Fresh-context runners
 
-- **`subagent`**: 観点を新しい文脈で動かす。ツールに `lens-runner` の担当があればそれを、無ければ新しい文脈の担当を使う。
-  渡すのは、観点のファイルの絶対パス・基準のファイル・見本のファイル・プロジェクトの根元・`diff_base`・対象のファイルの一覧（追跡外を含む）だけ。
-  `datamodel` を渡すときは、対象のファイルの一覧に、`code` に当てはまらないスキーマのファイル（`review.md` の 1 で残したもの）も入れる。
-  担当は差分を `git diff <diff_base>` で自分で読む（読むだけのコマンドに限る）。
-  - `runner_mode: parallel`（既定）: 観点ごとに 1 つずつ、同時に起動する。
-  - `runner_mode: combined`: 1 つの担当にすべての観点を渡す。返事は観点ごとに `### 観点: <名前>` の節に分け、節ごとに最後の行を書かせる。
-  - `runner_model`: 担当のモデル。無ければ親と同じ。
-  - 担当が起動できない・返事に最後の行が無い・形が違う観点は、`## LENS STOPPED` として扱う（`CLEAN` にしない）。
-  - 担当の指摘は、見出しの形のまま回答に写す（要約して形を崩さない）。
-- **`command`**: 観点を外のコマンドで動かす（別のツールの CLI など）。`runner_command` は引数の配列で、`{root}` だけを置き換える。
-  渡すもの（`subagent` と同じ）をプロンプトにして、リポジトリの外の一時ファイルに書き、**標準入力**で渡す。プロンプトを引数に入れない。
-  引数は要素ごとに引用して並べ、シェルの文字列に組み立て直さない。`runner_mode` は `subagent` と同じに扱う。
-  10 分で終わらない・0 以外で終わる・最後の行が無い観点は `## LENS STOPPED`。`combined` では、頼んだ観点ごとに節がちょうど 1 つあることを確かめる。
-  `command` runs each lens through `runner_command` (an argv array; only `{root}` is substituted) with the prompt on stdin, never in an argument.
-  A timeout (10 min), a non-zero exit or a missing last line makes that lens STOPPED.
-A lens that fails to start or answers without its last line is STOPPED, never CLEAN.
+- **`subagent`**: run the lenses in a fresh context. If the tools have a `lens-runner` agent, use it; otherwise use a fresh-context agent.
+  Pass only the absolute path of the lens file, the catalog, the example files, the project root, `diff_base`, and the list of target files (including untracked ones).
+  When passing `datamodel`, also include in the list of target files the schema files that do not match `code` (the ones kept in `review.md` step 1).
+  The agent reads the diff itself with `git diff <diff_base>` (read-only commands only).
+  - `runner_mode: parallel` (default): start one agent per lens, at the same time.
+  - `runner_mode: combined`: give all the lenses to one agent. Have it split its answer into a `### Lens: <name>` section per lens, with a last line for each section.
+  - `runner_model`: the agent's model. If absent, the same as the parent.
+  - A lens whose agent cannot start, whose answer has no last line, or whose answer has the wrong form is treated as `## LENS STOPPED` (never `CLEAN`).
+  - Copy the agent's findings into your answer in their heading form (do not summarize them and break the form).
+- **`command`**: run the lenses with an outside command (another tool's CLI or the like). `runner_command` is an argument array, and only `{root}` is substituted.
+  Make a prompt of what is passed (the same as for `subagent`), write it to a temporary file outside the repository, and pass it on **standard input**. Never put the prompt in an argument.
+  Quote each argument as its own element; never reassemble them into a shell string. Treat `runner_mode` the same as for `subagent`.
+  A lens that does not finish within 10 minutes, exits non-zero, or has no last line is `## LENS STOPPED`. With `combined`, check that there is exactly one section per lens requested.
 
 ## acceptance
 
-`acceptance` だけは別に扱う。今のブランチのリスト（`tdd.md`「テストのリスト」）が無ければ、この観点は飛ばしてそう書く。
-あれば、`[~]` か `[x]` のシナリオ（`[remove]` を除く）ごとに、`accept.md` の「受け入れの観点」の 1・2 のとおり新しい文脈で起動し、返事をそのまま並べる。
-`acceptance` runs per scenario of the branch list in a fresh context (as in accept.md); with no list, skip it and say so.
-
+Only `acceptance` is handled separately. If the current branch has no list (`tdd.md` "The test list"), skip this lens and say so.
+If there is one, for each `[~]` or `[x]` scenario (except `[remove]`), start a fresh context as in steps 1 and 2 of `accept.md` "The acceptance lens", and list the answers as they are.

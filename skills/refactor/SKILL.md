@@ -4,14 +4,11 @@ description: Restructure code outside TDD: find smells with the structure lens a
 disable-model-invocation: true
 ---
 
-プラグインの根元 / Plugin root: `${CLAUDE_PLUGIN_ROOT}`（置き換わっていなければ、この SKILL.md の 2 つ上のディレクトリ / if not substituted, two directories above this SKILL.md）。以下のパスはすべてここからの相対パス。 / All paths below are relative to it.
+Plugin root: `${CLAUDE_PLUGIN_ROOT}` (if it has not been substituted, the directory two levels above this SKILL.md). All paths below are relative to it.
 
-最初の 1 回の往復で、次を**まとめて**行う（キットのファイルは Read を並べて読む。シェルの `cat` でまとめない。プロジェクトの外にあり、許可を求められて止まる）:
-- `procedures/discipline.md`、`procedures/review.md`、`procedures/refactor-only.md`、`procedures/refactor.md`、`procedures/commit.md`、`lenses/structure.md` を読む。呼び出しに対象の指定があれば `procedures/review-more.md` も読む。
-- `git rev-parse --show-toplevel; git branch --show-current; cat .codence/profile.md .codence/config.yaml` を、プラグインではなく**プロジェクトの現在のディレクトリで**実行する。
+In the first turn, do the following **together** (read the kit's files with Read, several Reads side by side; never batch them with shell `cat`: they sit outside the project, and the shell stops to ask for permission):
+- Read `procedures/discipline.md`, `procedures/review.md`, `procedures/refactor-only.md`, `procedures/refactor.md`, `procedures/commit.md` and `lenses/structure.md`. If the invocation names a target, also read `procedures/review-more.md`.
+- Run `git rev-parse --show-toplevel; git branch --show-current; cat .codence/profile.md .codence/config.yaml` **in the project's current directory**, not the plugin's.
 
-次の往復で、`lenses.structure.catalog` と `tdd.rules` の規約をまとめて読む。そのあと、動く条件を確かめてから `procedures/refactor-only.md` を実行する。
-呼び出しに続く文字列があれば、対象の指定（ファイル・フォルダ・ブランチ・コミットの範囲）として扱う。
-
-In the first turn, together (kit files with Read, never batched with `cat`): read the procedures and the structure lens above, and run the command in the project's current directory. In the next turn, read the catalog and
-the `tdd.rules` files. Then check the activation conditions and run `procedures/refactor-only.md`. Text after the invocation names the target.
+In the next turn, read the catalog in `lenses.structure.catalog` and the rule files in `tdd.rules`, together. Then check the activation conditions and run `procedures/refactor-only.md`.
+Treat any text after the invocation as the target (files, folders, a branch, or a range of commits).

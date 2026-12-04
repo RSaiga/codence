@@ -1,20 +1,20 @@
-# refactor-only — TDD の外で構造を直す / Restructure outside TDD
+# refactor-only — Restructure outside TDD
 
-振る舞いを変えない。テストの期待値を変えない。テストを足さない。 / No behavior change; assertions untouched; no new tests.
-直してよいのは、既存のテストが守っている場所だけ。 / Touch only what existing tests guard.
+Do not change behaviour. Do not change tests' expected values. Do not add tests.
+Change only places that existing tests guard.
 
-1. **対象を決める。** 呼び出しの指定に従う（`review.md`「対象を決める」と同じ。指定があれば `review-more.md`「対象の指定」）: 無ければ作業中の変更、ブランチ名やコミットの範囲ならその差分、
-   ファイルやフォルダならそのコード全体。
-2. **匂いを挙げる。** `lenses/structure.md` を、`lenses.structure.catalog` と `tdd.rules` の規約に照らして実行する（読むだけ）。
-   挙げた匂いの数と場所を書く。直すものが無ければ、無いと言って止まる。リファクタをひねり出さない。
-3. **最初が緑であることを確かめる。** `tdd.suites` の `fast` のスイートを全体で走らせる。`tdd.known_failures` に名前のある失敗だけを除き、
-   ほかが落ちていれば、何が落ちているかを報告して止まる。`tdd.suites` が無ければ、振る舞いを確かめる手段が無いので止まる。
-4. **守っているテストを確かめる。** 匂いごとに、その場所を通るテストを検索で探す（呼び出し・名前・境界のテスト）。見つからない匂いは直さず、
-   「テストで守られていない」として報告に残す（足すべきテストの案を 1 行で書く）。
-5. **1 つずつ直す**（`refactor.md` の 4〜6 と同じ規律）。直すたびに、その手が触った範囲のテストを走らせる。
-   アサーションか期待値を変えないと緑にならない、振る舞いが変わる、バグを見つけた → 直さずに止まって報告する。
-6. **最後に緑を確かめる。** `fast` のスイートを全体で、`slow` のスイートは触ったパスだけ走らせる。
-7. **コミット** — `commit.md`。種類は `refactor`。匂いごとにコミットを分けてよい。`commit: never` ならコミットの案を残す。
-8. **報告する。** 直した匂い（場所・手当て・走らせたテスト）、直さなかった匂いと理由（テストで守られていない、振る舞いが変わる）、コミット。
+1. **Decide the target.** Follow what the call specifies (the same as `review.md` "1. Scope"; if a target is given, `review-more.md` "Targets"): with nothing given, the changes in progress; for a branch name or a range of commits, that diff;
+   for a file or folder, all of its code.
+2. **List the smells.** Run `lenses/structure.md` against `lenses.structure.catalog` and the rules in `tdd.rules` (read only).
+   Write how many smells you listed and where. If there is nothing to fix, say so and stop. Never invent a refactoring.
+3. **Confirm it is green to start with.** Run the `fast` suites of `tdd.suites` in full. Excluding only failures named in `tdd.known_failures`,
+   if anything else fails, report what is failing and stop. If there is no `tdd.suites`, there is no way to check behaviour, so stop.
+4. **Find the guarding tests.** For each smell, search for tests that go through that place (search by its calls, its names, and the tests at its boundaries). Do not fix a smell for which none is found;
+   leave it in the report as "not guarded by a test" (with a one-line proposal for the test to add).
+5. **Fix one at a time** (the same discipline as `refactor.md` 4 to 6). After each fix, run the tests for the area that move touched.
+   If it will not go green without changing an assertion or expected value, if behaviour changes, or if you find a bug → do not fix it; stop and report.
+6. **Confirm green at the end.** Run the `fast` suites in full, and the `slow` suites only for the paths you touched.
+7. **Commit** — `commit.md`. The type is `refactor`. You may split commits per smell. With `commit: never`, leave the proposed commit.
+8. **Report.** The smells you fixed (place, move, tests run), the smells you did not fix and why (not guarded by tests, behaviour would change), and the commits.
 
-**しないこと / Never:** テストの追加・削除・期待値の変更、機能の追加、「ついで」の修正、テストで守られていない場所の変更、まとめて直して最後に 1 回だけ走らせること。
+**Never:** add or delete tests or change expected values, add features, make "while I'm at it" fixes, change places not guarded by tests, or fix several things together and run the tests only once at the end.
