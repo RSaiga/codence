@@ -59,5 +59,5 @@ Have the second look not for impressions of good or bad but for **gaps and error
 
 Have it write its answer as lines of `- [P<number>] <finding> — <basis (the place in the request, the material or the draft)>`, with the last line `## PLAN REVIEW <count>`.
 
-The first marks each finding `adopted` (how the draft was changed) or `rejected` (why). Show the revised draft together with a table of findings and answers,
+The first marks each finding with the word `adopted` (and how the draft was changed) or `rejected` (and why); the two words stay in English, as fixed forms do. Show the revised draft together with a table of findings and answers,
 and go on to `plan.md` 6 as usual (wait only when the request asks for it). If the second stopped, say so and show only the first's draft.

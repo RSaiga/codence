@@ -116,6 +116,7 @@ After the loop (ran through or stopped), look at whether you repeated the same f
 
 ## Report
 
+Write the whole report in the profile's `language` (for `ja`, Japanese): the account of what was done and everything you fill into the lines below. Only the fixed labels (`Done:`, `Stopped because:` and the like) stay in English.
 Start with the one-line declaration of how you run the tests. For a double loop, one line per scenario and, under it, one line per inner item:
 ```
 [A<n>] <scenario name> (say so if it is the first path through)
@@ -134,7 +135,7 @@ Done: <n> scenarios, <m> inner items / Left: <n'> scenarios, <m'> inner items (w
 Commits: <hashes and subjects> (with commit: never, the proposed commits)
 Full run: <the full run after leaving the loop, and the acceptance tests from empty data: commands and results>
 Docs:     <stale facts fixed and their commit, and those only reported; "no drift" if none>
-Stack:    stopped
+Stack:    <stopped | not started>
 Stopped because: <which stop condition; "list ran out" if it ran to the end>
 ```
 In a run with the lens re-read, add `final-review.md`'s "Re-read:" and "Dismissed:" lines.

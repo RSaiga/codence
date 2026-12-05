@@ -80,8 +80,10 @@ Project-specific facts come from the profile's `tdd` block. Never fill in by gue
 - **A double-loop list** puts scenarios (`### [ ] A<n> <name>`) under `## Acceptance`, with their inner items beneath them (format in `plan.md`).
   Scenario marks: `[ ]` not started, `[~]` written with the in-progress tag and seen failing on behaviour, `[x]` green with the tag removed. **There is always only one `[~]` scenario in progress.**
   Inner items are taken from under the scenario in progress.
-- **Never add items yourself.** When you notice a behaviour that is needed, report it; the user decides whether to add it. Two exceptions:
+- **A line ending in ` — parked D<n>`** (`unattended.md`) is set aside: no stage picks it until a person removes the note. It is still unfinished, so it counts in `Left:`.
+- **Never add items yourself.** When you notice a behaviour that is needed, report it; the user decides whether to add it. Three exceptions:
   one missing behaviour shown by a listed scenario's outer failure is added inside that scenario (`accept.md`; its source is "failure of scenario A<n>");
+  one promise the acceptance lens found broken is added inside its scenario (`accept.md`; its source is "acceptance lens on A<n>", or "acceptance lens on the whole list");
   and the lens re-read after the list runs out adds one `[fix]` per finding that shows a wrong behaviour (`final-review.md`).
 
 ## Changing untested code
@@ -128,6 +130,6 @@ Changed: <files touched, a few words each>
 Tests:   <the command run> → <the gist of the raw output>
 Records: <records opened for an unintended failure, and what they showed>
 Source:  <where the expected values were taken from>
-Left:    <n not started; "done" if 0>
+Left:    <n not yet [x] (in progress and parked included); "done" if 0>
 Next:    <the next stage>
 ```

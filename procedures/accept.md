@@ -9,7 +9,7 @@ The list's state decides exactly one thing to do:
 | No list | Report, point to `tdd-plan`, and stop |
 | No `## Acceptance` section (single layer) | There is no outer loop. Report, point to `tdd-red`, and stop |
 | `tdd.acceptance` is `none` | There is no way to run the outer test. Report and stop |
-| No `[~]` scenario, and `[ ]` scenarios remain | **A. Write the scenario and watch it fail** |
+| No `[~]` scenario, and `[ ]` scenarios that are not parked remain | **A. Write the scenario and watch it fail** |
 | A `[~]` scenario with `[ ]` or `[~]` left inside it | Run nothing. Report what remains, point to `tdd-red`, and stop |
 | A `[~]` scenario with every inner item `[x]` (always the case for the first path through, which has no inner items) | **B. Run the scenario** |
 | Every scenario `[x]` and no `[ ]` inside | **C. Done** (below) |
@@ -54,9 +54,9 @@ The list's state decides exactly one thing to do:
 
 1. **Run the acceptance lens with the scope `whole list`** (when `acceptance` is in `lenses`). This catches what was left as a fixed value on the first path through,
    and promises in the source that no scenario checks. Write the record at the top of the list (under the done-when line).
-   On `FINDINGS`, add the broken promise as exactly one inner item of the closest scenario and set that scenario back to `[~]` (remove its `[skeleton]` mark if it has one:
+   On `FINDINGS`, add the broken promise as exactly one inner item of the closest scenario (source: "acceptance lens on the whole list" and the input that breaks it) and set that scenario back to `[~]` (remove its `[skeleton]` mark if it has one:
    every layer is wired by now, so treat it as an ordinary scenario); write all the other findings in the report, point to `tdd-red`, and stop.
-   If the promise fits no scenario, add nothing; report and stop (the user decides).
+   If the promise fits no scenario, add nothing; report and stop (the user decides). On `STOPPED`, report why and stop.
 2. Stop the stack you started, report "done", and stop.
 
 ## The acceptance lens

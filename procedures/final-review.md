@@ -25,7 +25,7 @@ Apply these to each finding, one at a time, from the top. Do not count a finding
 2. **A finding that can be fixed without changing behaviour** (a structural smell, names, where things live, duplication and so on): fix it under the discipline of `refactor.md` 4 to 6, as one `refactor` commit.
    If no test passes through that place, do not fix it; leave it in the report as `dismissed: not guarded by a test (test to add: <one line>)`.
 3. **A finding that needs a design decision** (there are two or more ways to fix it, and the choice changes the behaviour or structure a lot):
-   if `on_doubt` is `stop`, stop here and ask. If it is `log`, choose the reversible way as `unattended.md` "Decide and go on" says, fix it as 1 or 2, and write it in the decision log.
+   if `on_doubt` is `stop`, stop here and ask (in the profile's `language`, like the rest of the report). If it is `log`, choose the reversible way as `unattended.md` "Decide and go on" says, fix it as 1 or 2, and write it in the decision log.
    `datamodel` findings (which change the schema's shape) go here too. Even with `log`, do not rewrite an applied migration; fix it with a new migration.
    `logging` questions (LOG-5) go here too. With `stop`, ask, add the answer (keep it, or do not keep it and why) to the list of logs, and if it is kept, fix it as 1.
    With `log`, choose to keep it (never leave it silently missing) and write it in the decision log as a question.
@@ -43,6 +43,7 @@ The `[fix]` items this procedure adds are the exception to `tdd.md` "Never add i
 
 ## 4. Report
 
+The lens answers you read may be in English; the report is not. Write all of it in the profile's `language` (for `ja`, Japanese), the question you stop on included. Only the fixed labels stay in English.
 Add the following lines to the last block of `cycle.md`'s report:
 ```
 Re-read:   round 1 FINDINGS <n> (fixed <a>, dismissed <b>) / round 2 … / round <n> CLEAN (if it could not be read in a fresh context, say so)

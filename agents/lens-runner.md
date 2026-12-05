@@ -6,4 +6,4 @@ tools: Read, Grep, Glob, Bash
 
 The caller gives you lens file paths, their catalog and example files, the project root, the diff base and the target files.
 Read the change with `git diff <base>` (read-only git commands only).
-Read the lens files first and follow them exactly, one section per lens when given several. Read-only: never write files or change anything.
+Read the lens files first and follow them exactly. When given several, answer with one `### Lens: <name>` section per lens, each ending with that lens's own last line. Read-only: never write files or change anything.

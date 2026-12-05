@@ -53,7 +53,7 @@ What is compared is the mean total CLI cost per run. The baseline spread is at m
 | Difference in the mean | Verdict |
 |---|---|
 | **Down 15% or more** | Counts as an improvement (adopted if section 2 is met) |
-| Down 5–15% | No verdict. Extend both versions to 6 runs. If it still does not reach 15% at 6 runs, "no difference" |
+| Down 5% or more, under 15% | No verdict. Extend both versions to 6 runs. If it still does not reach 15% at 6 runs, "no difference" |
 | Under 5% | No difference. Keep the one whose procedure is shorter and simpler |
 | Up | Not adopted unless it beats the old version on some point of quality (section 2) |
 
@@ -83,5 +83,5 @@ treat that as a drop in quality unless the reason can be explained (not adopted,
 
 ## 7. Number of runs
 
-- n=3 is exploration, to get a rough read. What decides adoption is a comparison extended to 6 runs under the rules of sections 2 and 3, or a comparison where the difference is clear at 3 runs.
+- n=3 is exploration, to get a rough read. What decides adoption is a comparison extended to 6 runs under the rules of sections 2 and 4, or a comparison where the difference is clear at 3 runs.
 - Keep evaluation tasks separate from the tasks used for tuning (do not tune and evaluate on the same task).

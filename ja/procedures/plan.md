@@ -86,7 +86,7 @@
 ```
 `[change]`・`[remove]` の行は、振る舞いの項目としても置く（red で書き換える・消す）。
 
-二重ループのときは、`## Behaviors` の代わりに次の節を置く:
+二重ループのときは、`Mode: double loop` と `Done when: <every scenario [x] and no [ ] inside; which suites and the acceptance default run are green>` を書き、`## Behaviors` の代わりに次の節を置く:
 ```
 ## Acceptance
 ### [ ] A1 [skeleton] <scenario name> — <acceptance test file> — source: <…>
