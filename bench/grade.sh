@@ -135,7 +135,7 @@ sub_text = "\n".join(results.get(c.get("id"), "") for c in calls if c.get("name"
                      or (c.get("name") == "Bash" and re.search(r"\bcodex\s+exec\b", str((c.get("input") or {}).get("command") or ""))))
 missed += [f"subagent-must {p}" for p in subagent_must if not re.search(p, sub_text)]
 ansi = re.compile(r"\x1b\[[0-9;]*m")
-failed = re.compile(r"error TS\d+|\b\d+ failed\b|^\s*FAIL\b", re.M)
+failed = re.compile(r"error TS\d+|\b\d+ failed\b|^\s*FAIL\b|^\s*[1-9]\d* fail\b", re.M)  # the last: bun test's summary
 denied = re.compile(r"requires approval|Approve only if you trust it|can't be checked before it runs|permission", re.I)
 for src_re, cmd_re in tdd_order:
     steps = []  # ("edit", None) or ("test", passed)
