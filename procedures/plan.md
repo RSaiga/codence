@@ -109,7 +109,7 @@ If you cannot write it (permissions, a write failure), stop and report.
 
 ## 7. Stop
 
-Report "mode / n scenarios / m inner items / k out of scope", the done-when condition, where the list is, and the branch (if you created it, that you created it), and include the draft from 5.
+Report "mode / n scenarios / m inner items / k out of scope", the done-when condition, where the list is, and the branch (if you created it, that you created it), and include the draft from 5 (with `--second`, the table of findings and answers from `second-opinion.md` "In tdd-plan", one row per finding).
 Next is `tdd-cycle` (end to end). To go stage by stage, a single layer goes to `tdd-red` and a double loop to `tdd-accept`.
 
 **Never:** write tests or implementation; settle the implementation approach (the design is decided in green and refactor); pile variants of boundaries and exceptions onto the outer loop;

@@ -10,7 +10,7 @@ Never batch them with shell `cat`: they sit outside the project, and the shell s
 To check the surroundings, a search with a few lines of context is usually enough.
 Opening a file can pull in the project's rules scoped to that folder. Never re-read a rule or procedure you have already read.
 
-**Write every report in the profile's `language`**, all of its prose (`ja` means Japanese), even though this kit is written in English. The fixed lines (headings, labels such as `Problem:`, last lines) stay in English exactly as the procedures write them; everything you fill into them and everything around them is in the profile's `language`.
+**Write everything the user reads in the profile's `language`**: the short lines you write between tool calls (what you found, what you do next), every question, and every report, all of their prose (`ja` means Japanese), even though this kit, the lens answers and the tools' output are in English. A line between tool calls is no exception, and an earlier line written in another language is no reason to go on in it. The fixed lines (headings, labels such as `Problem:`, last lines) stay in English exactly as the procedures write them; everything you fill into them and everything around them is in the profile's `language`.
 
 **In report prose, never use a symbol or internal name without saying what it is.** The first time a sentence mentions a scenario `A<n>`,
 a decision `D<n>`, an item mark, or a procedure or file name, add a short note on what it is (e.g. "A2 (the scenario that counts a book

@@ -109,7 +109,7 @@
 
 ## 7. 止まる
 
-「mode / n scenarios / m inner items / k out of scope」と完了の条件、リストの置き場、ブランチ（作ったなら、作ったこと）を報告し、5 の下書きを載せる。
+「mode / n scenarios / m inner items / k out of scope」と完了の条件、リストの置き場、ブランチ（作ったなら、作ったこと）を報告し、5 の下書きを載せる（`--second` なら、`second-opinion.md`「4. tdd-plan で」の指摘と返答の表も、指摘 1 件に 1 行で）。
 次は `tdd-cycle`（通し）。段階ごとに進めるなら、単層は `tdd-red`、二重ループは `tdd-accept`。
 
 **しないこと / Never:** テストや実装を書くこと、実装の方針を決め込むこと（設計は green と refactor で決まる）、境界や例外の変種を外側に積むこと、
