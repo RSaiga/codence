@@ -138,7 +138,7 @@ Docs:     <stale facts fixed and their commit, and those only reported; "no drif
 Stack:    <stopped | not started>
 Stopped because: <which stop condition; "list ran out" if it ran to the end>
 ```
-In a run with the lens re-read, add `final-review.md`'s "Re-read:" and "Dismissed:" lines.
+In a run with the lens re-read, add `final-review.md`'s "Re-read:", "Dismissed:" and "Proposed:" lines.
 In a run where `on_doubt` is `log`, add `unattended.md`'s "Decisions:" line.
 Only when there are lint candidates, add them at the end (if none, write nothing):
 ```

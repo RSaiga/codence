@@ -137,7 +137,7 @@ Docs:     <stale facts fixed and their commit, and those only reported; "no drif
 Stack:    <stopped | not started>
 Stopped because: <which stop condition; "list ran out" if it ran to the end>
 ```
-観点で読み直した回は、`final-review.md` の「Re-read:」「Dismissed:」の行を足す。
+観点で読み直した回は、`final-review.md` の「Re-read:」「Dismissed:」「Proposed:」の行を足す。
 `on_doubt` が `log` の回は、`unattended.md` の「Decisions:」の行を足す。
 lint にできる候補があるときだけ、最後に足す（無ければ何も書かない）:
 ```
