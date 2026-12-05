@@ -52,6 +52,7 @@ Write only inside `<root>/.codence/`. Never change Git config, `.gitignore`, or 
    In the draft and in the report, write lens names, keys and values as they go in the files (`structure`, `security`, `on_doubt: stop`), with a short note on what each is; never a translation in their place.
    If `lints` is turned on, copy the kit's `lints/new-lines.sh` and the `lints/comments/<language>.yml` for the languages in use into `.codence/lints/` (the rules under `comments/`),
    write `ruleDirs: [comments]` in `.codence/lints/sgconfig.yml`, and add `AST_GREP="<tool>" bash .codence/lints/new-lines.sh <diff_base>` to `tdd.checks`.
+   If `.codence/lints/project/` already exists (the project's own rules, `lint.md`), keep it and keep `project` in `ruleDirs`.
    Only propose, in the report, the lines for the commit hook (with `--staged`) and for CI (change nothing outside `.codence/`; if the setup is personal, also say that the hook and CI cannot use it).
 5. **Ask whether it is personal or shared.**
    - Personal: **only explain** how to add `/.codence/` to `.git/info/exclude` (do not add it yourself).

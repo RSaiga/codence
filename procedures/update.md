@@ -19,6 +19,7 @@ You may write only inside `<root>/.codence/` (as in `init.md`). Never change a v
    - **Keys in the file but not in the template:** list them as removed or renamed. If the template's notes show where they moved, write that in the proposal. Never drop them silently.
    - **Values whose shape changed** (the template has a list but the file has a single value, and the like): propose putting them in the template's shape. Do not change the contents.
    - **Files copied from the kit:** if `lints` are installed, compare the copies in `.codence/lints/` with the kit's `lints/`, and if they differ, propose copying them again.
+     `.codence/lints/project/` holds the project's own rules (`lint.md`): never compare, copy over or remove it, and keep `project` in `ruleDirs` and `lints`.
    - What to keep: existing values, comments, and the text after `profile.md`'s front matter. Note comments may be replaced with the template's new ones.
 5. **Show the diff and write only after the user agrees.** If `lints` are newly installed after the agreement, copy them as `init.md` 4 says. If the proposal is empty, say so and finish.
 6. **Report:** the kit's version per tool (from the update commands' output), the keys and values added, the keys still empty, and what the user decides (lenses not chosen, removed keys).

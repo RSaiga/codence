@@ -56,6 +56,7 @@ TDD は、内側のテストだけで回す **単層** と、受け入れテス�
 | `tdd-accept` | 二重ループの外側の 1 手。受け入れシナリオを書いて落ちるのを確かめる。または、走らせて緑なら閉じる |
 | `tdd-red` `tdd-green` `tdd-refactor` `tdd-commit` | TDD の 1 段階だけを行う |
 | `retro` | 意図・結果・止まった箇所を `findings.md` に残す。`track` で対策が効いたかを判定する |
+| `lint` | 規約のうち機械で確かめられる決まりを拾い、lint の規則に書いて走らせ、今の違反の数と一緒に提案する。選んだものを入れる。キットの仕組みは足した行だけを検査するので、古い違反を直す前に入れられる |
 
 | 観点 | 見るもの |
 |---|---|
@@ -147,6 +148,30 @@ second_opinion_commands:
 候補を上から見て、いまキットを呼んだツールと同じプログラムを飛ばして選ぶ。同じ設定のまま、Claude Code から呼べば Codex が、Codex から呼べば Claude Code が 2 人目になる。
 `review` では 2 人が同時に読み、同じ指摘を組にして印を付ける（どの指摘も消さない）。`tdd-plan` では、2 人目が下書きの抜けを探し、1 人目が 1 件ずつ答える。
 差分は 2 人目のサービスに送られる。
+
+### 規約を lint にする
+
+文書に書いた決まりは、誰かが読んでいるあいだしか守られない。`lint` は規約（`tdd.rules`、または指定したファイル）を読み、決まりを「lint にできる」「もう検査している」「判断が要る」に分け、
+lint にできるものを規則に書き、プロジェクトには書き込まずに走らせて、今の違反を見せる。そのうえで、どれを入れるかを聞く。
+
+```
+/codence:lint docs/conventions.md
+```
+
+```
+Lint:
+- 3. Do not read the clock with new Date() in src/
+  Where: kit runner (.codence/lints/project/no-raw-clock.yml, added lines only)
+  Rule: <ast-grep の YAML。src/clock.ts は除外>
+  Violations now: 1 (src/app.ts:9)
+Not lint:
+- 6. A test name says what it checks — 判断が要る
+```
+
+「3 を入れて」「全部入れて」と答える（最初の依頼でそう言えば、聞かずに入れるところまで進む）。
+規則は、プロジェクトの lint の道具の設定で書けて、今の違反で落ちないならそこに入る。そうでなければ `.codence/lints/project/` に入り、`tdd.checks` からキットの仕組みで走る。
+この仕組みは変更で足した行だけを報告するので、古い違反が残ったまま今日から入れられる。新しいコードは次の検査で止まり、古いコードは触るときに直せばよい。
+規則を直すときはそのファイルを書き換え、外すときはファイルを消す（1 つも残らなければ、`.codence/lints/sgconfig.yml` の `ruleDirs` と `lints` から `project` を外す）。`update` はこのフォルダーに触らない。
 
 ## 進み具合を見る
 
