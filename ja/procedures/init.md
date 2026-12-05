@@ -50,6 +50,7 @@
    下書きと報告では、観点の名前・キー・値を、ファイルに書くとおりに書く（`structure`・`security`・`on_doubt: stop`）。何のことかを短く添え、訳に置き換えない。
    `lints` を入れるなら、キットの `lints/new-lines.sh` と、使う言語の `lints/comments/<言語>.yml` を `.codence/lints/`（規則は `comments/` の下）に写し、
    `.codence/lints/sgconfig.yml` に `ruleDirs: [comments]` と書き、`tdd.checks` に `AST_GREP="<道具>" bash .codence/lints/new-lines.sh <diff_base>` を足す。
+   `.codence/lints/project/`（プロジェクト自身の規則、`lint.md`）が既にあれば残し、`ruleDirs` の `project` も残す。
    コミットのフック（`--staged` を付ける）と CI に入れる行は、案として報告に書くだけにする（`.codence/` の外は変えない。個人用にしたなら、フックと CI からは使えないことも書く）。
 5. **個人用か共有かを聞く。**
    - 個人用: `.git/info/exclude` に `/.codence/` を足す方法を**案内するだけ**（自分では足さない）。

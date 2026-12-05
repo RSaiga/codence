@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lints/new-lines.sh reports a comment rule's findings only on added lines, and the comment rules keep
+# lints/new-lines.sh reports a rule's findings (the kit's comment rules and the project's own) only on added lines, and the comment rules keep
 # doc comments, lint directives, license lines and Given/When/Then.
 set -euo pipefail
 kit="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -108,4 +108,24 @@ printf '\n.codence/\n' >> .git/info/exclude && git add -A && git commit -qm move
 printf 'export const b = 2 // new\n' >> src/a.ts
 out="$(bash .codence/lints/new-lines.sh 2>&1)" && fail "installed copy: expected a finding"
 [ "$(printf '%s\n' "$out" | cut -d: -f1)" = src/a.ts ] || fail "installed copy: $out"
-echo "new-lines: only added comments are reported"
+git checkout -q src/a.ts
+
+# The project's own rules (lint.md 7) sit next to the kit's under project/; an old violation stays quiet, a new one is reported.
+mkdir -p .codence/lints/project
+cat > .codence/lints/project/no-console.yml <<'YML'
+id: no-console
+language: TypeScript
+severity: error
+message: Write through log() in src/log.ts
+files: ["src/**"]
+ignores: ["src/log.ts"]
+rule:
+  pattern: console.$M($$$)
+YML
+printf 'ruleDirs: [comments, project]\n' > .codence/lints/sgconfig.yml
+printf 'console.log("old")\n' > src/old.ts && printf 'export const log = (m: string) => console.log(m)\n' > src/log.ts && git add -A && git commit -qm old
+bash .codence/lints/new-lines.sh >/dev/null || fail "project rule: an old violation was reported"
+printf 'console.log("new")\n' >> src/old.ts && printf 'export const l2 = () => console.log(2)\n' >> src/log.ts
+out="$(bash .codence/lints/new-lines.sh 2>&1)" && fail "project rule: expected the new console.log"
+[ "$(printf '%s\n' "$out" | cut -d: -f1,2)" = src/old.ts:2 ] || fail "project rule: only src/old.ts:2 should be reported, got: $out"
+echo "new-lines: only added comments and added violations of the project's rules are reported"

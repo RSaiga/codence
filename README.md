@@ -56,6 +56,7 @@ TDD runs as a **single layer** (inner tests only) or a **double loop** (acceptan
 | `tdd-accept` | One outer-loop step: write the acceptance scenario and watch it fail, or run it and close it when green |
 | `tdd-red` `tdd-green` `tdd-refactor` `tdd-commit` | Runs one TDD stage |
 | `retro` | Records intent, outcome and where it stalled in `findings.md`; with `track`, judges whether countermeasures worked |
+| `lint` | Picks the rules in your conventions a machine can check, writes and runs each as a lint rule with today's violations, and puts in the ones you choose; the kit's runner checks only added lines, so a rule can go in before old violations are fixed |
 
 | Lens | What it checks |
 |---|---|
@@ -147,6 +148,30 @@ second_opinion_commands:
 The first candidate whose program is not the running tool is used, so one config works from either tool.
 In `review` both read in parallel and findings are paired and tagged, never dropped; in `tdd-plan` the second looks for gaps in the draft and the first answers each point.
 The diff is sent to the second's service.
+
+### Turning your rules into lint
+
+A rule written in a document holds only while someone reads it. `lint` reads your conventions (`tdd.rules`, or the files you name), sorts each rule into lint, already checked or needs judgement,
+writes each lint rule out, runs it without touching the project, and shows today's violations. Then it asks which to put in.
+
+```
+/codence:lint docs/conventions.md
+```
+
+```
+Lint:
+- 3. Do not read the clock with new Date() in src/
+  Where: kit runner (.codence/lints/project/no-raw-clock.yml, added lines only)
+  Rule: <the ast-grep YAML, with src/clock.ts exempted>
+  Violations now: 1 (src/app.ts:9)
+Not lint:
+- 6. A test name says what it checks — needs judgement
+```
+
+Answer "put in 3" or "all of them" (or say it in the first request and it goes straight on).
+A rule goes into your lint tool when its configuration can express it and nothing breaks today; otherwise into `.codence/lints/project/`, run from `tdd.checks` by the kit's runner,
+which reports only the lines a change adds. So a rule can go in today with old violations still there: new code stops at the next check, and old code is fixed when it is touched.
+To change a rule, edit its file there; to drop one, delete the file (and when none are left, remove `project` from `ruleDirs` in `.codence/lints/sgconfig.yml` and from `lints`). `update` never touches that folder.
 
 ## Watching progress
 

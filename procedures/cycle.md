@@ -107,14 +107,14 @@ After the loop (ran through or stopped), look at whether you repeated the same f
    **If there are no candidates, write nothing in the report either** (not even "no candidates". Do not squeeze out a candidate).
 3. **Only when there is a lint-level candidate, decide how to write it for the language.** Decide the tool from the root's lint configuration file, read the kit's `examples/<language>/lint.md`
    (read that language's file whatever `profile.md`'s `examples` says), and make it a rule that can be written with that tool's configuration alone.
-   Write the replacement itself (such as inside the function that gets the time) as an exemption. If it cannot be written with configuration alone, say so. If there is no lint tool, say there is none.
+   Write the replacement itself (such as inside the function that gets the time) as an exemption. If there is no lint tool, or it cannot write the rule with configuration alone, write it as an ast-grep rule for the kit's runner (`lint.md` 3, 4).
 4. **Count today's violations.** Count the pattern in one search and add the count and the places (if many, the first few and the count).
 5. **Check the proposed rule against the actual past mistake.** A rule you have never seen stop anything may be guarding nothing.
    Do not rewrite the configuration file; pass the rule as an argument to the tool's command (for ESLint, `--rule`), and run it on the file from the commit before the fix (pass `git show <before the fix>:<path>` on standard input)
    and on the exempted replacement. Check in a single turn that the file before the fix shows a violation and the replacement does not.
    If the tool is not installed or cannot take the rule as an argument, do not run it and say so. If it did not stop, fix the rule before listing it (if you cannot fix it, do not list it).
 6. **Rewrite nothing.** Change neither the lint configuration nor the list. The user decides whether to put it in (`tdd.md`'s rule "Never add items yourself").
-   If it is decided to put it in, adding the rule can be run with the same discipline: watch lint pass with today's violations → add the rule and watch it stop → fix the violations.
+   If it is decided to put it in, put it in as `lint.md` 7 does (the kit's runner checks only added lines, so today's violations do not block it), then fix the violations as a change of their own.
 
 ## Report
 
