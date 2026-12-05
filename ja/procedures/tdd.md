@@ -80,8 +80,10 @@ TDD の入口（`tdd-plan`、`tdd-cycle`、`tdd-accept`、`tdd-red`、`tdd-green
 - **二重ループのリスト**は `## Acceptance` の下にシナリオ（`### [ ] A<n> <name>`）を並べ、その下に内側の項目を置く（形式は `plan.md`）。
   シナリオの印: `[ ]` 未着手、`[~]` 進行中のタグを付けて書き、振る舞いで落ちるのを見た、`[x]` 緑になってタグを外した。**進行中の `[~]` のシナリオは常に 1 本だけ。**
   内側の項目は、進行中のシナリオの下から取る。
-- **項目を勝手に足さない。** 新しく要る振る舞いに気づいたら、報告して、足すかどうかはユーザーが決める。例外は 2 つ:
+- **行の終わりが ` — parked D<n>` のもの**（`unattended.md`）は脇に置いてある。人がその注記を消すまで、どの段階も選ばない。終わってはいないので、`Left:` には数える。
+- **項目を勝手に足さない。** 新しく要る振る舞いに気づいたら、報告して、足すかどうかはユーザーが決める。例外は 3 つ:
   リストのシナリオの外側の失敗が示す、足りない振る舞いを 1 件、そのシナリオの内側に足す（`accept.md`。出典は「failure of scenario A<n>」）。
+  受け入れの観点が破れていると示した約束を 1 件、そのシナリオの内側に足す（`accept.md`。出典は「acceptance lens on A<n>」か「acceptance lens on the whole list」）。
   もう 1 つ、リストが尽きたあとの観点の読み直しが、振る舞いの間違いを示す指摘を 1 件ずつ `[fix]` として足す（`final-review.md`）。
 
 ## テストの無いコードを変えるとき
@@ -128,6 +130,6 @@ Changed: <files touched, a few words each>
 Tests:   <the command run> → <the gist of the raw output>
 Records: <records opened for an unintended failure, and what they showed>
 Source:  <where the expected values were taken from>
-Left:    <n not started; "done" if 0>
+Left:    <n not yet [x] (in progress and parked included); "done" if 0>
 Next:    <the next stage>
 ```

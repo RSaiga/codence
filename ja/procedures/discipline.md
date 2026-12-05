@@ -27,7 +27,7 @@
 | `profile.md`（先頭の YAML） | `language` | 報告に使う言語（例 `ja`, `en`） | すべて |
 | | `diff_base` | 差分の基準にするブランチ | すべて |
 | | `code` | 実装のファイルとみなすパターンの一覧 | すべて |
-| | `lenses.<観点>.catalog` | `config.yaml` の `lenses` に挙げた観点ごとの、判定の基準のファイル（根元からの相対パス）。どの観点もプロジェクトが足す項目で、無くてよい（空なら読まない。汎用の項目は観点のファイルにある）。`acceptance` は要らない（基準はシナリオの出典） | すべて |
+| | `lenses.<観点>.catalog` | `config.yaml` の `lenses` に挙げた観点ごとの、判定の基準のファイル（根元からの相対パス）。**この表でこの行だけは任意:** `profile.md` に項目が無い観点、値が空の観点は、読む基準のファイルが無いだけである（汎用の項目は観点のファイルにある）。それを理由に止まらない。`acceptance` は要らない（基準はシナリオの出典） | すべて |
 | | `tdd.suites` | テストのスイートの一覧（`tdd.md` の「プロジェクトの情報」） | TDD の入口、`refactor` |
 | `config.yaml` | `runner` | `inline`・`subagent`・`command`（`review-more.md`「別の文脈で動かす」。`subagent` は任意で `runner_mode`（`parallel`・`combined`、既定は `parallel`）と `runner_model`、`command` は必須の `runner_command`（引数の配列）と任意の `runner_mode`） | すべて |
 | | `lenses` | 使う観点の一覧（`structure`・`acceptance`・`security`・`concurrency`・`isolation`・`alerting`・`logging`・`datamodel`）。`[]` なら観点を使わない（`review` は観点が無いと伝えて止まる）。`acceptance` は常に新しい文脈で動かす（`runner` に関わらない） | すべて |

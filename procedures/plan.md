@@ -86,7 +86,7 @@ Before `## Out of scope`, put the following section. Even for work that does not
 ```
 Put the `[change]` and `[remove]` lines as behaviour items too (red rewrites or deletes them).
 
-For a double loop, put the following section instead of `## Behaviors`:
+For a double loop, write `Mode: double loop` and `Done when: <every scenario [x] and no [ ] inside; which suites and the acceptance default run are green>`, and put the following section instead of `## Behaviors`:
 ```
 ## Acceptance
 ### [ ] A1 [skeleton] <scenario name> — <acceptance test file> — source: <…>

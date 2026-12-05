@@ -115,6 +115,7 @@
 
 ## 報告
 
+報告はすべて profile の `language` で書く（`ja` なら日本語）。何をしたかの説明も、下の行に埋める中身も。英語のままにするのは、決まった項目名（`Done:`・`Stopped because:` など）だけ。
 冒頭に走らせ方の宣言を 1 行。二重ループならシナリオごと、内側は項目ごとに 1 行に詰める:
 ```
 [A<n>] <scenario name> (say so if it is the first path through)
@@ -133,7 +134,7 @@ Done: <n> scenarios, <m> inner items / Left: <n'> scenarios, <m'> inner items (w
 Commits: <hashes and subjects> (with commit: never, the proposed commits)
 Full run: <the full run after leaving the loop, and the acceptance tests from empty data: commands and results>
 Docs:     <stale facts fixed and their commit, and those only reported; "no drift" if none>
-Stack:    stopped
+Stack:    <stopped | not started>
 Stopped because: <which stop condition; "list ran out" if it ran to the end>
 ```
 観点で読み直した回は、`final-review.md` の「Re-read:」「Dismissed:」の行を足す。

@@ -3,7 +3,7 @@ import type { Group, Progress } from '../types'
 const ITEM = /^\s*- \[([ x~])\]\s*(?:\[[^\]]*\]\s*)?(.*)$/
 const SCENARIO = /^###\s+\[([ x~])\]\s*(.*)$/
 const SECTION = /^##\s+(.*)$/
-const PARKED = /(?:parked|保留) D\d+/
+const PARKED = / — (?:parked|保留) D\d+\s*$/
 const DECISION = /^## (D\d+ .*)$/
 
 const short = (text = '') => (text.split(' — ')[0] ?? '').trim()
@@ -30,6 +30,7 @@ export function parseList(branch: string, list: string, decisions: string): Pars
         : { title: short(section![1]), done: 0, total: 0 }
       groups.push(group)
       if (heading?.[1] === '~') scenario = group.title
+      if (heading && PARKED.test(line)) parked += 1
       continue
     }
     const item = ITEM.exec(line)

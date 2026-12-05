@@ -57,4 +57,4 @@ Do this only when `config.yaml`'s `router` is `inert` (with the default `none`, 
 ## acceptance
 
 Only `acceptance` is handled separately. If the current branch has no list (`tdd.md` "The test list"), skip this lens and say so.
-If there is one, for each `[~]` or `[x]` scenario (except `[remove]`), start a fresh context as in steps 1 and 2 of `accept.md` "The acceptance lens", and list the answers as they are.
+If there is one, for each `[~]` or `[x]` scenario (except `[remove]`), start a fresh context as in steps 1 and 2 of `accept.md` "The acceptance lens" with the scope `scenario`, and list the answers as they are.

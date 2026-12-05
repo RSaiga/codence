@@ -30,7 +30,7 @@ in full and unchanged; put explanations in the prose outside them.
 | `profile.md` (leading YAML) | `language` | language of the reports (e.g. `ja`, `en`) | all |
 | | `diff_base` | the branch diffs are taken against | all |
 | | `code` | list of patterns counted as implementation files | all |
-| | `lenses.<lens>.catalog` | for each lens listed in `config.yaml`'s `lenses`, the file holding its criteria (relative to the root). Every lens's catalog is something the project adds and may be absent (empty means nothing to read; the generic items live in the lens file). `acceptance` needs none (its criteria are the scenario's source) | all |
+| | `lenses.<lens>.catalog` | for each lens listed in `config.yaml`'s `lenses`, the file holding its criteria (relative to the root). **Optional, the one row here that is:** a lens with no entry in `profile.md`, or with an empty value, has no catalog to read (the generic items live in the lens file). Never stop for that. `acceptance` needs none (its criteria are the scenario's source) | all |
 | | `tdd.suites` | the list of test suites (`tdd.md` "Project facts") | the TDD entries, `refactor` |
 | `config.yaml` | `runner` | `inline`, `subagent` or `command` (`review-more.md` "Fresh-context runners"). `subagent` optionally takes `runner_mode` (`parallel` or `combined`, default `parallel`) and `runner_model`; `command` requires `runner_command` (an argument array) and optionally takes `runner_mode` | all |
 | | `lenses` | the lenses in use (`structure`, `acceptance`, `security`, `concurrency`, `isolation`, `alerting`, `logging`, `datamodel`). `[]` means none (`review` says there are no lenses and stops). `acceptance` always runs in a fresh context, whatever `runner` says | all |

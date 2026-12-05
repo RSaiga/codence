@@ -2,10 +2,11 @@
 
 Do not implement.
 
-1. **Pick one item from the list.** Take the first not-started `[ ]` item from the top and mark it `[~]` (if you cannot write it, stop as `tdd.md` says).
+1. **Pick one item from the list.** Take the first not-started `[ ]` item from the top that is not parked and mark it `[~]` (if you cannot write it, stop as `tdd.md` says).
    If everything is done, say "done" and stop. Do not dream up new tests.
    In a double-loop list, take it from inside the scenario in progress (`[~]`). If there is no scenario in progress, its inner items have run out,
    or it is the first path through (which has no inner items), do not write a red. Point to `tdd-accept` (`tdd-green` for the first path through) and stop.
+   A `[fix]` item under `## Review findings` (`final-review.md`) is taken as it is, with no scenario in progress.
 2. **Open the source and check the expected value.** Actually look at the item's source and read the value. If the list's source disagrees with what is really there, report it without rewriting it and stop.
 3. **Decide where it goes and what example to follow.** Put it where `tdd.tests` says, and follow the example and the neighbouring tests in how they are written (names, setup, assertions).
    Let the test's name tell the behaviour. Go through the item's surface entry point (`tdd.md` "How tests are written" 1). Even if a neighbour calls the function being changed directly, do not copy it (only code with no surface may be called directly).
