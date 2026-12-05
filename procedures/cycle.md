@@ -3,6 +3,8 @@
 Run `accept.md`, `red.md`, `green.md`, `refactor.md` and `commit.md` in a fixed order. Cross the stage boundaries, but never loosen any stage's discipline.
 For a single-layer list, run only the inner loop; for a double-loop list, run the outer and the inner loop for each scenario.
 
+**Language:** this loop writes many short lines between tool calls, most of them right after English output (test runners, git, lens answers). Write each of them, from the first, in the profile's `language` (`discipline.md`): a line that starts in English because the output above it was English is the slip this rule is about.
+
 **Commits:** if `config.yaml`'s `commit` is `on-request`, calling this entry counts as the request to commit. If it is `never`, do not commit at the commit steps;
 record the files to stage and a draft message in the report and **go on** (do not stop).
 
