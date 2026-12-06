@@ -1,0 +1,8 @@
+id: test-env-go
+language: Go
+severity: error
+message: "Test changes an environment variable for the whole process: tests running side by side see it and the next test inherits it. Use a setter that restores it (t.Setenv, vi.stubEnv, monkeypatch.setenv), or one helper that holds a lock and restores, with ast-grep-ignore: <rule id> on the line before its call"
+files: ["**/*_test.go"]
+rule:
+  kind: call_expression
+  has: {field: function, regex: '^os\.(Setenv|Unsetenv|Clearenv)$'}

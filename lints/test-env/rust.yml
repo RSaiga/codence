@@ -1,0 +1,24 @@
+id: test-env-rust
+language: Rust
+severity: error
+message: "Test changes an environment variable for the whole process: tests running side by side see it and the next test inherits it. Use a setter that restores it (t.Setenv, vi.stubEnv, monkeypatch.setenv), or one helper that holds a lock and restores, with ast-grep-ignore: <rule id> on the line before its call"
+files: ["**/tests/**"]
+rule:
+  kind: call_expression
+  has: {field: function, regex: '(^|::)(set_var|remove_var)$'}
+---
+id: test-env-rust-inline
+language: Rust
+severity: error
+ignores: ["**/tests/**"]
+message: "Test changes an environment variable for the whole process: tests running side by side see it and the next test inherits it. Use a setter that restores it (t.Setenv, vi.stubEnv, monkeypatch.setenv), or one helper that holds a lock and restores, with ast-grep-ignore: <rule id> on the line before its call"
+rule:
+  kind: call_expression
+  has: {field: function, regex: '(^|::)(set_var|remove_var)$'}
+  inside:
+    stopBy: end
+    any:
+      - kind: function_item
+        follows: {kind: attribute_item, regex: '^#\[(\w+::)*test\b'}
+      - kind: mod_item
+        follows: {kind: attribute_item, regex: '^#\[cfg\(test\)\]'}

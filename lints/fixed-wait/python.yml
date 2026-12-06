@@ -1,0 +1,12 @@
+id: fixed-wait-python
+language: Python
+severity: error
+message: "Fixed wait in a test: wait for the condition itself (a retrying assertion, a polling helper with a deadline) or drive a fake clock"
+files: ["**/test_*.py", "**/*_test.py", "**/tests/**", "**/test/**", "**/conftest.py"]
+rule:
+  kind: call
+  all:
+    - has: {field: function, regex: '(^|\.)sleep$'}
+    - has: {field: arguments, regex: '[1-9]'}
+    - not:
+        inside: {stopBy: end, any: [{kind: for_statement}, {kind: while_statement}]}

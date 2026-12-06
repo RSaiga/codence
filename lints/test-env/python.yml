@@ -1,0 +1,13 @@
+id: test-env-python
+language: Python
+severity: error
+message: "Test changes an environment variable for the whole process: tests running side by side see it and the next test inherits it. Use a setter that restores it (t.Setenv, vi.stubEnv, monkeypatch.setenv), or one helper that holds a lock and restores, with ast-grep-ignore: <rule id> on the line before its call"
+files: ["**/test_*.py", "**/*_test.py", "**/tests/**", "**/test/**", "**/conftest.py"]
+rule:
+  any:
+    - kind: assignment
+      has: {field: left, regex: '^os\.environ\['}
+    - kind: delete_statement
+      regex: 'os\.environ\['
+    - kind: call
+      has: {field: function, regex: '^os\.(environ\.(update|pop|popitem|setdefault|clear)|putenv|unsetenv)$'}

@@ -40,18 +40,28 @@ Write only inside `<root>/.codence/`. Never change Git config, `.gitignore`, or 
      `lenses.logging.catalog` is the project's list of logs (what is kept and what is not, with reasons), if there is such a file. If not, leave it empty and say that the list grows each time a review question is answered. Never invent one.
      If you propose turning `datamodel` on, write in `lenses.datamodel.catalog` the file of the project's database conventions (rules for writing schemas and migrations), if there is one. If not, leave it empty. Never invent one.
      Write one line in the draft saying that each lens added increases the cost of `review`. List the lenses that meet none of the conditions too, as "off" proposals with reasons (never drop them silently).
-   - `lints` (`config.yaml`): list **every** lint in the kit's `lints/` in the draft, with a proposal to turn it on or off and the evidence. Today there is `comments`
-     (add no comments; it looks only at newly added lines, so it leaves existing comments alone).
-     - When to propose turning it on: the project's conventions ask to hold back on comments, or the user wants it. If you find neither, propose "off".
+   - `lints` (`config.yaml`): list **every** lint in the kit's `lints/` in the draft, with a proposal to turn each on or off and the evidence. Each looks only at newly added lines, so it leaves what is there today alone.
+
+     | Lint | What it stops | When to propose turning it on |
+     |---|---|---|
+     | `comments` | Adding a comment | The project's conventions ask to hold back on comments |
+     | `fixed-wait` | A fixed wait in test code (a sleep, a timer promise, an E2E wait for a number of milliseconds) | The conventions forbid fixed or hardcoded waits in tests |
+     | `conditional-assert` | An assertion inside an `if` in test code (when the condition is false, nothing is checked and the test passes) | The conventions forbid conditionals or conditional assertions in tests |
+     | `test-env` | A test changing an environment variable for the whole process (`set_var`, `process.env.X =`, `os.Setenv`, `os.environ[...] =`, `putenv`) | The conventions ask tests to restore what they change, or tests run in parallel and share environment variables |
+
+     For each, also when the user wants it. If you find neither, propose "off".
      - If the project's lint tool can express the same rule, propose adding it there instead (do not install the kit's lint).
-     - Languages: the extensions in `code` that have a rule in `lints/comments/` (`typescript`, `tsx`, `javascript`, `rust`, `go`, `python`, `php`). Say that it has no effect on languages without a rule.
+     - Languages: the extensions in `code` that have a rule in `lints/<lint>/` (all of them have `typescript`, `tsx`, `javascript`, `rust`, `go`, `python`, `php`). Say that it has no effect on languages without a rule.
+     - Test code (`fixed-wait`, `conditional-assert`, `test-env`): the rules' `files` cover the usual places (`*.test.*`, `*.spec.*`, `*.steps.*`, `*.stories.*`, `test/`, `tests/`, `__tests__/`, `e2e/`, `*_test.go`, `test_*.py`, `*Test.php`, and Rust's `#[test]` functions and `#[cfg(test)]` modules).
+       If `tdd.tests` or `tdd.acceptance` puts tests elsewhere, write in the proposal the globs to add to `files` in the copies.
+     - A line that has to keep what a lint stops (a test of a timeout, a fake clock the rule cannot see, the one helper that changes an environment variable under a lock and restores it) carries a comment `ast-grep-ignore: <rule id>` on the line before; `comments` keeps that comment.
      - Tool to run it: `ast-grep` if it is installed; if not and node is available, `npx -y -p @ast-grep/cli@0.51.3 ast-grep` (runs without installing). If neither, write how to install it and propose "off".
-     - Comments kept: by default the rules keep documentation comments (`/**`, `///`, and in Go the comment right before a declaration), directives to tools (lint suppressions, coverage exclusions, type or build directives and the like), licences, and Given / When / Then. Generated files are not checked. If the project's conventions ask for something different, write it in the proposal.
+     - Comments kept (`comments`): by default the rules keep documentation comments (`/**`, `///`, and in Go the comment right before a declaration), directives to tools (lint suppressions, coverage exclusions, type or build directives and the like), licences, and Given / When / Then. Generated files are not checked. If the project's conventions ask for something different, write it in the proposal.
    Never invent a catalog, a command, or a known failure.
 4. **Show the draft, and write only after the user agrees.**
    In the draft and in the report, write lens names, keys and values as they go in the files (`structure`, `security`, `on_doubt: stop`), with a short note on what each is; never a translation in their place.
-   If `lints` is turned on, copy the kit's `lints/new-lines.sh` and the `lints/comments/<language>.yml` for the languages in use into `.codence/lints/` (the rules under `comments/`),
-   write `ruleDirs: [comments]` in `.codence/lints/sgconfig.yml`, and add `AST_GREP="<tool>" bash .codence/lints/new-lines.sh <diff_base>` to `tdd.checks`.
+   If any lint is turned on, copy the kit's `lints/new-lines.sh` into `.codence/lints/`, and for each lint turned on, the `lints/<lint>/<language>.yml` for the languages in use into `.codence/lints/<lint>/`;
+   write the lints turned on in `ruleDirs` in `.codence/lints/sgconfig.yml` (e.g. `ruleDirs: [comments, fixed-wait]`), and add `AST_GREP="<tool>" bash .codence/lints/new-lines.sh <diff_base>` to `tdd.checks`.
    If `.codence/lints/project/` already exists (the project's own rules, `lint.md`), keep it and keep `project` in `ruleDirs`.
    Only propose, in the report, the lines for the commit hook (with `--staged`) and for CI (change nothing outside `.codence/`; if the setup is personal, also say that the hook and CI cannot use it).
 5. **Ask whether it is personal or shared.**

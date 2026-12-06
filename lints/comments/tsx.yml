@@ -6,7 +6,7 @@ rule:
   kind: comment
   not:
     any:
-      - regex: '^(/\*\*|///\s*<reference|(//|/\*)\s*(eslint-|oxlint-|deno-lint-ignore|biome-ignore|@ts-|prettier-ignore|(istanbul|c8|v8) ignore|webpack[A-Z]|@vite-ignore|@vitest-environment|@jest-environment|global\s|(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier))'
+      - regex: '^(/\*\*|///\s*<reference|(//|/\*)\s*(ast-grep-ignore|eslint-|oxlint-|deno-lint-ignore|biome-ignore|@ts-|prettier-ignore|(istanbul|c8|v8) ignore|webpack[A-Z]|@vite-ignore|@vitest-environment|@jest-environment|global\s|(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier))'
       - inside:
           stopBy: end
           has:

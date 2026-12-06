@@ -1,0 +1,31 @@
+id: conditional-assert-rust
+language: Rust
+severity: error
+message: "Assertion inside an if: when the condition is false nothing is checked and the test still passes. Assert the condition, then assert without the if"
+files: ["**/tests/**"]
+rule:
+  kind: macro_invocation
+  regex: '^(debug_)?assert(_eq|_ne|_matches)?!'
+  inside:
+    kind: if_expression
+    stopBy: end
+---
+id: conditional-assert-rust-inline
+language: Rust
+severity: error
+ignores: ["**/tests/**"]
+message: "Assertion inside an if: when the condition is false nothing is checked and the test still passes. Assert the condition, then assert without the if"
+rule:
+  kind: macro_invocation
+  regex: '^(debug_)?assert(_eq|_ne|_matches)?!'
+  all:
+    - inside:
+        kind: if_expression
+        stopBy: end
+    - inside:
+        stopBy: end
+        any:
+          - kind: function_item
+            follows: {kind: attribute_item, regex: '^#\[(\w+::)*test\b'}
+          - kind: mod_item
+            follows: {kind: attribute_item, regex: '^#\[cfg\(test\)\]'}

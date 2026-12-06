@@ -8,7 +8,7 @@ rule:
     - kind: block_comment
   not:
     any:
-      - regex: '^(///|//!|/\*\*|/\*!|//\s*(SAFETY:|(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier))'
+      - regex: '^(///|//!|/\*\*|/\*!|//\s*(ast-grep-ignore|SAFETY:|(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier))'
       - inside:
           stopBy: end
           has:

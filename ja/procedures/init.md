@@ -39,17 +39,27 @@
      `lenses.logging.catalog` は、プロジェクトのログの一覧（何を残し、何を残さないかと理由）があればそのファイル。無ければ空のままにし、review の問いに答えるたびに一覧が育つことを伝える。推測で作らない。
      `datamodel` を入れる案なら、`lenses.datamodel.catalog` に、プロジェクトのデータベースの規約（スキーマやマイグレーションの書き方の決まり）のファイルがあればそれを書く。無ければ空のままにする。推測で作らない。
      観点を足すほど `review` の費用が増えることを、下書きに 1 行で書く。目安に当たらない観点も「入れない案」として理由つきで並べる（黙って落とさない）。
-   - `lints`（`config.yaml`）: キットの `lints/` にある lint を**すべて**下書きに並べ、「入れる案／入れない案」と根拠を書く。今あるのは `comments`
-     （コメントを足さない。新しく足した行だけを見るので、今あるコメントには触らない）。
-     - 入れる案の目安: プロジェクトの規約がコメントを控えるよう求めている、またはユーザーが望んでいる。見つからなければ「入れない案」。
+   - `lints`（`config.yaml`）: キットの `lints/` にある lint を**すべて**下書きに並べ、それぞれ「入れる案／入れない案」と根拠を書く。どれも新しく足した行だけを見るので、今あるものには触らない。
+
+     | lint | 止めるもの | 入れる案の目安 |
+     |---|---|---|
+     | `comments` | コメントを足すこと | プロジェクトの規約がコメントを控えるよう求めている |
+     | `fixed-wait` | テストのコードで決まった時間を待つこと（sleep、タイマーの Promise、E2E でミリ秒を指定して待つこと） | 規約がテストで決まった時間を待つことを禁じている |
+     | `conditional-assert` | テストのコードで `if` の中に置いたアサート（条件が偽なら何も確かめずにテストが通る） | 規約がテストの中の条件分岐、または条件つきのアサートを禁じている |
+     | `test-env` | テストがプロセス全体の環境変数を書き換えること（`set_var`、`process.env.X =`、`os.Setenv`、`os.environ[...] =`、`putenv`） | 規約がテストに変えたものを戻すよう求めている、またはテストを並列で走らせ環境変数を共有している |
+
+     どれも、ユーザーが望んでいる場合も入れる案にする。どちらも見つからなければ「入れない案」。
      - プロジェクトの lint の道具で同じ規則が書けるなら、そちらに足す案にする（キットの lint は入れない）。
-     - 言語: `code` の拡張子のうち、`lints/comments/` に規則があるもの（`typescript`・`tsx`・`javascript`・`rust`・`go`・`python`・`php`）。規則の無い言語には効かないと書く。
+     - 言語: `code` の拡張子のうち、`lints/<lint>/` に規則があるもの（どれも `typescript`・`tsx`・`javascript`・`rust`・`go`・`python`・`php`）。規則の無い言語には効かないと書く。
+     - テストのコード（`fixed-wait`・`conditional-assert`・`test-env`）: 規則の `files` はよくある置き場所を見る（`*.test.*`・`*.spec.*`・`*.steps.*`・`*.stories.*`・`test/`・`tests/`・`__tests__/`・`e2e/`・`*_test.go`・`test_*.py`・`*Test.php`、Rust の `#[test]` の関数と `#[cfg(test)]` のモジュール）。
+       `tdd.tests` や `tdd.acceptance` がほかの場所にテストを置いているなら、写しの `files` に足すグロブを案に書く。
+     - lint が止めるものを残すしかない行（タイムアウトのテスト、規則からは見えない偽の時計、鍵を取って環境変数を変え、戻すただ 1 つのヘルパー）は、前の行に `ast-grep-ignore: <規則の id>` のコメントを置く。`comments` はこのコメントを残す。
      - 走らせる道具: `ast-grep` が入っていればそれ、無くて node があれば `npx -y -p @ast-grep/cli@0.51.3 ast-grep`（入れずに走らせる）。どちらも無ければ、入れ方を書いて「入れない案」にする。
-     - 残すコメント: 規則の既定は、説明用のコメント（`/**`・`///`、Go は宣言の直前のコメント）、道具への指示（lint の抑止、カバレッジの除外、型やビルドの指示など）、ライセンス、Given / When / Then。自動生成のファイルは見ない。プロジェクトの規約が違うものを求めていれば、案に書く。
+     - 残すコメント（`comments`）: 規則の既定は、説明用のコメント（`/**`・`///`、Go は宣言の直前のコメント）、道具への指示（lint の抑止、カバレッジの除外、型やビルドの指示など）、ライセンス、Given / When / Then。自動生成のファイルは見ない。プロジェクトの規約が違うものを求めていれば、案に書く。
 4. **下書きを見せて、ユーザーの了承を得てから書く。**
    下書きと報告では、観点の名前・キー・値を、ファイルに書くとおりに書く（`structure`・`security`・`on_doubt: stop`）。何のことかを短く添え、訳に置き換えない。
-   `lints` を入れるなら、キットの `lints/new-lines.sh` と、使う言語の `lints/comments/<言語>.yml` を `.codence/lints/`（規則は `comments/` の下）に写し、
-   `.codence/lints/sgconfig.yml` に `ruleDirs: [comments]` と書き、`tdd.checks` に `AST_GREP="<道具>" bash .codence/lints/new-lines.sh <diff_base>` を足す。
+   lint を 1 つでも入れるなら、キットの `lints/new-lines.sh` を `.codence/lints/` に写し、入れる lint ごとに、使う言語の `lints/<lint>/<言語>.yml` を `.codence/lints/<lint>/` に写す。
+   `.codence/lints/sgconfig.yml` の `ruleDirs` に入れた lint を書き（例: `ruleDirs: [comments, fixed-wait]`）、`tdd.checks` に `AST_GREP="<道具>" bash .codence/lints/new-lines.sh <diff_base>` を足す。
    `.codence/lints/project/`（プロジェクト自身の規則、`lint.md`）が既にあれば残し、`ruleDirs` の `project` も残す。
    コミットのフック（`--staged` を付ける）と CI に入れる行は、案として報告に書くだけにする（`.codence/` の外は変えない。個人用にしたなら、フックと CI からは使えないことも書く）。
 5. **個人用か共有かを聞く。**

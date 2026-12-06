@@ -6,7 +6,7 @@ rule:
   kind: comment
   not:
     any:
-      - regex: '^//(go:|nolint|lint:ignore|export\s|line\s|\s*\+build|\s*#nosec|\s*(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier)'
+      - regex: '^//(\s*ast-grep-ignore|go:|nolint|lint:ignore|export\s|line\s|\s*\+build|\s*#nosec|\s*(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier)'
       - inside:
           stopBy: end
           has:

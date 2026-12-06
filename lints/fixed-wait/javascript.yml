@@ -1,0 +1,18 @@
+id: fixed-wait-javascript
+language: JavaScript
+severity: error
+message: "Fixed wait in a test: wait for the condition itself (a retrying assertion, a polling helper with a deadline) or drive a fake clock"
+files: ["**/*.test.*", "**/*.spec.*", "**/*.steps.*", "**/*.stories.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/cypress/**", "**/step_definitions/**"]
+rule:
+  any:
+    - pattern: $P.waitForTimeout($$$)
+    - pattern: cy.wait($N)
+    - all:
+        - pattern: new Promise($$$)
+        - has: {kind: call_expression, stopBy: end, all: [{has: {field: function, regex: '^setTimeout$'}}, {has: {field: arguments, regex: '[1-9]'}}]}
+    - pattern: await $F($N)
+  not:
+    inside: {stopBy: end, any: [{kind: for_statement}, {kind: for_in_statement}, {kind: while_statement}, {kind: do_statement}]}
+constraints:
+  N: {kind: number, regex: '[1-9]'}
+  F: {regex: '^(sleep|wait|pause|setTimeout)$'}

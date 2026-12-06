@@ -1,0 +1,32 @@
+id: fixed-wait-rust
+language: Rust
+severity: error
+message: "Fixed wait in a test: wait for the condition itself (a retrying assertion, a polling helper with a deadline) or drive a fake clock"
+files: ["**/tests/**"]
+rule:
+  kind: call_expression
+  all:
+    - has: {field: function, regex: '(^|::)sleep$'}
+    - has: {field: arguments, regex: '[1-9]|\b(Nanosecond|Microsecond|Millisecond|Second|Minute|Hour)\b'}
+    - not:
+        inside: {stopBy: end, any: [{kind: for_expression}, {kind: while_expression}, {kind: loop_expression}]}
+---
+id: fixed-wait-rust-inline
+language: Rust
+severity: error
+ignores: ["**/tests/**"]
+message: "Fixed wait in a test: wait for the condition itself (a retrying assertion, a polling helper with a deadline) or drive a fake clock"
+rule:
+  kind: call_expression
+  all:
+    - has: {field: function, regex: '(^|::)sleep$'}
+    - has: {field: arguments, regex: '[1-9]|\b(Nanosecond|Microsecond|Millisecond|Second|Minute|Hour)\b'}
+    - not:
+        inside: {stopBy: end, any: [{kind: for_expression}, {kind: while_expression}, {kind: loop_expression}]}
+  inside:
+    stopBy: end
+    any:
+      - kind: function_item
+        follows: {kind: attribute_item, regex: '^#\[(\w+::)*test\b'}
+      - kind: mod_item
+        follows: {kind: attribute_item, regex: '^#\[cfg\(test\)\]'}

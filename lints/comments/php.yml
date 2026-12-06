@@ -6,7 +6,7 @@ rule:
   kind: comment
   not:
     any:
-      - regex: '^(/\*\*|(//|#|/\*)\s*(phpcs:|@phpstan-|@psalm-|@codeCoverageIgnore|@noinspection|(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier))'
+      - regex: '^(/\*\*|(//|#|/\*)\s*(ast-grep-ignore|phpcs:|@phpstan-|@psalm-|@codeCoverageIgnore|@noinspection|(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier))'
       - inside:
           stopBy: end
           has:
