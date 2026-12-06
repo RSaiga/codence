@@ -938,3 +938,20 @@ bench（練習用のプロジェクト、8 課題、各 3 回）: 品質は新�
 費用は 8 課題の中央値の合計で −9.5%。訳を元の日本語と突き合わせ（別の AI に読ませて 41 件、31 件を直した）、測り直すと品質は同じで −16.6%。決まった形の行を英語にしたあと（同じ 8 課題、6 回ずつ）は、品質が全課題 6/6、費用は直前の英語版の −2.6%。ただし観点の報告の地の文が英語になる回が 48 回中 2 回出た。
 review.md の「4. Summarize」に「返事はすべて profile の language、英語のままにするのは決まった項目名と最後の行だけ」を足すと、観点の課題 18 回で 0 回になった（discipline.md の書き分けだけでは 6 回中 2 回残った）。
 中心の 3 ファイルだけを英語にした試しでは、報告の言語の決まりを足す前で、英語の回が 3/12 に増え、費用は −2.9% だった。
+
+## 追加（2026-12-06）キットのテストの lint `fixed-wait`・`conditional-assert`・`test-env`（0.29.0）
+
+- 動機: テストが嘘をつく形のうち 3 つは、形だけで見つかる。決まった時間の待ちは、振る舞いではなく機械の速さで通ったり落ちたりする。`if` の中のアサートは、条件が偽なら何も確かめず、それでもテストは通る。
+  プロセス全体の環境変数を書き換えるテストは、隣で走るテストと後のテストが見るものを変える（`isolation` の観点の ISO-7 と `concurrency` の観点の CON-8 の、形で見える部分）。lint なら誰も読まずに止められる。
+- 入れたもの:
+  - `lints/fixed-wait/<言語>.yml` と `lints/conditional-assert/<言語>.yml`（TypeScript・TSX・JavaScript・Rust・Go・Python・PHP）。見るのはテストのコードだけで、よくあるテストのファイル名とフォルダを `files` で指し、Rust は `#[test]` の関数と `#[cfg(test)]` のモジュールも見る。
+    本番のコードの同じ呼び出し（バックオフの sleep、`assert!` のガード）には触らない。
+  - 逃げ道: 長さ 0 の譲り（`asyncio.sleep(0)`・`setTimeout(r, 0)`）、くり返して確かめるループの中の待ち、長さが数でない待ち（偽物に設定した遅さ。モックのサーバーが使う名前 `delay` は見ない）、早く落とす分岐（`expect.fail`・`t.FailNow`・`pytest.fail`・`panic!`）、Go の `if got != want { t.Errorf(...) }` は止めない（止めるのは `if` の中の testify の `assert.*`・`require.*` だけ）。
+    残すしかない行は、前の行に `ast-grep-ignore: <規則の id>` を置く。`comments` はどの言語でもこのコメントを残すようにした。
+  - `lints/test-env/<言語>.yml`: テストのコードの `set_var`・`remove_var`、`process.env.X =` と `delete`、`os.Setenv`、`os.environ[...] =` と書き換えるメソッド、`putenv` と `$_ENV[...] =`。戻してくれる設定の仕方（`t.Setenv`・`vi.stubEnv`・`monkeypatch.setenv`）と読み出しは止めない。
+    自前のヘルパー（鍵と戻し）が要るプロジェクトは、環境変数を変えるその 1 行を例外にする。
+  - `init.md`: lint を 1 つの表にし、入れる案の目安、規則が見るテストの置き場所、`tdd.tests` がほかの場所にテストを置くときのグロブの足し方を書いた。
+  - `bench/tests/test-lints.sh`: 7 言語すべてで、テストのコードでは止め、本番のコードでは止めないことを確かめる。
+- 実際のサービス（Rust と TypeScript）で試すと、`conditional-assert` 51 件（ほとんどが `if (result.success) { expect(...) }`）、`fixed-wait` 3 件（何も変わらないことを見るための 300ms の待ち）、`test-env` 94 件（十数ファイル）で、すべて本物だった。
+  試した結果で `fixed-wait` を絞った（くり返して確かめるループの中の待ち、長さが数でない待ち、長さ 0 の待ち、`delay` は止めない）。
+- bench: 未測定（規則は `bench/tests/test-lints.sh` で確かめた。init の勧め方は走らせていない）。

@@ -19,6 +19,7 @@ Issues and pull requests are welcome, in English or Japanese.
    bench/tests/outer-order.sh   # the outer-loop order grader
    bench/tests/subagent-must.sh # grading what a fresh-context lens returned
    bench/tests/readme-sync.sh   # the English and Japanese READMEs match in sections, entries and lenses
+   bench/tests/test-lints.sh    # the kit's test lints report fixed waits, assertions inside an if and environment changes in test code only
    bench/tests/examples-list.sh # the lenses review.md lists as having examples match the language-pack files
    bench/tests/ja-sync.sh       # the Japanese translations under ja/ match the English files and headings
    bench/codex-stream.py        # converts Codex output into the form the grader reads (when running the bench with Codex)

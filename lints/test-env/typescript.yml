@@ -1,0 +1,14 @@
+id: test-env-typescript
+language: TypeScript
+severity: error
+message: "Test changes an environment variable for the whole process: tests running side by side see it and the next test inherits it. Use a setter that restores it (t.Setenv, vi.stubEnv, monkeypatch.setenv), or one helper that holds a lock and restores, with ast-grep-ignore: <rule id> on the line before its call"
+files: ["**/*.test.*", "**/*.spec.*", "**/*.steps.*", "**/*.stories.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/cypress/**", "**/step_definitions/**"]
+rule:
+  any:
+    - kind: assignment_expression
+      has: {field: left, regex: '^process\.env(\.|\[)'}
+    - kind: augmented_assignment_expression
+      has: {field: left, regex: '^process\.env(\.|\[)'}
+    - kind: unary_expression
+      regex: '^delete\s+process\.env(\.|\[)'
+    - pattern: Object.assign(process.env, $$$)

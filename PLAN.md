@@ -937,3 +937,20 @@ bench (practice project, 8 tasks, 3 runs each): on quality, the new version is 3
 Cost is −9.5% for the total of the medians of the 8 tasks. After checking the translation against the original Japanese (another AI read it and raised 41 points, 31 were fixed) and measuring again, quality was the same and cost was −16.6%. After the fixed-form lines were put in English (the same 8 tasks, 6 runs each), quality was 6/6 on all tasks, and cost was −2.6% relative to the English version just before. However, the prose of the lens reports came out in English in 2 of 48 runs.
 After adding "the whole reply is in the profile's language; only the fixed labels and the last line stay in English" to "4. Summarize" in review.md, it was 0 in 18 runs of the lens tasks (with the distinction in discipline.md alone, it remained in 2 of 6 runs).
 In a trial that put only the 3 central files in English, before the rule on report language was added, the English runs rose to 3/12, and cost was −2.9%.
+
+## Added (2026-12-06) The kit's test lints `fixed-wait`, `conditional-assert` and `test-env` (0.29.0)
+
+- Motivation: three ways a test lies are visible in its shape alone. A fixed wait passes or fails with the machine's speed instead of with the behavior; an assertion inside an `if` checks nothing when the condition is false, and the test still passes;
+  a test that changes an environment variable for the whole process changes what the tests beside it and after it see (the `isolation` lens's ISO-7 and the `concurrency` lens's CON-8, in their lexical shape). A lint stops them without anyone reading.
+- What went in:
+  - `lints/fixed-wait/<language>.yml` and `lints/conditional-assert/<language>.yml` (TypeScript, TSX, JavaScript, Rust, Go, Python, PHP), only in test code: the usual test file names and folders through `files`, and for Rust also `#[test]` functions and `#[cfg(test)]` modules.
+    The same calls in production code (a backoff sleep, an `assert!` guard) are left alone.
+  - Ways out: a zero-length yield (`asyncio.sleep(0)`, `setTimeout(r, 0)`), a wait inside a polling loop, a duration that is not a number (a fake's configured slowness; `delay`, the name mock servers use, is not matched), a fail-fast branch (`expect.fail`, `t.FailNow`, `pytest.fail`, `panic!`), and Go's `if got != want { t.Errorf(...) }` are not reported (only testify's `assert.*` / `require.*` inside an `if` are).
+    A line that has to keep one carries `ast-grep-ignore: <rule id>` on the line before, and `comments` now keeps that comment in every language.
+  - `lints/test-env/<language>.yml`: `set_var` / `remove_var`, `process.env.X =` and `delete`, `os.Setenv`, `os.environ[...] =` and its mutating methods, `putenv` and `$_ENV[...] =`, in test code. The setters that restore (`t.Setenv`, `vi.stubEnv`, `monkeypatch.setenv`) and reads are not reported;
+    a project that needs its own helper (a lock and a restore) exempts the one line that changes the variable.
+  - `init.md`: lists the lints in one table with when to propose each, the test locations the rules cover, and how to add globs when `tdd.tests` puts tests elsewhere.
+  - `bench/tests/test-lints.sh`: findings in test code and none in production code, for all seven languages.
+- Trial on a real service (Rust and TypeScript): `conditional-assert` 51 (almost all `if (result.success) { expect(...) }`), `fixed-wait` 3 (waiting 300 ms to see that nothing changed), `test-env` 94 across a dozen test files, all genuine.
+  The trial narrowed `fixed-wait` (waits in polling loops, durations that are not numbers, zero-length waits and `delay` left alone).
+- bench: unmeasured (the rules are checked by `bench/tests/test-lints.sh`; how init proposes them was not run).

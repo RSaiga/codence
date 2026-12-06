@@ -1,0 +1,13 @@
+id: conditional-assert-php
+language: Php
+severity: error
+message: "Assertion inside an if: when the condition is false nothing is checked and the test still passes. Assert the condition, then assert without the if"
+files: ["**/*Test.php", "**/tests/**", "**/Tests/**"]
+rule:
+  any:
+    - kind: member_call_expression
+    - kind: scoped_call_expression
+  has: {field: name, regex: '^assert'}
+  inside:
+    kind: if_statement
+    stopBy: end

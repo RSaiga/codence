@@ -40,7 +40,7 @@ in full and unchanged; put explanations in the prose outside them.
 Optional keys: the profile's `examples` (a language pack name or a list of them: `typescript`, `rust`, `go`, `python`, `java`, `php`, `ruby`, `csharp`, `none`);
 in `config.yaml`, `backlog` (`file` or `none`, default `none`; `plan.md` "Split into stories"), `router` (`none` or `inert`, default `none`; `review-more.md` "Route"),
 `commit_style` (`conventional` or `history`, default `conventional`; `commit.md`), `second_opinion_commands` (a list of argument arrays: the other AIs `--second` may use; `second-opinion.md`),
-`lints` (the lints installed: the kit's, e.g. `comments`, and `project` for the project's own rules in `.codence/lints/project/`; default empty. They live in `.codence/lints/` and run from `tdd.checks` on added lines only; `init.md`, `lint.md`),
+`lints` (the lints installed: the kit's `comments`, `fixed-wait`, `conditional-assert` and `test-env`, and `project` for the project's own rules in `.codence/lints/project/`; default empty. They live in `.codence/lints/` and run from `tdd.checks` on added lines only; `init.md`, `lint.md`),
 `on_doubt` (`stop` or `log`, default `stop`; used only by `tdd-cycle`. A request that explicitly says to keep going without stopping, such as "don't stop" or "until morning", means `log`;
 "stop if in doubt" means `stop` (precedence 1); `unattended.md`). Language packs (the kit's `examples/`) default to `none` when absent.
 

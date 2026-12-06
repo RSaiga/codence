@@ -1,0 +1,13 @@
+id: conditional-assert-python
+language: Python
+severity: error
+message: "Assertion inside an if: when the condition is false nothing is checked and the test still passes. Assert the condition, then assert without the if"
+files: ["**/test_*.py", "**/*_test.py", "**/tests/**", "**/test/**", "**/conftest.py"]
+rule:
+  any:
+    - kind: assert_statement
+    - kind: call
+      has: {field: function, regex: '(^|\.)assert[A-Z_]\w*$'}
+  inside:
+    kind: if_statement
+    stopBy: end

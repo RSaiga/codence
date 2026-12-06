@@ -1,0 +1,12 @@
+id: fixed-wait-go
+language: Go
+severity: error
+message: "Fixed wait in a test: wait for the condition itself (a retrying assertion, a polling helper with a deadline) or drive a fake clock"
+files: ["**/*_test.go"]
+rule:
+  kind: call_expression
+  all:
+    - has: {field: function, regex: '^time\.Sleep$'}
+    - has: {field: arguments, regex: '[1-9]|\b(Nanosecond|Microsecond|Millisecond|Second|Minute|Hour)\b'}
+    - not:
+        inside: {stopBy: end, any: [{kind: for_statement}]}

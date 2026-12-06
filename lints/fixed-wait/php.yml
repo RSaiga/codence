@@ -1,0 +1,12 @@
+id: fixed-wait-php
+language: Php
+severity: error
+message: "Fixed wait in a test: wait for the condition itself (a retrying assertion, a polling helper with a deadline) or drive a fake clock"
+files: ["**/*Test.php", "**/tests/**", "**/Tests/**"]
+rule:
+  kind: function_call_expression
+  all:
+    - has: {field: function, regex: '^\\?u?sleep$'}
+    - has: {field: arguments, regex: '[1-9]'}
+    - not:
+        inside: {stopBy: end, any: [{kind: for_statement}, {kind: foreach_statement}, {kind: while_statement}, {kind: do_statement}]}

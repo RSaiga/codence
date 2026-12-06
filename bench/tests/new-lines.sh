@@ -66,9 +66,10 @@ cat > keep/d.ts <<'TS'
 // deno-lint-ignore no-explicit-any
 const m = import(/* webpackChunkName: "m" */ './m')
 const n = import(/* @vite-ignore */ './n')
+// ast-grep-ignore: fixed-wait-typescript
 TS
 printf '// @jest-environment node\n/* global jest */\nexport {}\n' > keep/e.js
-printf 'import os  # nosec B404\nimport sys  # isort: skip\nx = 1  # pyright: ignore\n' > keep/f.py
+printf 'import os  # nosec B404\nimport sys  # isort: skip\nx = 1  # pyright: ignore\n# ast-grep-ignore\n' > keep/f.py
 cat > keep/g.go <<'GO'
 // +build linux
 

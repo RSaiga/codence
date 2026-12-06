@@ -1,0 +1,13 @@
+id: conditional-assert-go
+language: Go
+severity: error
+message: "Assertion inside an if: when the condition is false nothing is checked and the test still passes. Assert the condition, then assert without the if"
+files: ["**/*_test.go"]
+rule:
+  kind: call_expression
+  has: {field: function, regex: '^(assert|require)\.\w+$'}
+  not:
+    has: {field: function, regex: '\.(Fail|FailNow)$'}
+  inside:
+    kind: if_statement
+    stopBy: end

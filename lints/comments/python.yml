@@ -6,7 +6,7 @@ rule:
   kind: comment
   not:
     any:
-      - regex: '^(#!|#\s*(-\*-|noqa|nosec|type:|pragma|pylint:|fmt:|mypy:|ruff:|isort:|pyright:|(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier))'
+      - regex: '^(#!|#\s*(ast-grep-ignore|-\*-|noqa|nosec|type:|pragma|pylint:|fmt:|mypy:|ruff:|isort:|pyright:|(Given|When|Then|And)\b)|.*(?i:copyright|spdx-license-identifier))'
       - inside:
           stopBy: end
           has:

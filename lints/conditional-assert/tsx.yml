@@ -1,0 +1,15 @@
+id: conditional-assert-tsx
+language: Tsx
+severity: error
+message: "Assertion inside an if: when the condition is false nothing is checked and the test still passes. Assert the condition, then assert without the if"
+files: ["**/*.test.*", "**/*.spec.*", "**/*.steps.*", "**/*.stories.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/cypress/**", "**/step_definitions/**"]
+rule:
+  kind: call_expression
+  has:
+    field: function
+    regex: '^(expect|expect\.soft|assert|assert\.\w+)$'
+  not:
+    has: {field: function, regex: '\.fail$'}
+  inside:
+    kind: if_statement
+    stopBy: end

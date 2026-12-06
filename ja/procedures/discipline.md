@@ -34,7 +34,7 @@
 | | `commit` | `never` / `on-request` / `on-green` | すべて |
 | | `commit_language` | コミットメッセージの言語（例 `ja`, `en`） | TDD の入口 |
 
-任意の項目: `profile.md` の `examples`（言語パックの名前か、その一覧。`typescript`・`rust`・`go`・`python`・`java`・`php`・`ruby`・`csharp`・`none`）、`config.yaml` の `backlog`（`file`・`none`。既定は `none`。`plan.md`「ストーリーに分ける」）、`router`（`none`・`inert`。既定は `none`。`review-more.md`「観点を選ぶ」）、`commit_style`（`conventional`・`history`。既定は `conventional`。`commit.md`）、`second_opinion_commands`（引数の配列の一覧。`--second` で使う別の AI の候補。`second-opinion.md`）、`lints`（入れた lint の一覧。キットの `comments` と、プロジェクト自身の規則を `.codence/lints/project/` に置く `project`。既定は空。中身は `.codence/lints/` にあり、`tdd.checks` から足した行だけに走る。`init.md`、`lint.md`）、`on_doubt`（`stop`・`log`。既定は `stop`。`tdd-cycle` だけが使う。その回の依頼が「止まらずに」「朝まで」のように止まらずに回すことを明示すれば `log`、「迷ったら止まって」なら `stop`（優先順位の 1）。`unattended.md`）。言語パック（キットの `examples/`）は、無ければ `none`。
+任意の項目: `profile.md` の `examples`（言語パックの名前か、その一覧。`typescript`・`rust`・`go`・`python`・`java`・`php`・`ruby`・`csharp`・`none`）、`config.yaml` の `backlog`（`file`・`none`。既定は `none`。`plan.md`「ストーリーに分ける」）、`router`（`none`・`inert`。既定は `none`。`review-more.md`「観点を選ぶ」）、`commit_style`（`conventional`・`history`。既定は `conventional`。`commit.md`）、`second_opinion_commands`（引数の配列の一覧。`--second` で使う別の AI の候補。`second-opinion.md`）、`lints`（入れた lint の一覧。キットの `comments`・`fixed-wait`・`conditional-assert`・`test-env` と、プロジェクト自身の規則を `.codence/lints/project/` に置く `project`。既定は空。中身は `.codence/lints/` にあり、`tdd.checks` から足した行だけに走る。`init.md`、`lint.md`）、`on_doubt`（`stop`・`log`。既定は `stop`。`tdd-cycle` だけが使う。その回の依頼が「止まらずに」「朝まで」のように止まらずに回すことを明示すれば `log`、「迷ったら止まって」なら `stop`（優先順位の 1）。`unattended.md`）。言語パック（キットの `examples/`）は、無ければ `none`。
 
 `profile.md` の YAML の後ろの本文は、このプロジェクトについての自由なメモ。手順が参照を指示したときに読む。
 

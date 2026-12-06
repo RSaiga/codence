@@ -1,0 +1,11 @@
+id: test-env-php
+language: Php
+severity: error
+message: "Test changes an environment variable for the whole process: tests running side by side see it and the next test inherits it. Use a setter that restores it (t.Setenv, vi.stubEnv, monkeypatch.setenv), or one helper that holds a lock and restores, with ast-grep-ignore: <rule id> on the line before its call"
+files: ["**/*Test.php", "**/tests/**", "**/Tests/**"]
+rule:
+  any:
+    - kind: function_call_expression
+      has: {field: function, regex: '^\\?putenv$'}
+    - kind: assignment_expression
+      has: {field: left, regex: '^\$_(ENV|SERVER)\['}
