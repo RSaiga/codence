@@ -78,6 +78,7 @@ Project-specific facts come from the profile's `tdd` block. Never fill in by gue
   or `[change]` to rewrite an existing test, `[remove]` to delete the test of a behaviour being retired, `[pin]` to pin today's behaviour ("Changing untested code" below),
   or `[fix]`, added by the lens re-read (`final-review.md`).
 - **A double-loop list** puts scenarios (`### [ ] A<n> <name>`) under `## Acceptance`, with their inner items beneath them (format in `plan.md`).
+- **A list may carry `## States`**, the table of states and operations, before the items (`plan.md` 4, "States and operations").
   Scenario marks: `[ ]` not started, `[~]` written with the in-progress tag and seen failing on behaviour, `[x]` green with the tag removed. **There is always only one `[~]` scenario in progress.**
   Inner items are taken from under the scenario in progress.
 - **A line ending in ` — parked D<n>`** (`unattended.md`) is set aside: no stage picks it until a person removes the note. It is still unfinished, so it counts in `Left:`.
