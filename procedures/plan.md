@@ -52,6 +52,12 @@ Do not rush the list out. The value of this phase is in how you split.
     Put an item for the server rejecting it (if the server already rejects it, name the existing test that guards that).
   - Order the items so the first passes with a fixed value and the next makes it generalise.
   - For a bug fix, put first a test that reproduces the bug and fails.
+- **States and operations (when the request adds or changes the states of something, or a limit across things such as "only one at a time").**
+  Before the items, write a table under `## States` in the list: one row per state seen from outside, one column per operation that changes it, existing operations included (not only the new ones).
+  Fill every cell with what happens: the new state, `refused`, or `?` (the request does not say). Then, for each limit, go through the operations once more and answer two questions:
+  after this operation, is the limit still kept, and can the operations it holds back (starting another one, and so on) still happen? A state that holds the others back for good is the usual miss.
+  Every cell and every answer becomes an inner item (or an outer scenario, when it is a main action), a decision with its reason, or an open question. None is dropped.
+  The table is seen from outside only (states and operations a user can observe and do); never the code's fields or functions.
 - **Limit it to paths actually used.** Put branches and parameters nobody calls under `## Out of scope`, with the reason.
 - **Never list an item without a source.**
 - **Never list a behaviour that already holds.** What holds naturally through a shared mechanism (authentication middleware, shared input validation, error translation and so on) or through
