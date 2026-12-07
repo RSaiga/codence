@@ -20,7 +20,7 @@ Issues and pull requests are welcome, in English or Japanese.
    bench/tests/subagent-must.sh # grading what a fresh-context lens returned
    bench/tests/readme-sync.sh   # the English and Japanese READMEs match in sections, entries and lenses
    bench/tests/test-lints.sh    # the kit's test lints report fixed waits, assertions inside an if and environment changes in test code only
-   bench/tests/refactor-rules.sh  # refactor-rules refuses a narrower scope that leaves past work outside, and a rewrite that loses a rule block
+   bench/tests/refactor-rules.sh  # refactor-rules refuses a narrower scope that leaves past work outside and a rewrite that loses a rule block; replays see no future history
    bench/tests/examples-list.sh # the lenses review.md lists as having examples match the language-pack files
    bench/tests/ja-sync.sh       # the Japanese translations under ja/ match the English files and headings
    bench/codex-stream.py        # converts Codex output into the form the grader reads (when running the bench with Codex)

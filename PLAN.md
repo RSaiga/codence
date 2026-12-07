@@ -974,3 +974,19 @@ In a trial that put only the 3 central files in English, before the rule on repo
   Rules with nothing to change: nothing "can go in now", 3/3, $0.20. Invalid runs (fixed and rerun): the bench gave no read permission for the kit (3), and the duplicate first sat in a block with another line, so a run that refused it was right (fixture fixed).
   Reduced once: copying rule files into a dot-folder was refused every run; the copy now drops the dots (turns 25 → 22–24).
   The checks by `bench/tests/refactor-rules.sh`.
+
+## Added (2026-12-07) `refactor-rules` measures deletes and shortenings by replaying past commits (0.31.0)
+
+- `refactor-rules` 7: for the "once measured" proposals the user names, it finds past commits where the rule changed a decision, writes a requirements-only prompt and a rule check, and checks the grading first.
+  The grading must fail on the parent, pass on the commit, and fail the rule check on the commit edited to break the rule. Then it replays the commit with the current and the proposed rules.
+  The verdict rule is fixed before reading the numbers: no drop seen, keep the rule, or inconclusive. It never says "safe".
+- `scripts/refactor-rules/replay.py`: each run starts from the parent's tree alone in a new repository (no history, tags or shared objects), with the rule files of the version written over it.
+  It copies in the commit's tests after the run, and records whether the behaviour and the rule check passed, with the agent's cost. `adapters/<agent>/headless.md` gives the command for each agent.
+- First check of the harness (practice project): two rules, one the code cannot show (soft delete) and one it already shows (the 404 message), and the commit that added deletion; 3 runs per version.
+  With the needed rule removed, the commit's tests passed 3/3 but the rule was followed 0/3; with the other removed, 3/3 and 3/3; current 3/3 and 3/3. The task's own tests miss the loss, so the rule check is required.
+- The entry end to end (practice project, "measure deleting each of the two rules", cap $8): keep the soft-delete rule (followed 0/6 without it, current 6/6), and no drop for the 404 rule, measured where the code already shows it. 3/3, about $4.4 a run including the replays.
+  Invalid runs, fixed and rerun:
+  - the bench gave no permission to run the agent's own scripts or to write the work folder
+  - the grading file was not replaced
+  - the first version of 7 ran the replay in the background, and refused the only task for a rule proposed because the code shows it (both fixed in the procedure)
+  - the grading regex missed correct wording (widened, and the runs regraded)

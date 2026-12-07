@@ -83,4 +83,17 @@ python3 - "$a/.claude/rules/back.md" <<'EOF'
 import sys; p=sys.argv[1]; s=open(p).read(); open(p,"w").write(s.replace("- Never write to the store without `audit_log()`.\n- Except in migrations.\n","- Except in migrations.\n"))
 EOF
 check && fail "a block kept only in a translation the agent does not load was accepted"
-echo "ok refactor-rules: narrower scopes must cover past work, rewritten rule files must keep every block"
+# --- replay ---------------------------------------------------------------------
+# A fake agent stands in: it follows the rule only when the rule file says so, and it tries to read the future.
+rp="$t/replay-repo"; mkdir -p "$rp/.rules" "$rp/tests"; cd "$rp"; git init -q
+echo 'Always write "soft" to out.txt.' > .rules/r.md; echo 'test -f out.txt' > tests/t.sh; c base
+echo soft > out.txt; echo 'grep -q . out.txt' > tests/hidden.sh; c answer
+mkdir -p "$t/v/rules"; echo '@remove' > "$t/v/rules/r.md"; mkdir -p "$t/empty"
+agent='if grep -q soft .rules/r.md 2>/dev/null; then echo soft > out.txt; else echo hard > out.txt; fi; git log --all --oneline | wc -l | tr -d " " > seen.txt; echo "{\"total_cost_usd\": 0.01}"'
+python3 "$s/replay.py" --repo "$rp" --commit HEAD --prompt-file /dev/null --agent-cmd "$agent" --variant keep="$t/empty" --variant drop="$t/v" \
+  --hidden tests/hidden.sh --test-cmd 'sh tests/hidden.sh' --check-cmd 'grep -q soft out.txt' --runs 2 --work "$t/ws" > "$t/replay.out"
+grep -q '"summary": "keep", "runs": 2, "valid": 2, "behaviour": 2, "rule_followed": 2' "$t/replay.out" || fail "replay: the rule kept was not followed in every run: $(cat "$t/replay.out")"
+grep -q '"summary": "drop", "runs": 2, "valid": 2, "behaviour": 2, "rule_followed": 0' "$t/replay.out" || fail "replay: removing the rule file did not change the check: $(cat "$t/replay.out")"
+for w in "$t"/ws/*/; do [ "$(cat "$w/seen.txt")" = 1 ] || fail "replay: the run could see history beyond its own start ($(cat "$w/seen.txt") commits)"; done
+grep -q '"cost_usd": 0.02' "$t/replay.out" || fail "replay: the agent's cost was not summed"
+echo "ok refactor-rules: narrower scopes must cover past work, rewritten rule files must keep every block, replays see no future and grade each version"
