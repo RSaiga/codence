@@ -29,6 +29,7 @@ Check the rows from the top and choose the entry of the first row that matches. 
 | A request to bring the kit or settings up to date (update to the latest, align the settings with the current version) | `update` |
 | A request for a retrospective or a record (keep a record of what happened, check whether a countermeasure worked) | `retro` |
 | A request to turn written rules into lint rules (which rules a machine can check, make the conventions a lint) | `lint` |
+| A request to review the project's rules (make them lighter, find stale, duplicate or conflicting rules, cut what the agent reads every time) | `refactor-rules` |
 | A request for a review (look at the working change, a branch, a commit range, a PR URL, or files) | `review` |
 | A request to tidy up without changing behaviour (refactor, reduce duplication, fix names or where things live) | `refactor` |
 | A request that names exactly one TDD stage (write just one failing test, commit, and so on) | that stage's entry (`tdd-red`, `tdd-green`, `tdd-refactor`, `tdd-accept`, `tdd-commit`) |
@@ -62,6 +63,7 @@ For an entry not in the table (a single TDD stage), read `skills/<entry>/SKILL.m
 | `refactor` | `procedures/review.md`, `procedures/review-more.md`, `procedures/refactor-only.md`, `procedures/refactor.md`, `procedures/commit.md`, `lenses/structure.md` | `lenses.structure.catalog`, the rules in `tdd.rules` | `procedures/refactor-only.md` |
 | `retro` | `procedures/retro.md` | nothing | `procedures/retro.md` |
 | `lint` | `procedures/lint.md` | the rules in `tdd.rules` (or the files the request names) | `procedures/lint.md` |
+| `refactor-rules` | `procedures/refactor-rules.md` | the rules in `tdd.rules` | `procedures/refactor-rules.md` |
 | `init` | `procedures/init.md` | nothing | `procedures/init.md` |
 | `update` | `procedures/update.md` | nothing | `procedures/update.md` |
 
