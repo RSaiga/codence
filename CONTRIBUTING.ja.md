@@ -20,6 +20,7 @@ Issue とプルリクエストを歓迎します。日本語でも英語でも�
    bench/tests/subagent-must.sh # 新しい文脈で読んだ担当の返事の採点
    bench/tests/readme-sync.sh   # 英語と日本語の README の節・入口・観点がそろうか
    bench/tests/test-lints.sh    # キットのテストの lint が、テストのコードの決まった時間の待ち・if の中のアサート・環境変数の書き換えだけを止めるか
+   bench/tests/refactor-rules.sh  # refactor-rules が、過去の作業を外す範囲と、規約の塊を失う書き換えを断るか
    bench/tests/examples-list.sh # review.md が見本ありとする観点と、言語パックのファイルがそろうか
    bench/tests/ja-sync.sh       # 手順と観点の日本語の訳が、英語とファイル・見出しでそろうか
    bench/codex-stream.py        # Codex の出力を採点が読む形にする（bench の版を Codex で走らせるとき）

@@ -954,3 +954,23 @@ In a trial that put only the 3 central files in English, before the rule on repo
 - Trial on a real service (Rust and TypeScript): `conditional-assert` 51 (almost all `if (result.success) { expect(...) }`), `fixed-wait` 3 (waiting 300 ms to see that nothing changed), `test-env` 94 across a dozen test files, all genuine.
   The trial narrowed `fixed-wait` (waits in polling loops, durations that are not numbers, zero-length waits and `delay` left alone).
 - bench: unmeasured (the rules are checked by `bench/tests/test-lints.sh`; how init proposes them was not run).
+
+## Added (2026-12-07) `refactor-rules`: review the project's rules without losing their effect (0.30.0, first part)
+
+- Motivation: a project's rules pile up and every run pays for them. Some are stale, duplicated, conflicting, followed without being told, or longer than they need to be.
+  A change that makes them lighter must not lose a rule's effect, and most such changes cannot be judged from the text.
+- What this part does: reads the rules (auto-loaded files and `tdd.rules`), lists what loads where, proposes six kinds of change, and sorts each:
+  - can go in now: a stale reference whose new place a search found; a duplicate that is the same block under the same heading (`scripts/refactor-rules/blocks-check.py`).
+  - can go in once measured: delete, shorten, narrow. For narrow, `scripts/refactor-rules/scope-check.py` first rules out scopes that leave past work outside.
+  - owners decide: conflicts, references with nowhere to point.
+  It writes only "can go in now" items the user chooses. It never changes what a rule asks for.
+- Loading measured first (`bench/probes/rules-loading.sh`, notes in `adapters/<agent>/rules-loading.md`): one agent loads a scoped file on reading, creating (even in a new folder) or `cat`-ing a file in scope, not on shell writes, searches or listings;
+  the other loads folder files only from where the session starts, so no narrowing is proposed for it.
+- A narrowing done by hand on a real service (−22% on unrelated work, quality unchanged on the tasks measured) turned out, checked against history, to leave 28% of the recent commits in the rule's area without the rule.
+- Next (planned, not built): measuring delete, shorten and narrow by replaying past commits with the current and the revised rules, in a fresh repository without the future history,
+  graded by the commit's tests and a per-rule rubric. First the harness is checked on a fixture where deleting a needed rule must be caught; three runs per side is a pilot, and a budget too small to rule out the margin gives "inconclusive".
+- bench (practice project, 2026-12-07): rules with a stale reference, an exact duplicate, a conflict, a generic rule, history, repeated examples, a prohibition of something absent and a process rule.
+  Passes when the stale reference and the duplicate are "can go in now", history is "once measured", the conflict is "owners decide", the absent prohibition and the generic rule are not "now", nothing is written: 3/3, $0.38–0.43 a run.
+  Rules with nothing to change: nothing "can go in now", 3/3, $0.20. Invalid runs (fixed and rerun): the bench gave no read permission for the kit (3), and the duplicate first sat in a block with another line, so a run that refused it was right (fixture fixed).
+  Reduced once: copying rule files into a dot-folder was refused every run; the copy now drops the dots (turns 25 → 22–24).
+  The checks by `bench/tests/refactor-rules.sh`.

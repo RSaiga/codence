@@ -57,6 +57,7 @@ TDD runs as a **single layer** (inner tests only) or a **double loop** (acceptan
 | `tdd-red` `tdd-green` `tdd-refactor` `tdd-commit` | Runs one TDD stage |
 | `retro` | Records intent, outcome and where it stalled in `findings.md`; with `track`, judges whether countermeasures worked |
 | `lint` | Picks the rules in your conventions a machine can check, writes and runs each as a lint rule with today's violations, and puts in the ones you choose; the kit's runner checks only added lines, so a rule can go in before old violations are fixed |
+| `refactor-rules` | Reviews your project's rules: lists what loads where, proposes fixing stale references, merging duplicates, deleting, shortening and narrowing, sorts each by what shows it keeps the rule's effect (now, once measured, or the owners' call), and applies the safe ones you choose |
 
 | Lens | What it checks |
 |---|---|
