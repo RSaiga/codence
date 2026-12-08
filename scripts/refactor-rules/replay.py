@@ -10,6 +10,8 @@ other branches, nothing shared with the source, so the agent cannot see the comm
 A variant's dir holds rule files (paths relative to the project root) written over the parent tree
 before the first commit; a file containing only the line `@remove` deletes that path. A top folder written
 without its leading dot (`claude/` for `.claude/`) goes back to the dotted folder when the parent tree has it.
+Every file gets the time the tree was made as its modification time, so a build dir shared between runs
+rebuilds each run's sources instead of reusing an earlier run's output.
 The agent command runs in the new repository with the prompt on standard input. If it prints JSON with
 `total_cost_usd`, the cost is recorded.
 After the run, the --hidden paths are copied from the commit (the tests it added) and --test-cmd runs:
@@ -29,7 +31,9 @@ def fresh_tree(repo, commit, variant_dir, dest):
     parent = git(repo, "rev-parse", f"{commit}^").strip()
     os.makedirs(dest)
     archive = subprocess.run(["git", "-C", repo, "archive", parent], capture_output=True, check=True).stdout
-    subprocess.run(["tar", "-x", "-C", dest], input=archive, check=True)
+    # -m: files get the extraction time, not the parent's commit date, so a build dir shared between runs
+    # (cargo, make) sees every run's sources as newer than the previous run's output and rebuilds them.
+    subprocess.run(["tar", "-x", "-m", "-C", dest], input=archive, check=True)
     if variant_dir:
         for d, _, files in os.walk(variant_dir):
             for f in files:
