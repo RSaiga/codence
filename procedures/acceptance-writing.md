@@ -32,7 +32,9 @@
 
 ## Data and the outside
 
-12. **Make each scenario pass when run alone.** Never rely on the order of scenarios; create fresh data every time (never use what another scenario created). If the project has a way to empty the data, use it.
+12. **Make each scenario pass when run alone and when run beside the others.** Never rely on the order of scenarios, and never use what another scenario created.
+    Create the data a scenario needs inside it, and give every name and key it creates (accounts, email addresses, tenants, titles) a value unique to that run, so two scenarios never touch the same rows.
+    Never empty shared data at the start of a scenario: it deletes what a scenario running beside it is using. Emptying the whole store belongs to the start of a run (`tdd.stack`'s `reset`).
 13. **Never put cleanup at the end.** Set up before the scenario. Do not add steps that delete data or log out after it finishes (`After` and the like). The state of a failed scenario stays as material for investigation.
 14. **Never call outside services you do not own.** Use an emulator or a stubbed response. Check outgoing effects (email and the like) through a test inbox or an API.
 15. **Never add machinery to production code just for tests.** When you need it, use a test-only route (one enabled only in the test stack) or the test tool's own features.

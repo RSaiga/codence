@@ -990,3 +990,15 @@ In a trial that put only the 3 central files in English, before the rule on repo
   - the grading file was not replaced
   - the first version of 7 ran the replay in the background, and refused the only task for a rule proposed because the code shows it (both fixed in the procedure)
   - the grading regex missed correct wording (widened, and the runs regraded)
+
+## Changed (2026-12-11) Each test gets data of its own, so the suite can run side by side (0.32.0)
+
+- Motivation: in a real project the end-to-end suite took 13 minutes, one test at a time. It could not run in parallel because every test emptied every table first and signed in fixed accounts and team names.
+  The kit had asked for that shape: acceptance-writing 12 said "if the project has a way to empty the data, use it", and the `isolation` lens's ISO-6 asked "does it start empty every time?".
+  ISO-8 (contention in parallel runs) never fired, because the lens judged it against the runner, which was set to one worker; every review came back clean.
+- What changed:
+  - `tdd.md` "How tests are written" 4: a test creates what it needs, with names and keys of its own (a random or counted suffix), reads lists and counts within its own data, and never empties shared data at its start. Emptying everything belongs to the start of a run.
+  - `acceptance-writing.md` 12: a scenario passes alone and beside the others; the same unique names, and emptying the whole store only at the start of a run (`tdd.stack`'s `reset`).
+  - `lenses/isolation.md`: ISO-6 asks for data of the test's own; ISO-8 also asks about setups that empty shared data, and a one-worker runner no longer counts as what prevents contention (medium, high when the tests already run in parallel).
+  - `examples/typescript/isolation.md`: an ISO-8 example (emptying every table and a fixed address, against names of the test's own and a count within its own shop).
+- bench: unmeasured. The `bench/tests` checks pass.
