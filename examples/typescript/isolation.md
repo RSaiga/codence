@@ -41,3 +41,21 @@ const before = process.env.TAX_RATE
 beforeEach(() => { process.env.TAX_RATE = '0.1' })
 afterEach(() => { if (before === undefined) delete process.env.TAX_RATE; else process.env.TAX_RATE = before })
 ```
+
+## ISO-8 Contention in parallel test runs
+```ts
+// ❌ Empties every table and signs in a fixed address (a test running beside it loses its rows and shares the account)
+beforeEach(() => truncateAllTables(db))
+test("lists the shop's orders", async () => {
+  const shop = await createShop(db, { name: 'Rose Garden', owner: 'owner@example.com' })
+  await createOrders(db, shop, 3)
+  expect(await countOrders(db)).toBe(3)
+})
+// ✅ Give the names and keys a value of the test's own, and count within the test's own shop
+test("lists the shop's orders", async () => {
+  const id = crypto.randomUUID()
+  const shop = await createShop(db, { name: `Rose Garden ${id}`, owner: `owner-${id}@example.com` })
+  await createOrders(db, shop, 3)
+  expect(await countOrders(db, { shopId: shop.id })).toBe(3)
+})
+```
