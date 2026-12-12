@@ -52,14 +52,22 @@ Do not rush the list out. The value of this phase is in how you split.
     Put an item for the server rejecting it (if the server already rejects it, name the existing test that guards that).
   - Order the items so the first passes with a fixed value and the next makes it generalise.
   - For a bug fix, put first a test that reproduces the bug and fails.
+- **Rules (for a double loop).** Before the States table and the items, write under `## Rules` the rules the behaviour keeps, one numbered line each (`R1 …`); a rule is a limit or a condition (what is allowed or refused), not the feature itself. Each has where it comes from:
+  the request (quote it), or existing code or the project's rules (name the file or rule). Then think of the rules nobody wrote but the work needs: for each thing the request adds or changes, ask
+  how many at most (per what), how long or how large, whether the same one can be added twice, whether two spellings are the same (case, width, spaces around it), whether it can be changed or undone afterwards, and who or what state may not do it.
+  Each of these that the request and the code leave open goes to "What the request does not say" below, not to `## Rules`.
+  Each rule gets an example on each side that matters (allowed and refused) as an item, or as the scenario when it is a main action; the item's source names the rule (`source: R2`).
+- **What the request does not say.** Whatever the request, the code and the rules leave open (a rule nobody wrote, a `?` cell in `## States`, a value such as an error message) goes to one of two places:
+  `## Open questions` (`Q1 …`, with a proposal if you have one) or `## Decisions` (`D1 … — reason: …`). Never settle it silently in an item, a table cell or a source.
+  An item that needs an answer names the question as its source and leaves the value until it is answered.
 - **States and operations (when the request adds or changes the states of something, or a limit across things such as "only one at a time").**
   Before the items, write a table under `## States` in the list: one row per state seen from outside, one column per operation that changes it, existing operations included (not only the new ones).
   Fill every cell with what happens: the new state, `refused`, or `?` (the request does not say). Then, for each limit, go through the operations once more and answer two questions:
   after this operation, is the limit still kept, and can the operations it holds back (starting another one, and so on) still happen? A state that holds the others back for good is the usual miss.
-  Every cell and every answer becomes an inner item (or an outer scenario, when it is a main action), a decision with its reason, or an open question. None is dropped.
+  Every cell and every answer becomes an inner item (or an outer scenario, when it is a main action), or goes to "What the request does not say". None is dropped.
   The table is seen from outside only (states and operations a user can observe and do); never the code's fields or functions.
 - **Limit it to paths actually used.** Put branches and parameters nobody calls under `## Out of scope`, with the reason.
-- **Never list an item without a source.**
+- **Never list an item without a source:** the request, a rule (`R<n>`), existing code or tests, a decision (`D<n>`) or an open question (`Q<n>`).
 - **Never list a behaviour that already holds.** What holds naturally through a shared mechanism (authentication middleware, shared input validation, error translation and so on) or through
   the implementation of a previous item cannot get a failing test. Do not make it an item; under the `## Existing tests` section, write which mechanism guards it (and the name of that test).
   `[pin]` is the exception (its purpose is to fix the current behaviour, and it is green from the start).
@@ -67,7 +75,7 @@ Do not rush the list out. The value of this phase is in how you split.
 ## 5. Present the draft
 
 What to show: the mode and why; the existing tests you found (each one `[change]`, `[remove]` or unaffected, with the reason; keep them as they are in the `## Existing tests` section in 6); the scenarios (for a double loop);
-each inner item (the behaviour in one sentence, the boundary, the source); what you are not doing this time and why; the done-when condition; and the ZOMBIES coverage (for each of Z/O/M/B/E, the matching item, or "not applicable" and why).
+each inner item (the behaviour in one sentence, the boundary, the source); what you are not doing this time and why; the done-when condition; the open questions in full (the rules and decisions stay in the list: give only their count); and the ZOMBIES coverage (for each of Z/O/M/B/E, the matching item, or "not applicable" and why).
 
 If the call has `--second`, follow `second-opinion.md` "In tdd-plan" before showing it (show the other AI's findings and your answers to them together with the draft).
 
