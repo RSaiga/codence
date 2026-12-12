@@ -38,6 +38,10 @@ When writing tests (red, accept), follow these before the example and the neighb
    If `surface` is not written, decide from the kind's name, its location and what its example calls, and say what you decided in the report.
 2. **Test length limits with multibyte characters too.** Include Japanese or emoji in tests of a character limit. ASCII alone cannot tell characters, bytes and code units apart.
 3. **Never wait for a fixed time.** If you must wait, wait for a condition (it is shown, the response arrived, the file exists).
+4. **Give each test data of its own.** A test creates what it needs, and every name and key it creates (accounts, email addresses, tenants, titles, file names) gets a value unique to that test (a random or counted suffix),
+   so tests pass in any order and side by side. A list or count the test checks is read within its own data (its own tenant or parent row), never across the whole store.
+   Never empty shared data (every table, a shared folder) at the start of a test: it deletes what a test running beside it is using. Emptying everything belongs to the start of a run.
+   A store of the test's own (a database or transaction per test, an in-memory store made inside the test) keeps data apart too.
 
 ## Project facts
 
