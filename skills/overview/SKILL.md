@@ -1,6 +1,6 @@
 ---
 name: overview
-description: Describe what this branch built, for a reviewer or a PR description. What it does seen from outside, the rules as requested, what was decided along the way and why, and where each rule is enforced and tested. Writes no file.
+description: Describe what this branch built, for a reviewer or a PR description. What it does seen from outside, the rules as requested, what was decided along the way and why, and where each rule is enforced and tested. No argument describes the current branch; a branch, commit range, or pull request URL or number describes that one without checking it out. Writes no file.
 disable-model-invocation: true
 ---
 

@@ -1015,3 +1015,15 @@ In a trial that put only the 3 central files in English, before the rule on repo
   One wording error was found on the way and fixed: a rule taken from existing code was listed as requested in 3/3 runs, until the rules section was split by source.
 - Cost: $0.27 a run against $0.20 for asking the current version the same thing (+32%, measured alternately, 6 runs each). The difference is output: the reasons and the table, which the current version does not write.
   This is over the cost criterion; the entry was adopted by the user's decision, because the added cost is the content asked for and is paid only when the entry is called.
+
+## Added (2026-12-14) `overview` takes a target: a branch, a range, or a pull request (0.35.0)
+
+- Motivation: `overview` described only the branch checked out. Given a pull request URL it stopped (0/3), finding nothing ahead of the base and no way to read the pull request. Given a branch name it already worked (3/3).
+- What changed: a "Target" section in `procedures/overview.md`. A branch name or commit range is described from that range; a pull request URL or number (`#7`) is fetched as `pull/<n>/head` from the matching remote and read with `git show`.
+  The working tree is never changed (no checkout). A pull request takes one turn more.
+  - The list is used when the target has one here: the branch's own, or for a pull request the list of a local branch whose tip is the fetched commit.
+  - With no list, as for someone else's pull request, the description says so, gives one section of rules read from the code (the rule, the line that refuses, the test that guards it), and leaves out what was decided and what was not done. It never calls a rule requested or makes up a reason.
+  - Test declarations that run over a table (`.each`) are picked up too; two of three first runs had written "no test" for a rule such a test guards.
+- bench (practice project, the tags branch reachable only as `pull/7/head`, no list): 4/4 with the URL and the number (0/3 before): nothing changed, the pull request's change described, every `file:line` matching the fetched commit, no decision or reason made up.
+  With a branch name and its list: 3/3, the same content as on the branch itself. No target: 3/3, cost +1% against 0.34.0 (alternating, 3 runs each).
+- Not measured: a GitLab merge request URL.

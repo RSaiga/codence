@@ -64,7 +64,7 @@
 | `retro` | `procedures/retro.md` | なし | `procedures/retro.md` |
 | `lint` | `procedures/lint.md` | `tdd.rules` の規約（または依頼が名指すファイル） | `procedures/lint.md` |
 | `refactor-rules` | `procedures/refactor-rules.md` | `tdd.rules` の規約 | `procedures/refactor-rules.md` |
-| `overview` | `procedures/overview.md` | リスト（無くてもよい）と、`git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` の出力 | `procedures/overview.md` |
+| `overview` | `procedures/overview.md` | 対象の指定が無いとき: リスト（無くてもよい）と、`git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` の出力 | `procedures/overview.md` |
 | `init` | `procedures/init.md` | なし | `procedures/init.md` |
 | `update` | `procedures/update.md` | なし | `procedures/update.md` |
 

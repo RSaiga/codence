@@ -1,7 +1,30 @@
-# overview — Describe what this branch built
+# overview — Describe what a branch built
 
-Write no file and change nothing: no edit, no commit, no push, no PR. Run no tests. The description is the report itself, in the profile's `language`,
+Write no file and change nothing: no edit, no commit, no push, no PR. Run no tests. The description is the report itself, in the profile's `language` (the section headings too),
 inside one fenced block that can be pasted as a PR description.
+
+## Target
+
+The invocation may name what to describe. Never change the working tree for it: no checkout, no switch, no merge.
+
+| Given | `<range>` | `<head>` | The list |
+|---|---|---|---|
+| Nothing | `<diff_base>..HEAD` | the working tree | the current branch's |
+| A branch name or a commit range | `<diff_base>..<branch>`, or the range | the branch, or the range's end | that branch's, if `.codence/lists/` has it |
+| A pull request URL or number (`#7`) | `<remote>/<diff_base>...<head>` | the commit the fetch prints | the list of a local branch whose tip is `<head>`, if there is one |
+
+- With nothing given, do 1 as written and skip the rest of this section.
+- **A pull request takes one turn more.** In the same turn as reading this procedure, run `git config --get-regexp '^remote\..*\.url$'; ls .codence/lists`.
+  Turn the number into a ref (`pull/<n>/head`; for a `/merge_requests/<n>` URL, `merge-requests/<n>/head`). The remote is the one whose URL names the URL's host and repository;
+  for a bare number, `origin`, or the only remote. If no remote fits, say so and stop. Then, as turn 1, this one command:
+  ```
+  git fetch -q <remote> <diff_base> && git fetch -q <remote> <ref> && git rev-parse FETCH_HEAD && git branch --points-at FETCH_HEAD; git log --oneline <remote>/<diff_base>..FETCH_HEAD; git diff --stat <remote>/<diff_base>...FETCH_HEAD
+  ```
+  The commit it prints is `<head>`. If the fetch fails, report its output and stop; never check the branch out instead.
+- **When `<head>` is not the working tree, read nothing from the working tree but the list.** In turn 2, read each changed file with `git show '<head>:<path>' | cat -n`
+  and take the test declarations with `git show '<head>:<path>' | grep -n …`, one command per file in the same turn.
+- **With no list,** follow the last line of 2. Say in the line before the block that the target has no list here, so what was requested, what was decided and why cannot be given.
+  Never make up a decision, a reason, a question or who answered.
 
 ## 1. Gather
 
@@ -10,7 +33,7 @@ Two turns, each one batched (`discipline.md` "Batch independent reads and comman
 1. In the same turn as reading this procedure: the list (`<root>/.codence/lists/<branch>.md`, a `/` in the branch name becomes `-`), and
    `git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD`. If nothing is ahead of `diff_base`, say so and stop.
 2. Together: Read each changed file that is not a test (for a long file, `git diff <diff_base>..HEAD -- <file>` instead), and
-   grep the changed test files for their test declarations with line numbers (`grep -n`). Do not read the test files: the name and the line are enough.
+   grep the changed test files for their test declarations with line numbers (`grep -n`). Do not read the test files: the name and the line are enough. Catch table-driven declarations too (`.each`), whose name sits on the line that closes the table.
 
 Take every `file:line` you write from this run's Read and grep output, never from the list (its line numbers are from when it was written) or from memory.
 Say each thing once: a value already written in an earlier section is not repeated in a later one.
@@ -34,7 +57,9 @@ Write these sections in this order. Leave out a section that has nothing; never 
 6. **Not done** — the lines of `## Out of scope`.
 7. **Noticed, not verified** — what the code shows that the list does not decide (a response nobody chose, an ordering between checks): three at most, one line each. Say that it was not run. Never mix it into the sections above.
 
-With no list for this branch, write 1, 5 and 7 from the commits and the diff, and say that without a list what was requested and what was decided cannot be told apart.
+With no list for the target, write 1, 5 and 7 from the commits and the diff, and say that without a list what was requested and what was decided cannot be told apart.
+In place of 2 and 4, write one section, **Rules read from the code**: each limit or condition the changed code refuses on, as the code shows it, in the same table as 4 (the rule, the line that refuses, the test that guards it).
+Never call one requested or decided. Leave out 3 and 6.
 
 ## 3. Report
 
