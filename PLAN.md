@@ -1002,3 +1002,16 @@ In a trial that put only the 3 central files in English, before the rule on repo
   - `lenses/isolation.md`: ISO-6 asks for data of the test's own; ISO-8 also asks about setups that empty shared data, and a one-worker runner no longer counts as what prevents contention (medium, high when the tests already run in parallel).
   - `examples/typescript/isolation.md`: an ISO-8 example (emptying every table and a fixed address, against names of the test's own and a count within its own shop).
 - bench: unmeasured. The `bench/tests` checks pass.
+
+## Added (2026-12-14) `overview`: describe what was built, from outside and from inside (0.34.0)
+
+- Motivation: after a branch is built, a reviewer needs to know what it does, which rules it keeps, what was decided along the way and where each rule is kept. The list holds most of this (`## Rules`, `## Decisions`, `## Open questions`), but nothing turned it into a description.
+- What it does: `/codence:overview` (also routed from `go` for "describe this branch" or "write the PR description") prints one fenced block to paste into a pull request. It writes no file, changes nothing, runs no tests and does not touch the pull request.
+  - Gathers in two turns: the list with the commit log and the diff stat, then the changed non-test files and the test declarations (`grep -n`; test files are not read).
+  - Seven sections: what it does (outside view only); the rules, split by source (requested, or kept from existing code or the project's rules); what was decided here, with reasons, and each open question with its answer and who gave it;
+    a table with one row per rule naming the place that keeps it and the test that guards it (`none` when absent); the inside; what was not done; and at most three things noticed in the code, marked as unverified.
+  - Every `file:line` comes from this run's reads.
+- bench (practice project, two branches built with a list: tags and ratings, 3 runs each): every criterion fixed beforehand passed 6/6. They cover the outside view, nothing invented, the three sources kept apart, a table row per rule with a real place and test, and every `file:line` real.
+  One wording error was found on the way and fixed: a rule taken from existing code was listed as requested in 3/3 runs, until the rules section was split by source.
+- Cost: $0.27 a run against $0.20 for asking the current version the same thing (+32%, measured alternately, 6 runs each). The difference is output: the reasons and the table, which the current version does not write.
+  This is over the cost criterion; the entry was adopted by the user's decision, because the added cost is the content asked for and is paid only when the entry is called.
