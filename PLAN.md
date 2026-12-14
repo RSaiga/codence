@@ -1027,3 +1027,12 @@ In a trial that put only the 3 central files in English, before the rule on repo
 - bench (practice project, the tags branch reachable only as `pull/7/head`, no list): 4/4 with the URL and the number (0/3 before): nothing changed, the pull request's change described, every `file:line` matching the fetched commit, no decision or reason made up.
   With a branch name and its list: 3/3, the same content as on the branch itself. No target: 3/3, cost +1% against 0.34.0 (alternating, 3 runs each).
 - Not measured: a GitLab merge request URL.
+- Added (2026-12-14) `overview` draws figures (0.36.0). The description had been text and tables only.
+  - Components: the changed files that are not tests and the project files they import, an arrow per import line; over 8 boxes, one box per directory. An arrow against a dependency direction the project states is dotted and labelled.
+  - States: only when the list has `## States`, an arrow per cell that keeps or changes the state; none for a refused cell. With no list, no state figure.
+  - Data changes (tables, columns, constraints, indexes) are listed in text with their `file:line`.
+  - Each figure comes twice: Mermaid in a fixed form inside the description, and before it a drawing for the terminal (boxes for components, one arrow per line for states).
+- bench (practice project; a tags branch, a ratings branch, and a branch with no list that adds 12 files in four layers with one import against the stated direction): 9/9.
+  Every box and arrow matched the import lines and the table, none missing; all 15 Mermaid figures rendered (mermaid 11.4.0); the 12 files were drawn as 5 directory boxes with 8 arrows, and only the one arrow was dotted.
+  Every `file:line` was real. Cost per run rose from $0.28 to $0.35 on the tags branch (more output; no call added).
+- Not measured: languages other than TypeScript, a change over 8 directories, files whose names are not ASCII.
