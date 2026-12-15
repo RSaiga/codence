@@ -56,7 +56,7 @@ Write these sections in this order. Leave out a section that has nothing; never 
 4. **Where each rule is kept** — a table, one row per `R<n>`: the rule, where the code enforces it (`file:line`), and the test that guards it (`file:line "name"`).
    One place and one test per row: the line that refuses, and the test that checks the refusal most directly. If nothing enforces a rule, or no test guards it, write `none` in that cell.
 5. **Inside** — each changed file that is not a test, one line: what it does now. Then the component figure ("Figures").
-   Then, if the diff has any, **data changes**: each table, column, constraint or index it adds, alters or drops, one line each with its `file:line`.
+   Then, if the diff has any, **data changes**: each table, column, constraint, index or database function, type, view or trigger it adds, alters or drops, one line each with its `file:line`.
 6. **Not done** — the lines of `## Out of scope`.
 7. **Noticed, not verified** — what the code shows that the list does not decide (a response nobody chose, an ordering between checks): three at most, one line each. Say that it was not run. Never mix it into the sections above.
 
@@ -69,10 +69,21 @@ Never call one requested or decided. Leave out 3 and 6, and the state figure: ne
 Draw each figure only from what this run read: the import lines and the list's table, never how such code is usually arranged.
 
 - **Components** (in 5): a box per changed file that is not a test, and per project file one of them imports. An arrow per import line of a changed file, from the file that imports to the file it imports, each pair once.
-  No box for a test, a package or the standard library. Over 8 boxes, draw one box per directory instead (its label: the directory and how many of its files are drawn),
-  an arrow where a file of one imports a file of another, and none inside a box.
+  No box for a test, a package or the standard library. Every changed file that is not a test is in exactly one box, and no two boxes have the same label.
+  A label is the path from the repository's root, never shortened.
+  Keep the figure to 8 boxes. Take these steps in order and stop at the first that fits:
+  1. Over 8 boxes: one box per directory instead (the directory each file is in; its label: the directory and how many of its files are drawn, as `src/api (3)`),
+     an arrow where a file of one imports a file of another, and none inside a box.
+  2. Still over 8: leave out the boxes that hold no changed file, and under the figure write one line per remaining box that imports them: `<box> also imports: <their directories>`.
+     Each name there is a directory: for an imported file, the directory it is in, never the file's name without its extension. From here on a label's number counts the changed files in the box.
+  3. Still over 8: replace the boxes whose paths have the most segments by their parent directory, all of them at once, merging equal ones; a file belongs to the deepest box that holds it. Repeat until 8 or fewer.
+  After the last step, go through the import lines once more: every pair of boxes left where a file of one imports a file of the other has its arrow, and every box left that imports a box left out has its `also imports` line.
+  A changed file that imports more than 20 project files wires the others together: it keeps its box (or its directory's), its imports give no arrows,
+  and under the figure always goes `<file> imports <n> project files (not drawn)`. A line that declares a module (`mod x;`) is not an import and is not counted.
   A changed file (or a directory holding one) is a square box, an unchanged one a rounded box.
-  When the profile or a rule already in context says which way dependencies must point, draw every arrow against it dotted, labelled `against: <the rule in a few words>`.
+  When the profile or a rule already in context says which way dependencies must point, mark the import lines this change added that go against it (an import that was there before is not marked):
+  the arrow such a line gives is dotted, labelled `against: <the rule in a few words>`, and when the boxes are directories, each such line is also written under the figure,
+  `against: <file> → <file> — <the rule in a few words>`.
   Read no file to look for such a rule; with none stated, no arrow is dotted.
 - **States** (in 2, only with `## States`): a box per row of the table. An arrow per cell that keeps or changes the state, to the row it leads to (to each, when it can lead to more than one; to itself, when the state stays),
   labelled with the operation. A refused cell, a `?` cell, and a cell of an operation that only reads get no arrow.
@@ -91,7 +102,9 @@ Before the block, draw the same figures for the terminal, with the same boxes an
 - Components: boxes of box-drawing characters (`┌─┐│└┘`), one line of text each, placed left to right so that a file stands left of what it imports where it can;
   arrows of `─`, `│` and a head (`▶ ◀ ▲ ▼`), an arrow against a rule drawn `╌╌▶` with its label under the figure. Every line of a box is the same width.
   An unchanged file's name is in parentheses.
-- States, and components whose labels hold a character that is not ASCII (such characters do not line up): one arrow per line, `[from] ──operation──▶ [to]`.
+- States, and components with more than 5 boxes, a label over 30 characters, or a label holding a character that is not ASCII (such figures do not line up): one arrow per line,
+  `[from] ──operation──▶ [to]` for states and `[from] ──▶ [to]` for components (`╌╌▶` against a rule), an unchanged box as `(name)`, a box with no arrow on a line of its own.
+- The lines written under a figure (`also imports`, `imports <n> project files`, `against:`) follow it here and in the block alike.
 
 ## 3. Report
 

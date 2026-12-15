@@ -1035,4 +1035,12 @@ In a trial that put only the 3 central files in English, before the rule on repo
 - bench (practice project; a tags branch, a ratings branch, and a branch with no list that adds 12 files in four layers with one import against the stated direction): 9/9.
   Every box and arrow matched the import lines and the table, none missing; all 15 Mermaid figures rendered (mermaid 11.4.0); the 12 files were drawn as 5 directory boxes with 8 arrows, and only the one arrow was dotted.
   Every `file:line` was real. Cost per run rose from $0.28 to $0.35 on the tags branch (more output; no call added).
-- Not measured: languages other than TypeScript, a change over 8 directories, files whose names are not ASCII.
+- Changed (2026-12-15, 0.36.1) the component figure for a large change, after a trial on a Rust project (two real branches, 34 and 26 changed files): the first form drew 15 to 22 boxes and grouped them differently on each run.
+  - Still over 8 directory boxes: the directories that hold no changed file leave the figure and are named in a line under it (`<box> also imports: <directories>`); still over 8, the deepest boxes are replaced by their parent directory.
+  - A changed file that imports more than 20 project files (a file that wires the others together) keeps its box, gives no arrows, and gets a line under the figure. A line that declares a module (`mod x;`) is not an import.
+  - Labels are paths from the repository's root. Only import lines this change added are marked against a stated direction. A wide figure, a label over 30 characters or one that is not ASCII is drawn for the terminal as one arrow per line.
+  - Data changes also list database functions, types, views and triggers.
+- bench (the Rust project): 5 of 6 runs with 6 and 7 boxes, the same boxes on every run, no arrow outside the `use` lines and none missing, every line under the figure matching the code; all Mermaid figures rendered.
+  In one run the files left out of the figure were put into the box of the source root, which added 5 arrows (each a real import) and dropped the `also imports` lines. A sentence added against that made every run worse (0 of 3) and was taken out; the user accepted 5 of 6.
+  The practice project: 9/9 as before. Cost on the Rust branches about $0.56 and $0.84 a run.
+- Not measured: a language other than TypeScript and Rust, files whose names are not ASCII. On the Rust project the stated direction of dependencies sits in a rule file that loads only when a file under its path is read, so marks appeared only in the runs that read one.
