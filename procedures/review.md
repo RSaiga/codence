@@ -32,6 +32,28 @@ If the invocation names a target (a branch name, a commit range, a pull request 
 - If there are zero files in scope, report so and end with `## LENS CLEAN`.
 - If the invocation has `--second`, follow `second-opinion.md` "In review" and have another AI read the same target too, then compare.
 
+## This change
+
+Open the reply with this section: its heading is the first line, and no conclusion or count comes before it. The reader needs to know what is under review first.
+Leave it out when called from `final-review.md`, when the target is a file or a directory (there is no change to describe), and when zero files are in scope.
+
+- In the same turn as the command in 1, run this too (for a named range or a pull request, that range in place of `<diff_base>..HEAD`):
+  ```
+  git branch --show-current; ls .codence/lists; git log --format='%h %s%n%b' <diff_base>..HEAD
+  ```
+  If `ls` showed the branch's list (`.codence/lists/<branch>.md`, a `/` in the branch name becomes `-`), read it in the next turn with whatever else is read there. Read nothing else for this section.
+- Write three parts, ten lines at most in all, each only from what this run read. The heading and the three labels are in the profile's `language` too; they are not fixed labels.
+  - **What changed** — what someone who uses it now sees differently: an entry point added or altered, what is now refused or returned.
+    For a change nobody outside can see, say so, and say what was rearranged.
+  - **Purpose** — one line, and where it is written: what the list says was requested; with no list, what the commit messages say.
+    With neither, say that it is not written. Never work a purpose out from the code.
+  - **Structure** — one line per directory that holds a changed file which is not a test (per file, when there are three or fewer): what it holds now, how many files were added or removed, and which of the others it calls
+    (from the import lines in the diff). Say which import goes against a direction the project states, if a lens found one.
+- **With `--diagram`** (or when a request that came through `go` asks for a diagram or a figure), also draw the arrangement. Without it, draw none and do not read `overview.md`.
+  - Read `overview.md` in the first turn (only its "Figures" is used here). In the next turn, take the import lines (`import`, `use`, `require`, `include`) of the changed files that are not tests
+    with one `grep -n`; a file read whole needs no grep.
+  - Under the **Structure** label, before its lines, put the component figure of "Figures" in its form for the terminal only (no Mermaid), with the lines that go under it. It does not count toward the ten lines.
+
 ## 2. Route
 
 Only when `config.yaml`'s `router` is `inert`, follow `review-more.md` "Route" (with the default `none`, run every lens).

@@ -1044,3 +1044,12 @@ In a trial that put only the 3 central files in English, before the rule on repo
   In one run the files left out of the figure were put into the box of the source root, which added 5 arrows (each a real import) and dropped the `also imports` lines. A sentence added against that made every run worse (0 of 3) and was taken out; the user accepted 5 of 6.
   The practice project: 9/9 as before. Cost on the Rust branches about $0.56 and $0.84 a run.
 - Not measured: a language other than TypeScript and Rust, files whose names are not ASCII. On the Rust project the stated direction of dependencies sits in a rule file that loads only when a file under its path is read, so marks appeared only in the runs that read one.
+- Added (2026-12-16) `review` opens with the change itself (0.37.0). The report had started with the findings, so a reader could not tell what was under review.
+  - What changed (seen from outside), the purpose and where it is written (the list, else the commit messages, else "not written"; never worked out from the code), and the structure: one line per directory, what it holds and which of the others it calls.
+  - `--diagram` also draws the structure, by the component rules of `overview`, for the terminal. Without it no figure is drawn.
+  - Left out when the lenses run inside a cycle (`final-review`), and for a file or directory target.
+- bench (practice project; an uncommitted change, a branch with a list, and a branch with no list that adds files in four layers with one import against the stated direction).
+  - Without the option: 12/12. With it: 10/10, every box and arrow matching the import lines and only the one arrow dotted. The findings kept their form and last line, and no run wrote a file.
+  - Cost without the option: $0.229 to $0.279 a run (+22%, 9 runs each, alternating). The user set the limit for `review` to +25%, as for the plan. With the option, about $0.38. A first form that always drew the figure cost +43% and was dropped.
+  - smoke: 18/19. The miss is the acceptance task, whose procedures did not change: the answer named the planted bug without any of the words the grader looks for. 2 of 4 runs passed here, 4 of 4 on 0.36.1; the user accepted it.
+- Not measured: asking for the diagram through `go`, a pull request URL as the target, `--diagram` on a change over 8 boxes.
