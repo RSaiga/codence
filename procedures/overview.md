@@ -34,6 +34,7 @@ Two turns, each one batched (`discipline.md` "Batch independent reads and comman
    `git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD`. If nothing is ahead of `diff_base`, say so and stop.
 2. Together: Read each changed file that is not a test (for a long file, `git diff <diff_base>..HEAD -- <file>` instead), and
    grep the changed test files for their test declarations with line numbers (`grep -n`). Do not read the test files: the name and the line are enough. Catch table-driven declarations too (`.each`), whose name sits on the line that closes the table.
+   The import lines of the changed files (`import`, `use`, `require`, `include`) are in the same Read; for a file read as a diff, grep them in this turn too.
 
 Take every `file:line` you write from this run's Read and grep output, never from the list (its line numbers are from when it was written) or from memory.
 Say each thing once: a value already written in an earlier section is not repeated in a later one.
@@ -47,24 +48,57 @@ Write these sections in this order. Leave out a section that has nothing; never 
    Every entry point the change adds or alters (method and path, screen, command).
 2. **Rules** — every line of `## Rules`, with the same values, and what the refusal looks like from outside (status, message). Split them by the source the list gives:
    the ones the request asked for first, then, under their own label, the ones kept from existing code or the project's rules.
+   If the list has `## States`, end with the state figure ("Figures").
 3. **Decided here** — what the request did not say. This is where the reviewer should look, so drop none and merge none:
    - every line of `## Decisions`, one line each, with its reason as the list gives it;
    - every line of `## Open questions`, one line each: the answer and who gave it, or "still open".
    Sort by where the list says it came from: a rule goes to 2, never here; a decision the agent made never goes to 2.
 4. **Where each rule is kept** — a table, one row per `R<n>`: the rule, where the code enforces it (`file:line`), and the test that guards it (`file:line "name"`).
    One place and one test per row: the line that refuses, and the test that checks the refusal most directly. If nothing enforces a rule, or no test guards it, write `none` in that cell.
-5. **Inside** — each changed file that is not a test, one line: what it does now.
+5. **Inside** — each changed file that is not a test, one line: what it does now. Then the component figure ("Figures").
+   Then, if the diff has any, **data changes**: each table, column, constraint or index it adds, alters or drops, one line each with its `file:line`.
 6. **Not done** — the lines of `## Out of scope`.
 7. **Noticed, not verified** — what the code shows that the list does not decide (a response nobody chose, an ordering between checks): three at most, one line each. Say that it was not run. Never mix it into the sections above.
 
 With no list for the target, write 1, 5 and 7 from the commits and the diff, and say that without a list what was requested and what was decided cannot be told apart.
 In place of 2 and 4, write one section, **Rules read from the code**: each limit or condition the changed code refuses on, as the code shows it, in the same table as 4 (the rule, the line that refuses, the test that guards it).
-Never call one requested or decided. Leave out 3 and 6.
+Never call one requested or decided. Leave out 3 and 6, and the state figure: never work states out from the code.
+
+## Figures
+
+Draw each figure only from what this run read: the import lines and the list's table, never how such code is usually arranged.
+
+- **Components** (in 5): a box per changed file that is not a test, and per project file one of them imports. An arrow per import line of a changed file, from the file that imports to the file it imports, each pair once.
+  No box for a test, a package or the standard library. Over 8 boxes, draw one box per directory instead (its label: the directory and how many of its files are drawn),
+  an arrow where a file of one imports a file of another, and none inside a box.
+  A changed file (or a directory holding one) is a square box, an unchanged one a rounded box.
+  When the profile or a rule already in context says which way dependencies must point, draw every arrow against it dotted, labelled `against: <the rule in a few words>`.
+  Read no file to look for such a rule; with none stated, no arrow is dotted.
+- **States** (in 2, only with `## States`): a box per row of the table. An arrow per cell that keeps or changes the state, to the row it leads to (to each, when it can lead to more than one; to itself, when the state stays),
+  labelled with the operation. A refused cell, a `?` cell, and a cell of an operation that only reads get no arrow.
+
+Inside the block a figure is Mermaid in this form only, so that it draws where the description is pasted:
+```mermaid
+flowchart LR
+  n1["src/api.ts"] --> n2["src/rules.ts"]
+  n1 --> n3("src/store.ts")
+  n2 -.->|"against: rules import nothing from the store"| n3
+```
+Ids are a letter and a number; every label is in double quotes and holds no double quote, in boxes and on arrows alike.
+Fence the whole description with four backticks, so the Mermaid fences inside it stay intact.
+
+Before the block, draw the same figures for the terminal, with the same boxes and arrows as the Mermaid ones:
+- Components: boxes of box-drawing characters (`┌─┐│└┘`), one line of text each, placed left to right so that a file stands left of what it imports where it can;
+  arrows of `─`, `│` and a head (`▶ ◀ ▲ ▼`), an arrow against a rule drawn `╌╌▶` with its label under the figure. Every line of a box is the same width.
+  An unchanged file's name is in parentheses.
+- States, and components whose labels hold a character that is not ASCII (such characters do not line up): one arrow per line, `[from] ──operation──▶ [to]`.
 
 ## 3. Report
 
 Before the block, one line: how many scenarios, rules, decisions and questions the description carries, and that tests were not run here (the marks in the list are the record).
+Then the terminal figures ("Figures"), each under a one-line caption.
 After the block, write nothing: what needs a decision is already in 3 and 7.
 
 **Never:** write or change a file; commit, push or open a PR; run tests; describe a behaviour, rule or entry point that neither the list nor the code has;
-drop a decision or a question; write a `file:line` that is not in this run's Read or grep output.
+drop a decision or a question; write a `file:line` that is not in this run's Read or grep output;
+draw a box, an arrow or a state that the import lines and the list's table do not give.
