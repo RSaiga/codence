@@ -65,7 +65,7 @@ For an entry not in the table (a single TDD stage), read `skills/<entry>/SKILL.m
 | `retro` | `procedures/retro.md` | nothing | `procedures/retro.md` |
 | `lint` | `procedures/lint.md` | the rules in `tdd.rules` (or the files the request names) | `procedures/lint.md` |
 | `refactor-rules` | `procedures/refactor-rules.md` | the rules in `tdd.rules` | `procedures/refactor-rules.md` |
-| `overview` | `procedures/overview.md` | the list (may be absent), and the output of `git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` | `procedures/overview.md` |
+| `overview` | `procedures/overview.md` | with no target named: the list (may be absent), and the output of `git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` | `procedures/overview.md` |
 | `init` | `procedures/init.md` | nothing | `procedures/init.md` |
 | `update` | `procedures/update.md` | nothing | `procedures/update.md` |
 
