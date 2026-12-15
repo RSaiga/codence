@@ -49,7 +49,7 @@ TDD runs as a **single layer** (inner tests only) or a **double loop** (acceptan
 | `go` | One entry for any request: restates it as goal, problem and expected change, picks one of the entries below, copies its steps to a todo and runs it |
 | `init` | Reads the project, drafts `.codence/`, and writes it after you agree |
 | `update` | Updates the kit, then adds what newer versions expect to `.codence/` without changing the values you chose; writes after you agree |
-| `review` | Reads the working change, a branch or range, a pull request URL, or files and directories through the lenses. Read-only |
+| `review` | Reads the working change, a branch or range, a pull request URL, or files and directories through the lenses. Opens with what the change does, what it is for and how its parts are arranged; add `--diagram` to draw that arrangement. Read-only |
 | `refactor` | Restructures outside TDD: finds smells with the structure lens and fixes, one at a time, only what existing tests guard |
 | `tdd-plan` | Plans the test list (mode, scenarios, inner items, affected tests; when a request adds states or a limit such as "one at a time", a table of every state × operation so no combination is dropped; for a double loop, the rules nobody wrote down, such as limits and duplicates, and the open questions instead of settling them silently), splitting large requests into stories first; creates a branch when on the base branch and writes without waiting (say "show me first" to review it before writing) |
 | `tdd-cycle` | Runs the loop until the list is done; at the end fixes stale facts in docs, then re-reads the whole branch with every lens in a fresh context and fixes or dismisses every finding (up to three rounds) |

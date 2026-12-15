@@ -59,7 +59,7 @@
 |---|---|---|---|
 | `tdd-plan` | `procedures/tdd.md`、`procedures/plan.md` | リスト（無くてよい）、`tdd.rules` の規約 | `procedures/plan.md` |
 | `tdd-cycle` | `procedures/tdd.md`、`procedures/cycle.md`、`procedures/accept.md`、`procedures/red.md`、`procedures/green.md`、`procedures/refactor.md`、`procedures/commit.md`、`lenses/structure.md` | リスト、`tdd.rules` の規約、`lenses.structure.catalog` | `procedures/cycle.md` |
-| `review` | `procedures/review.md`（対象の指定があれば `procedures/review-more.md` も） | なし | `procedures/review.md` |
+| `review` | `procedures/review.md`（対象の指定があれば `procedures/review-more.md` も。`--diagram` があるか図を求めているなら `procedures/overview.md` も） | なし | `procedures/review.md` |
 | `refactor` | `procedures/review.md`、`procedures/review-more.md`、`procedures/refactor-only.md`、`procedures/refactor.md`、`procedures/commit.md`、`lenses/structure.md` | `lenses.structure.catalog`、`tdd.rules` の規約 | `procedures/refactor-only.md` |
 | `retro` | `procedures/retro.md` | なし | `procedures/retro.md` |
 | `lint` | `procedures/lint.md` | `tdd.rules` の規約（または依頼が名指すファイル） | `procedures/lint.md` |
