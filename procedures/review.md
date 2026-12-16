@@ -49,10 +49,8 @@ Leave it out when called from `final-review.md`, when the target is a file or a 
     With neither, say that it is not written. Never work a purpose out from the code.
   - **Structure** — one line per directory that holds a changed file which is not a test (per file, when there are three or fewer): what it holds now, how many files were added or removed, and which of the others it calls
     (from the import lines in the diff). Say which import goes against a direction the project states, if a lens found one.
-- **With `--diagram`** (or when a request that came through `go` asks for a diagram or a figure), also draw the arrangement. Without it, draw none and do not read `overview.md`.
-  - Read `overview.md` in the first turn (only its "Figures" is used here). In the next turn, take the import lines (`import`, `use`, `require`, `include`) of the changed files that are not tests
-    with one `grep -n`; a file read whole needs no grep.
-  - Under the **Structure** label, before its lines, put the component figure of "Figures" in its form for the terminal only (no Mermaid), with the lines that go under it. It does not count toward the ten lines.
+- **When a diagram is wanted** (`--diagram`, a request for one, or `diagram: on`; `discipline.md` "Activation"), add a fourth part, **Flow**, between Purpose and Structure: the figure of `flow.md`. It does not count toward the ten lines.
+  Read `flow.md` in the first turn with `--diagram`, otherwise in the same turn as the command in 1. When none is wanted, draw none and do not read it.
 
 ## 2. Route
 

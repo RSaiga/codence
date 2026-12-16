@@ -42,7 +42,9 @@ in `config.yaml`, `backlog` (`file` or `none`, default `none`; `plan.md` "Split 
 `commit_style` (`conventional` or `history`, default `conventional`; `commit.md`), `second_opinion_commands` (a list of argument arrays: the other AIs `--second` may use; `second-opinion.md`),
 `lints` (the lints installed: the kit's `comments`, `fixed-wait`, `conditional-assert` and `test-env`, and `project` for the project's own rules in `.codence/lints/project/`; default empty. They live in `.codence/lints/` and run from `tdd.checks` on added lines only; `init.md`, `lint.md`),
 `on_doubt` (`stop` or `log`, default `stop`; used only by `tdd-cycle`. A request that explicitly says to keep going without stopping, such as "don't stop" or "until morning", means `log`;
-"stop if in doubt" means `stop` (precedence 1); `unattended.md`). Language packs (the kit's `examples/`) default to `none` when absent.
+"stop if in doubt" means `stop` (precedence 1); `unattended.md`),
+`diagram` (`off` or `on`, default `off`; used only by `tdd-plan` and `review`. A diagram is **wanted** when the call has `--diagram`, the request asks for a diagram or a figure, or the key is `on`;
+a request that says to draw none, such as "no diagram", means it is not, whatever the key says (precedence 1)). Language packs (the kit's `examples/`) default to `none` when absent.
 
 The prose after the profile's YAML is free-form notes about this project. Read it when a procedure tells you to.
 

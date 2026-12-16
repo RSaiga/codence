@@ -49,9 +49,9 @@ TDD runs as a **single layer** (inner tests only) or a **double loop** (acceptan
 | `go` | One entry for any request: restates it as goal, problem and expected change, picks one of the entries below, copies its steps to a todo and runs it |
 | `init` | Reads the project, drafts `.codence/`, and writes it after you agree |
 | `update` | Updates the kit, then adds what newer versions expect to `.codence/` without changing the values you chose; writes after you agree |
-| `review` | Reads the working change, a branch or range, a pull request URL, or files and directories through the lenses. Opens with what the change does, what it is for and how its parts are arranged; add `--diagram` to draw that arrangement. Read-only |
+| `review` | Reads the working change, a branch or range, a pull request URL, or files and directories through the lenses. Opens with what the change does, what it is for and how its parts are arranged; add `--diagram` to draw the flow: what is called in what order, where it stops early and what comes out. Read-only |
 | `refactor` | Restructures outside TDD: finds smells with the structure lens and fixes, one at a time, only what existing tests guard |
-| `tdd-plan` | Plans the test list (mode, scenarios, inner items, affected tests; when a request adds states or a limit such as "one at a time", a table of every state × operation so no combination is dropped; for a double loop, the rules nobody wrote down, such as limits and duplicates, and the open questions instead of settling them silently), splitting large requests into stories first; reports what will be built, what to decide, the rules asked for and what it decided itself with the reasons; add `--diagram` to draw the states; creates a branch when on the base branch and writes without waiting (say "show me first" to review it before writing) |
+| `tdd-plan` | Plans the test list (mode, scenarios, inner items, affected tests; when a request adds states or a limit such as "one at a time", a table of every state × operation so no combination is dropped; for a double loop, the rules nobody wrote down, such as limits and duplicates, and the open questions instead of settling them silently), splitting large requests into stories first; reports what will be built, what to decide, the rules asked for and what it decided itself with the reasons; add `--diagram` to draw the flow of each operation; creates a branch when on the base branch and writes without waiting (say "show me first" to review it before writing) |
 | `tdd-cycle` | Runs the loop until the list is done; at the end fixes stale facts in docs, then re-reads the whole branch with every lens in a fresh context and fixes or dismisses every finding (up to three rounds) |
 | `tdd-accept` | One outer-loop step: write the acceptance scenario and watch it fail, or run it and close it when green |
 | `tdd-red` `tdd-green` `tdd-refactor` `tdd-commit` | Runs one TDD stage |
@@ -116,6 +116,7 @@ Or invoke `update`: with your consent it runs these for every tool installed on 
 
 Every key is explained in the templates: [`templates/profile.md`](templates/profile.md) and [`templates/config.yaml`](templates/config.yaml).
 Among the optional ones, `on_doubt: log` lets `tdd-cycle` run unattended: it stops only for irreversible or foreign things, and otherwise decides the reversible way or parks the item, logging each decision. A request such as "run it overnight" switches one run.
+`diagram: on` makes `tdd-plan` and `review` draw their diagram on every run, without `--diagram`; "no diagram" in a request leaves it out of that run.
 
 **Precedence:** the user's instruction in the moment, then `config.yaml`, then the project's rules, then the kit.
 

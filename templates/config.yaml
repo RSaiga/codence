@@ -4,6 +4,7 @@ backlog: none           # none | file (.codence/backlog.md, written by tdd-plan 
 router: none            # none | inert (skip security/concurrency on comment-only, new-test-only or rename-only changes)
 lints: []              # comments, fixed-wait, conditional-assert, test-env (init copies the rules into .codence/lints and runs them from tdd.checks; added lines only); project (your own rules, written by lint)
 on_doubt: stop          # stop | log (tdd-cycle: log decides or parks instead of stopping, and keeps .codence/decisions/<branch>.md)
+diagram: off            # off | on (tdd-plan and review draw their diagram on every run, as --diagram does for one run)
 commit: never           # never | on-request | on-green
 commit_language: en     # language of commit subjects
 commit_style: conventional  # conventional (<type>(<scope>): <subject>) | history (match the last 20 subjects)
