@@ -58,7 +58,7 @@ For an entry not in the table (a single TDD stage), read `skills/<entry>/SKILL.m
 
 | Entry | Procedures to read | Also read | Procedure to run |
 |---|---|---|---|
-| `tdd-plan` | `procedures/tdd.md`, `procedures/plan.md` | the list (may be absent), the rules in `tdd.rules` | `procedures/plan.md` |
+| `tdd-plan` | `procedures/tdd.md`, `procedures/plan.md` (and `procedures/overview.md` with `--diagram` or when a figure is asked for) | the list (may be absent), the rules in `tdd.rules` | `procedures/plan.md` |
 | `tdd-cycle` | `procedures/tdd.md`, `procedures/cycle.md`, `procedures/accept.md`, `procedures/red.md`, `procedures/green.md`, `procedures/refactor.md`, `procedures/commit.md`, `lenses/structure.md` | the list, the rules in `tdd.rules`, `lenses.structure.catalog` | `procedures/cycle.md` |
 | `review` | `procedures/review.md` (and `procedures/review-more.md` if a target is given, `procedures/overview.md` with `--diagram` or when a figure is asked for) | nothing | `procedures/review.md` |
 | `refactor` | `procedures/review.md`, `procedures/review-more.md`, `procedures/refactor-only.md`, `procedures/refactor.md`, `procedures/commit.md`, `lenses/structure.md` | `lenses.structure.catalog`, the rules in `tdd.rules` | `procedures/refactor-only.md` |
