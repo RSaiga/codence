@@ -74,8 +74,22 @@ Do not rush the list out. The value of this phase is in how you split.
 
 ## 5. Present the draft
 
-What to show: the mode and why; the existing tests you found (each one `[change]`, `[remove]` or unaffected, with the reason; keep them as they are in the `## Existing tests` section in 6); the scenarios (for a double loop);
-each inner item (the behaviour in one sentence, the boundary, the source); what you are not doing this time and why; the done-when condition; the open questions in full (the rules and decisions stay in the list: give only their count); and the ZOMBIES coverage (for each of Z/O/M/B/E, the matching item, or "not applicable" and why).
+The reader decides from this alone, without opening the list. Write these parts in this order, each under its own heading in the profile's `language`; leave out a part that has nothing.
+Before part 1 goes one sentence at most, on where things stand; the questions themselves wait for part 2, even when they are what the reader must answer:
+1. **What will be built** — two or three lines, seen from outside: what someone will be able to do, and what will be refused. No file, function or table names.
+2. **To decide** — every open question in full, with its proposal.
+3. **Rules** — every `R` line, one line each, with its values: first the ones the request asked for, then, under their own label, the ones kept from existing code or the project's rules.
+4. **Decided here** — every `D` line, one line each, with its reason in a few words. The reader overturns these, so drop none, give no count in their place, and never put one under 3.
+5. **Scenarios and items** — each scenario (for a double loop) and under it each inner item: the behaviour in a few words, with its boundary and source.
+6. **Existing tests** — each `[change]` and `[remove]`, with the reason. The unaffected ones stay in the list only.
+7. **Not this time** — what is left out, and why.
+
+Say each thing once: a value already written in 2 to 4 is named by its number (`R2`, `Q1`) in 5. Go through the ZOMBIES coverage (for each of Z/O/M/B/E, the matching item, or "not applicable" and why) before showing,
+and report only a letter left without an item although it applies.
+
+**With `--diagram`** (or when a request that came through `go` asks for a diagram or a figure), read `overview.md` in the first turn (only its "Figures" is used here) and, between 4 and 5, draw the state figure from the list's `## States`,
+by its rule for **States**, in its form for the terminal only (no Mermaid). Under it, one line per `?` cell or cell waiting for a question: `<state> × <operation>: Q<n>`.
+With no `## States`, say that there are no states to draw. Draw no figure of files or parts: there is no code yet to draw it from. Without `--diagram`, draw nothing and do not read `overview.md`.
 
 If the call has `--second`, follow `second-opinion.md` "In tdd-plan" before showing it (show the other AI's findings and your answers to them together with the draft).
 
@@ -123,7 +137,7 @@ If you cannot write it (permissions, a write failure), stop and report.
 
 ## 7. Stop
 
-Report "mode / n scenarios / m inner items / k out of scope", the done-when condition, where the list is, and the branch (if you created it, that you created it), and include the draft from 5 (with `--second`, the table of findings and answers from `second-opinion.md` "In tdd-plan", one row per finding).
+Report the draft from 5, opening with its part 1, and after it, in a few lines: "mode / n scenarios / m inner items / k out of scope", the done-when condition, where the list is, and the branch (if you created it, that you created it) (with `--second`, the table of findings and answers from `second-opinion.md` "In tdd-plan" too, one row per finding).
 Next is `tdd-cycle` (end to end). To go stage by stage, a single layer goes to `tdd-red` and a double loop to `tdd-accept`.
 
 **Never:** write tests or implementation; settle the implementation approach (the design is decided in green and refactor); pile variants of boundaries and exceptions onto the outer loop;

@@ -1053,3 +1053,11 @@ In a trial that put only the 3 central files in English, before the rule on repo
   - Cost without the option: $0.229 to $0.279 a run (+22%, 9 runs each, alternating). The user set the limit for `review` to +25%, as for the plan. With the option, about $0.38. A first form that always drew the figure cost +43% and was dropped.
   - smoke: 18/19. The miss is the acceptance task, whose procedures did not change: the answer named the planted bug without any of the words the grader looks for. 2 of 4 runs passed here, 4 of 4 on 0.36.1; the user accepted it.
 - Not measured: asking for the diagram through `go`, a pull request URL as the target, `--diagram` on a change over 8 boxes.
+- Changed (2026-12-16) the report of `tdd-plan` can be decided from without opening the list (0.38.0). It had given only the count of the rules and decisions, and never showed the states.
+  - In this order: what will be built, what to decide (each question with a proposal), the rules (asked for, then kept from existing code), what the plan decided itself with the reasons, scenarios and items, existing tests to change, what is left out.
+  - The ZOMBIES coverage and the unaffected tests are still worked through; the report no longer repeats them.
+  - `--diagram` draws the state figure from the list's `## States`, by the rule of `overview`, for the terminal, and names the cells still waiting for an answer. No figure of files: there is no code yet to draw it from.
+- bench (practice project, double-loop plans). Every rule, decision and question of the list was in the report, each decision with its reason. In 1 of the first 12 runs the questions came before what will be built; with the order spelled out, 6/6.
+  - `--diagram`: 6/6 figures matched the table, cell by cell, with no arrow for a refused operation (measured before the order was spelled out).
+  - Cost without the option: $0.524 to $0.537 a run (+2.5%, 6 runs each). With it, about $0.6.
+- Not measured: asking for the diagram through `go`, a single-layer plan's report, the split into stories.
