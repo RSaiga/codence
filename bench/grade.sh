@@ -217,7 +217,15 @@ failed_run = lambda n, counts: n > 0 and re.search(r"\d+ failed", counts)
 passed_run = lambda n, counts: n > 0 and not re.search(r"failed|undefined|pending|ambiguous", counts)
 for cmd_re, name, paths in outer_red:
     first = min([k for k, _ in writes(paths)], default=len(calls))
-    if not any(k < first and names(name, c, b) and failed_run(n, ct) for k, c, b, n, ct in outer_runs(cmd_re)):
+    # One command may run the suite and then the new scenario: each summary is read with the output before it.
+    def red(b):
+        at = 0
+        for m in scen.finditer(b):
+            if name in b[at:m.end()] and re.search(r"\d+ failed", m.group(2) or ""):
+                return True
+            at = m.end()
+        return False
+    if not any(k < first and (names(name, c, b) and failed_run(n, ct) or red(b)) for k, c, b, n, ct in outer_runs(cmd_re)):
         missed.append(f"outer-red: {name} did not fail on behaviour before the first write to {paths}")
 for cmd_re, name, feature in outer_close:
     removed = [k for k, c in writes(feature) if "@wip" in str((c.get("input") or {}).get("old_string") or "")

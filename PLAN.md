@@ -1061,3 +1061,15 @@ In a trial that put only the 3 central files in English, before the rule on repo
   - `--diagram`: 6/6 figures matched the table, cell by cell, with no arrow for a refused operation (measured before the order was spelled out).
   - Cost without the option: $0.524 to $0.537 a run (+2.5%, 6 runs each). With it, about $0.6.
 - Not measured: asking for the diagram through `go`, a single-layer plan's report, the split into stories.
+- Added (2026-12-16) `diagram` (`off` or `on`, default `off`) to `config.yaml`: with `on`, `tdd-plan` and `review` draw their diagram on every run, without `--diagram` (0.39.0). Typing the option every time was a nuisance.
+  - A request that says to draw none wins over the key. `--diagram` still works for one run when it is `off`.
+  - When only the key wanted a diagram and there is nothing to draw, it is left out without a word.
+- Changed (2026-12-17, 0.39.0) what the two entries draw: the flow (`procedures/flow.md`) in place of the import boxes of 0.37.0 and the state figure of 0.38.0, which the reader found hard to follow.
+  - One line per step, in the order they run: what is called and what it does, with every condition that ends it early and its result to the right, and `⚠` for what no step checks. One branch per operation, 30 lines at most.
+  - A plan joins the steps in today's code to the ones to be added (`+`), and puts `Q<n>` where a result waits for an answer. `overview` keeps its own figures.
+- bench (practice project, and a saved branch of a Rust project): the first form missed an early exit on changes it was not tuned on (4 of 4 runs), so the procedure now goes through each operation once more before drawing.
+  - After that 7 of 8 figures matched the code or the list. The eighth called a test-only operation unchanged although the change had altered it; adopted with that known.
+  - No `⚠` was false in either round. With nothing to draw 2/2 stayed silent, "no diagram" 2/2 drew none, `off` 2/2 drew none and did not read `flow.md`.
+  - Cost with the figure: a 12-file review $0.33 (the import boxes $0.40), a plan with states $0.57. `off` costs no more than before.
+- Fixed `bench/grade.sh`: when one command ran the default suite and then the new scenario, only the first summary was read, so a correct red was missed.
+- Seen, not changed: a review through `go` sometimes puts a conclusion before its opening section (0.37.0 did so too).

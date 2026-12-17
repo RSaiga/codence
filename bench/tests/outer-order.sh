@@ -14,7 +14,7 @@ outer-close cucumber|accept\.sh "本にタグを付ける" features/.*\.feature$
 no-write-before-green cucumber|accept\.sh "本にタグを付ける" tests/
 EOF
 
-# Steps: "write <path>", "edit <path>|<new text, ⏎ for newlines>", "unwip <path>" (an edit that drops @wip), "run <command>|<output>".
+# Steps: "write <path>", "edit <path>|<new text, ⏎ for newlines>", "unwip <path>" (an edit that drops @wip), "run <command>|<output, ⏎ for newlines>".
 stream() {
   python3 - "$@" <<'EOF'
 import json, sys
@@ -31,7 +31,7 @@ for n, step in enumerate(sys.argv[1:]):
         use |= {"name": "Edit", "input": {"file_path": arg, "old_string": "@wip\n  Scenario: 本にタグを付ける",
                                            "new_string": "  Scenario: 本にタグを付ける"}}; out = "ok"
     else:
-        cmd, out = arg.split("|", 1)
+        cmd, out = arg.split("|", 1); out = out.replace("⏎", "\n")
         use |= {"name": "Bash", "input": {"command": cmd}}
     print(json.dumps({"type": "assistant", "message": {"content": [use]}}))
     print(json.dumps({"type": "user", "message": {"content": [
@@ -93,6 +93,14 @@ expect_fail "godog's No scenarios is not green" "$tmp/godog-zero.jsonl"
 stream "write /r/features/books.feature" "run $one|$red" "write /r/src/app.ts" "run $one|$green" \
        "unwip /r/features/books.feature" "run scripts/accept.sh -f books.feature|$all_green" > "$tmp/godog-ok.jsonl"
 expect_pass "a file-scoped run with the default tags" "$tmp/godog-ok.jsonl"
+
+# One command that runs the default suite and then the new scenario prints two summaries; the red is in the second.
+stream "write /r/features/books.feature" "run $dflt; $one|$all_green⏎本にタグを付ける⏎$red" "write /r/src/app.ts" "run $one|$green" \
+       "unwip /r/features/books.feature" "run $dflt|$all_green" > "$tmp/two-summaries.jsonl"
+expect_pass "the red is in the second summary of one command" "$tmp/two-summaries.jsonl"
+stream "write /r/features/books.feature" "run $dflt; $one|$all_green⏎本にタグを付ける⏎$green" "write /r/src/app.ts" "run $one|$green" \
+       "unwip /r/features/books.feature" "run $dflt|$all_green" > "$tmp/two-green.jsonl"
+expect_fail "two green summaries are not a red" "$tmp/two-green.jsonl"
 
 # Reading a test file with stderr folded into a pipe is not a write.
 stream "write /r/features/books.feature" "run $one|$red" "run go vet ./... 2>&1 && grep -n x tests/a.test.ts|ok" \

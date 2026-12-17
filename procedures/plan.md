@@ -87,9 +87,8 @@ Before part 1 goes one sentence at most, on where things stand; the questions th
 Say each thing once: a value already written in 2 to 4 is named by its number (`R2`, `Q1`) in 5. Go through the ZOMBIES coverage (for each of Z/O/M/B/E, the matching item, or "not applicable" and why) before showing,
 and report only a letter left without an item although it applies.
 
-**With `--diagram`** (or when a request that came through `go` asks for a diagram or a figure), read `overview.md` in the first turn (only its "Figures" is used here) and, between 4 and 5, draw the state figure from the list's `## States`,
-by its rule for **States**, in its form for the terminal only (no Mermaid). Under it, one line per `?` cell or cell waiting for a question: `<state> × <operation>: Q<n>`.
-With no `## States`, say that there are no states to draw. Draw no figure of files or parts: there is no code yet to draw it from. Without `--diagram`, draw nothing and do not read `overview.md`.
+**When a diagram is wanted** (`--diagram`, a request for one, or `diagram: on`; `discipline.md` "Activation"), draw the figure of `flow.md` ("In a plan") between 4 and 5, under its own heading.
+Read `flow.md` in the first turn with `--diagram`, otherwise together with the list and the rules. When none is wanted, draw nothing and do not read it.
 
 If the call has `--second`, follow `second-opinion.md` "In tdd-plan" before showing it (show the other AI's findings and your answers to them together with the draft).
 
