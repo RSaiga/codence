@@ -15,6 +15,7 @@ Issues and pull requests are welcome, in English or Japanese.
 2. `bench/tests/*.sh` must pass (they also run in GitHub Actions).
    ```
    bench/tests/flow.sh          # end-to-end check of run.sh with a fake CLI
+   bench/tests/figure.sh        # the figure script: alignment, arrows, labels, refusals, random figures
    bench/tests/tdd-order.sh     # the TDD order grader
    bench/tests/outer-order.sh   # the outer-loop order grader
    bench/tests/subagent-must.sh # grading what a fresh-context lens returned

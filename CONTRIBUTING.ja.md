@@ -15,6 +15,7 @@ Issue とプルリクエストを歓迎します。日本語でも英語でも�
 2. `bench/tests/*.sh` が通ること（GitHub Actions でも走る）。
    ```
    bench/tests/flow.sh          # run.sh の通し（偽の CLI）
+   bench/tests/figure.sh        # 図のスクリプト（桁揃え・矢印・ラベル・断り・ランダムな図）
    bench/tests/tdd-order.sh     # TDD の順番の採点
    bench/tests/outer-order.sh   # 外側のループの順番の採点
    bench/tests/subagent-must.sh # 新しい文脈で読んだ担当の返事の採点

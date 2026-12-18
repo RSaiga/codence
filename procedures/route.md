@@ -58,14 +58,14 @@ For an entry not in the table (a single TDD stage), read `skills/<entry>/SKILL.m
 
 | Entry | Procedures to read | Also read | Procedure to run |
 |---|---|---|---|
-| `tdd-plan` | `procedures/tdd.md`, `procedures/plan.md` (and `procedures/flow.md` when a diagram is wanted, `discipline.md` "Activation") | the list (may be absent), the rules in `tdd.rules` | `procedures/plan.md` |
+| `tdd-plan` | `procedures/tdd.md`, `procedures/plan.md` (and `procedures/figures.md` when a diagram is wanted, `discipline.md` "Activation") | the list (may be absent), the rules in `tdd.rules` | `procedures/plan.md` |
 | `tdd-cycle` | `procedures/tdd.md`, `procedures/cycle.md`, `procedures/accept.md`, `procedures/red.md`, `procedures/green.md`, `procedures/refactor.md`, `procedures/commit.md`, `lenses/structure.md` | the list, the rules in `tdd.rules`, `lenses.structure.catalog` | `procedures/cycle.md` |
-| `review` | `procedures/review.md` (and `procedures/review-more.md` if a target is given, `procedures/flow.md` when a diagram is wanted) | nothing | `procedures/review.md` |
+| `review` | `procedures/review.md` (and `procedures/review-more.md` if a target is given, `procedures/figures.md` when a diagram is wanted) | nothing | `procedures/review.md` |
 | `refactor` | `procedures/review.md`, `procedures/review-more.md`, `procedures/refactor-only.md`, `procedures/refactor.md`, `procedures/commit.md`, `lenses/structure.md` | `lenses.structure.catalog`, the rules in `tdd.rules` | `procedures/refactor-only.md` |
 | `retro` | `procedures/retro.md` | nothing | `procedures/retro.md` |
 | `lint` | `procedures/lint.md` | the rules in `tdd.rules` (or the files the request names) | `procedures/lint.md` |
 | `refactor-rules` | `procedures/refactor-rules.md` | the rules in `tdd.rules` | `procedures/refactor-rules.md` |
-| `overview` | `procedures/overview.md` | with no target named: the list (may be absent), and the output of `git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` | `procedures/overview.md` |
+| `overview` | `procedures/overview.md`, `procedures/figures.md` | with no target named: the list (may be absent), and the output of `git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` | `procedures/overview.md` |
 | `init` | `procedures/init.md` | nothing | `procedures/init.md` |
 | `update` | `procedures/update.md` | nothing | `procedures/update.md` |
 

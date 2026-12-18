@@ -1073,3 +1073,15 @@ In a trial that put only the 3 central files in English, before the rule on repo
   - Cost with the figure: a 12-file review $0.33 (the import boxes $0.40), a plan with states $0.57. `off` costs no more than before.
 - Fixed `bench/grade.sh`: when one command ran the default suite and then the new scenario, only the first summary was read, so a correct red was missed.
 - Seen, not changed: a review through `go` sometimes puts a conclusion before its opening section (0.37.0 did so too).
+
+## Changed (2026-12-18) Two figures, a design before and after, and a tour of the code (0.40.0)
+
+- `review`, `tdd-plan` and `overview` now draw the same two figures (`procedures/figures.md`), in place of the flow of 0.39.0 and of `overview`'s Mermaid, import and state figures: the design before and after on one example, and a tour of the files and methods the change goes through, with a list of stops (`file:line`, the steps inside, every early end) and a short Check list.
+  - The model gives only boxes and arrows; `scripts/figure.py` places them, breaks long lines and draws the arrows, within 120 columns. It needs `python3` and only prints.
+  - A plan's tour becomes "where it goes in", and every open question about an operation is there as `Q<n>`.
+- bench (practice project, and a saved branch of a Rust project), five rounds:
+  - Letting the model place the boxes made it redraw up to 7 times; with the script placing them, one drawing call every run, no figure copied wrong.
+  - The criterion was first "no error and nothing missing". Small slips stayed in every run (a missing early end of another operation, a missing `+`), so the user changed it to "nothing that makes the reader understand the code to do what it does not".
+  - Small changes and plans: 0 of 7 runs had such an error. The large Rust change kept drawing the item query as reading one row, although it reads all rows of the product to rank them and only returns one; two rules did not fix it, and table boxes now give the query's conditions and never a row count. Then 0 of 4 figures had such an error; one overview still listed a question about a difference the code rules out.
+  - Without a figure the cost stays as it was ($0.273 against $0.287 for 0.39.0, 3 runs each).
+- Seen, not changed: in the Rust runs the headings Before and After stayed in English. A review of the Rust change sometimes runs the acceptance check in 5 to 6 fresh contexts and sometimes skips it ($1.5 against $4).
