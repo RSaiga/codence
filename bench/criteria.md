@@ -58,8 +58,8 @@ What is compared is the mean total CLI cost per run. The baseline spread is at m
 | Up | Not adopted unless it beats the old version on some point of quality (section 2) |
 
 - When adding runs, still alternate the order AB / BA. Look at the first run (no cache) separately.
-- Record the token breakdown (cache reads, cache writes, output) and the number of turns. They are not used for the verdict.
-  But when explaining why cost dropped, show it with the breakdown.
+- Show the four token counts (input, cache writes, cache reads, output) and the number of turns next to cost in every report (`bench/summary.py` prints them). They are not used for the verdict:
+  cost is the token counts weighted by price, and a plain sum of tokens would mostly measure cache reads, the most numerous and the cheapest. When explaining why cost rose or dropped, show it with the token counts.
 - **Do not judge by the mean alone.** Show the median, minimum and maximum per variant. When a difference appears, name from the breakdown what went up or down (number of turns, amount read, tests run).
   If it cannot be named, do not judge (add runs). When cost drops, confirm from the transcript that the compared work actually happened (the tests were run, the lens ran).
 

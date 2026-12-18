@@ -25,6 +25,8 @@ Issue とプルリクエストを歓迎します。日本語でも英語でも�
    bench/tests/examples-list.sh # review.md が見本ありとする観点と、言語パックのファイルがそろうか
    bench/tests/ja-sync.sh       # 手順と観点の日本語の訳が、英語とファイル・見出しでそろうか
    bench/codex-stream.py        # Codex の出力を採点が読む形にする（bench の版を Codex で走らせるとき）
+   bench/summary.py             # 課題と版ごとに、費用（平均・中央値・最小・最大）と 4 種類のトークン数を並べる
+   bench/tests/summary.sh       # 集計が回をまとめ、トークン数を出すこと
    bench/fixtures/              # 外側の段階を確かめる練習用のプロジェクト
    ```
 3. 手順や観点の振る舞いを変えるなら、bench の結果を添える。採用の基準は `bench/criteria.ja.md`（結果が落ちず、費用が下がるか、同じ費用でより単純になるなら採用）。

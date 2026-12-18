@@ -200,7 +200,7 @@ The procedures and lenses are written in English (a Japanese translation for rea
 
 ## bench
 
-`bench/run.sh` re-clones the target repository at a fixed commit and runs the same task for each version in alternating order, recording cost, turns and outcome.
+`bench/run.sh` re-clones the target repository at a fixed commit and runs the same task for each version in alternating order, recording cost, tokens, turns and outcome. `bench/summary.py` shows them per task and version.
 `bench/grade.sh` grades findings by name and location, non-invocation, and TDD order (did a test fail before the code changed).
 Target-specific tasks and results stay in `bench/local/`, unpublished. The phases, decisions and measured results are in [`PLAN.md`](PLAN.md).
 

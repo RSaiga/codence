@@ -25,6 +25,8 @@ Issues and pull requests are welcome, in English or Japanese.
    bench/tests/examples-list.sh # the lenses review.md lists as having examples match the language-pack files
    bench/tests/ja-sync.sh       # the Japanese translations under ja/ match the English files and headings
    bench/codex-stream.py        # converts Codex output into the form the grader reads (when running the bench with Codex)
+   bench/summary.py             # per task and version: cost (mean, median, min, max) next to the four token counts
+   bench/tests/summary.sh       # the summary groups runs and shows the token counts
    bench/fixtures/              # a practice project for checking the outer-loop stages
    ```
 3. If you change how a procedure or lens behaves, include bench results. The adoption rule is in `bench/criteria.md` (adopt when results do not drop and cost goes down, or when it gets simpler at the same cost).
