@@ -87,8 +87,8 @@ Before part 1 goes one sentence at most, on where things stand; the questions th
 Say each thing once: a value already written in 2 to 4 is named by its number (`R2`, `Q1`) in 5. Go through the ZOMBIES coverage (for each of Z/O/M/B/E, the matching item, or "not applicable" and why) before showing,
 and report only a letter left without an item although it applies.
 
-**When a diagram is wanted** (`--diagram`, a request for one, or `diagram: on`; `discipline.md` "Activation"), draw the figure of `flow.md` ("In a plan") between 4 and 5, under its own heading.
-Read `flow.md` in the first turn with `--diagram`, otherwise together with the list and the rules. When none is wanted, draw nothing and do not read it.
+**When a diagram is wanted** (`--diagram`, a request for one, or `diagram: on`; `discipline.md` "Activation"), draw the two figures of `figures.md` ("In a plan") between 4 and 5, each under its own heading.
+Read `figures.md` in the first turn with `--diagram`, otherwise together with the list and the rules. When none is wanted, draw nothing and do not read it.
 
 If the call has `--second`, follow `second-opinion.md` "In tdd-plan" before showing it (show the other AI's findings and your answers to them together with the draft).
 

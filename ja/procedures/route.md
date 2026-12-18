@@ -57,14 +57,14 @@
 
 | 入口 | 読む手順 | あわせて読むもの | 実行する手順 |
 |---|---|---|---|
-| `tdd-plan` | `procedures/tdd.md`、`procedures/plan.md`（図が要るなら `procedures/flow.md` も。`discipline.md`「動く条件」） | リスト（無くてよい）、`tdd.rules` の規約 | `procedures/plan.md` |
+| `tdd-plan` | `procedures/tdd.md`、`procedures/plan.md`（図が要るなら `procedures/figures.md` も。`discipline.md`「動く条件」） | リスト（無くてよい）、`tdd.rules` の規約 | `procedures/plan.md` |
 | `tdd-cycle` | `procedures/tdd.md`、`procedures/cycle.md`、`procedures/accept.md`、`procedures/red.md`、`procedures/green.md`、`procedures/refactor.md`、`procedures/commit.md`、`lenses/structure.md` | リスト、`tdd.rules` の規約、`lenses.structure.catalog` | `procedures/cycle.md` |
-| `review` | `procedures/review.md`（対象の指定があれば `procedures/review-more.md` も。図が要るなら `procedures/flow.md` も） | なし | `procedures/review.md` |
+| `review` | `procedures/review.md`（対象の指定があれば `procedures/review-more.md` も。図が要るなら `procedures/figures.md` も） | なし | `procedures/review.md` |
 | `refactor` | `procedures/review.md`、`procedures/review-more.md`、`procedures/refactor-only.md`、`procedures/refactor.md`、`procedures/commit.md`、`lenses/structure.md` | `lenses.structure.catalog`、`tdd.rules` の規約 | `procedures/refactor-only.md` |
 | `retro` | `procedures/retro.md` | なし | `procedures/retro.md` |
 | `lint` | `procedures/lint.md` | `tdd.rules` の規約（または依頼が名指すファイル） | `procedures/lint.md` |
 | `refactor-rules` | `procedures/refactor-rules.md` | `tdd.rules` の規約 | `procedures/refactor-rules.md` |
-| `overview` | `procedures/overview.md` | 対象の指定が無いとき: リスト（無くてもよい）と、`git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` の出力 | `procedures/overview.md` |
+| `overview` | `procedures/overview.md`、`procedures/figures.md` | 対象の指定が無いとき: リスト（無くてもよい）と、`git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` の出力 | `procedures/overview.md` |
 | `init` | `procedures/init.md` | なし | `procedures/init.md` |
 | `update` | `procedures/update.md` | なし | `procedures/update.md` |
 
