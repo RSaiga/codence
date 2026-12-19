@@ -26,6 +26,7 @@ Issue とプルリクエストを歓迎します。日本語でも英語でも�
    bench/tests/ja-sync.sh       # 手順と観点の日本語の訳が、英語とファイル・見出しでそろうか
    bench/codex-stream.py        # Codex の出力を採点が読む形にする（bench の版を Codex で走らせるとき）
    bench/summary.py             # 課題と版ごとに、費用（平均・中央値・最小・最大）と 4 種類のトークン数を並べる
+   bench/tests/evidence.sh      # 確かめたことの記録係が終了コードと出力を残し、ファイルが同じ間だけ実行を数えること
    bench/tests/summary.sh       # 集計が回をまとめ、トークン数を出すこと
    bench/fixtures/              # 外側の段階を確かめる練習用のプロジェクト
    ```

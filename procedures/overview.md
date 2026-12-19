@@ -32,6 +32,7 @@ Two turns, each one batched (`discipline.md` "Batch independent reads and comman
 
 1. In the same turn as reading this procedure: the list (`<root>/.codence/lists/<branch>.md`, a `/` in the branch name becomes `-`), and
    `git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD`. If nothing is ahead of `diff_base`, say so and stop.
+   When `<head>` is the working tree, also `python3 <plugin root>/scripts/evidence.py report --base <diff_base> --lang <language>` in this turn (it runs nothing; it prints what was recorded).
 2. Together: Read each changed file that is not a test (for a long file, `git diff <diff_base>..HEAD -- <file>` instead), and
    grep the changed test files for their test declarations with line numbers (`grep -n`). Do not read the test files: the name and the line are enough. Catch table-driven declarations too (`.each`), whose name sits on the line that closes the table.
    For the before side of the figures, also `git diff --diff-filter=MDR <range> -- <the changed files that are not tests>` in this turn (for a long diff, only the files the change is about).
@@ -58,6 +59,8 @@ Write these sections in this order. Leave out a section that has nothing; never 
    Then, if the diff has any, **data changes**: each table, column, constraint, index or database function, type, view or trigger it adds, alters or drops, one line each with its `file:line`.
 6. **Not done** — the lines of `## Out of scope`.
 7. **Noticed, not verified** — what the code shows that the list does not decide (a response nobody chose, an ordering between checks): three at most, one line each. Say that it was not run. Never mix it into the sections above.
+8. **What was checked** — what `evidence.py report` printed, as it is: never reword, reorder, drop a failure or add a run it does not show. When it says nothing was recorded, keep that line;
+   that absence is what the reviewer needs to know. Leave the section out only when `<head>` is not the working tree.
 
 With no list for the target, write 1, 5 and 7 from the commits and the diff, and say that without a list what was requested and what was decided cannot be told apart.
 In place of 2 and 4, write one section, **Rules read from the code**: each limit or condition the changed code refuses on, as the code shows it, in the same table as 4 (the rule, the line that refuses, the test that guards it).
@@ -72,7 +75,7 @@ Fence the whole description with four backticks, so the figures' own fences insi
 
 ## 3. Report
 
-Before the block, one line: how many scenarios, rules, decisions and questions the description carries, and that tests were not run here (the marks in the list are the record).
+Before the block, one line: how many scenarios, rules, decisions and questions the description carries, and that tests were not run here (8 is the recorder's record; the marks in the list are the rest).
 After the block, write nothing: what needs a decision is already in 3 and 7.
 
 **Never:** write or change a file; commit, push or open a PR; run tests; describe a behaviour, rule or entry point that neither the list nor the code has;

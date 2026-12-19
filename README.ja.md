@@ -118,6 +118,8 @@ codex plugin add codence@codence
 任意の項目のうち、`on_doubt: log` にすると、`tdd-cycle` は人が見ていなくても迷いで止まらない。戻せない操作や自分のものでないプロセスでだけ止まり、ほかは戻せる方を選ぶか保留して進み、判断を記録する。依頼に「朝まで止まらずに回して」と書けば、その回だけそうなる。
 `diagram: on` にすると、`tdd-plan` と `review` が `--diagram` を付けなくても毎回図を描く。依頼に「図なしで」と書けば、その回は描かない。この 2 つと `overview` の図は、`scripts/figure.py` が桁を揃えて描く（`python3` が要る。出力するだけ）。
 
+`tdd-cycle` は、最後の全体実行とチェックを `scripts/evidence.py` を通して走らせる。各コマンドの終了コードと出力の最後の行を、そのときのファイルのハッシュと一緒に `.codence/evidence/<ブランチ>.jsonl` に残す。`overview` はその記録を「確かめたこと」に載せ、ファイルが今も同じ実行だけを数える。レビューする人が読むのは、AI の説明ではなくコマンドの出力になる。`python3` が要る。人の手を離して回すなら、権限の設定で `python3 <plugin root>/scripts/evidence.py` を許可しておく。
+
 **規律の優先順位:** その場のユーザーの指示 → `config.yaml` → プロジェクトのルール → キットの規律。
 
 ### 使う AI
