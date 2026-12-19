@@ -63,7 +63,9 @@ def tree(root):
     with tempfile.TemporaryDirectory() as tmp:
         copy = os.path.join(tmp, "index")
         if index and os.path.exists(os.path.join(root, index)):
-            shutil.copyfile(os.path.join(root, index), copy)
+            # copy2 keeps the index's mtime: git trusts a file's stat only when it is older than the index,
+            # and a fresh mtime would hide an edit made in the same second that kept the size.
+            shutil.copy2(os.path.join(root, index), copy)
         env = dict(os.environ, GIT_INDEX_FILE=copy)
         subprocess.run(["git", "add", "-A", "--", ".", ":(exclude).codence"], cwd=root, env=env, capture_output=True)
         out = subprocess.run(["git", "write-tree"], cwd=root, env=env, capture_output=True, text=True)
