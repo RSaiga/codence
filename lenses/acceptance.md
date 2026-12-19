@@ -39,8 +39,8 @@ In the following cases, judge nothing; write the reason and end with `## LENS ST
 ```
 ### <rule> — holds / broken / cannot verify
 - Where: <file:line>
-- Basis: <why you can say so. 1–2 lines>
-- Breaking input: <only when broken. the input → the actual result / the promised result>
+- Why: <in plain words, why you can say so. one line>
+- What happens: <only when broken. the input → the actual result / the promised result>
 ```
 
 Exactly one last line:

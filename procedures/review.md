@@ -34,7 +34,7 @@ If the invocation names a target (a branch name, a commit range, a pull request 
 
 ## This change
 
-Open the reply with this section: its heading is the first line, and no conclusion or count comes before it. The reader needs to know what is under review first.
+Open the reply with this section, right after the one result line of 4: the reader needs to know what is under review before the findings.
 Leave it out when called from `final-review.md`, when the target is a file or a directory (there is no change to describe), and when zero files are in scope.
 
 - In the same turn as the command in 1, run this too (for a named range or a pull request, that range in place of `<diff_base>..HEAD`):
@@ -68,11 +68,12 @@ If `lenses` includes `acceptance`, follow `review-more.md` "acceptance".
 
 ## 4. Summarize
 
-Write the whole reply in the profile's `language` (for `ja`, Japanese): the opening, the text of every finding and this summary. Only the fixed labels (`Problem:` and the like) and the last line stay in English.
+Write the whole reply in the profile's `language` (for `ja`, Japanese): the opening, the text of every finding and this summary. Only each finding's heading line and the last line stay in English.
+The very first line of the reply, above the opening's heading and above anything else, says how many problems were found (or that none were) and what the user has to decide, if anything (`discipline.md` "Write every report so that someone who knows neither programming nor this project understands it").
 
 After the lenses' findings, write:
 
-- The count per lens and per priority, and each lens's last line
+- One short line: each lens and its count (e.g. "structure 2, security 0"). Every sentence of this summary is short and says one thing.
 - Checks (only when run in 1): one line per result pointing at a changed line, `<file>:<line> <rule> <message>`; for those pointing at other lines, "N on unchanged lines left out".
   Check results do not count toward the `## LENS` total.
 - Which findings "can be fixed without changing behaviour" and which "need a design decision"

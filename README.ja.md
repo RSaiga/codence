@@ -32,9 +32,8 @@ codence は、進め方を plan → red → green → refactor に固定し、�
 
 ```
 ### [SEC-1 authorization] — src/orders/refund.ts:42  (confidence: high)
-- Problem: 返金の処理が、注文を ID だけで読み、呼んだ店のものかを確かめていない。
-- Breaking input: 店 A が店 B の注文の orderId を送る → B の注文が返金される。
-- Proposed fix: ID と呼んだ店の shopId の両方で注文を読み、無ければ「見つからない」を返す。
+- 起きること: 店 A が店 B の注文の番号を送ると、店 B の注文が返金される。
+- 直し方: 注文の番号と、呼んだ店の両方で注文を探す。合わなければ「見つからない」と返す。
 
 ## LENS FINDINGS 1
 ```
@@ -117,6 +116,8 @@ codex plugin add codence@codence
 項目の意味は雛形（[`templates/profile.md`](templates/profile.md)・[`templates/config.yaml`](templates/config.yaml)）にある。
 任意の項目のうち、`on_doubt: log` にすると、`tdd-cycle` は人が見ていなくても迷いで止まらない。戻せない操作や自分のものでないプロセスでだけ止まり、ほかは戻せる方を選ぶか保留して進み、判断を記録する。依頼に「朝まで止まらずに回して」と書けば、その回だけそうなる。
 `diagram: on` にすると、`tdd-plan` と `review` が `--diagram` を付けなくても毎回図を描く。依頼に「図なしで」と書けば、その回は描かない。この 2 つと `overview` の図は、`scripts/figure.py` が桁を揃えて描く（`python3` が要る。出力するだけ）。
+
+`tdd-cycle` は、最後の全体実行とチェックを `scripts/evidence.py` を通して走らせる。各コマンドの終了コードと出力の最後の行を、そのときのファイルのハッシュと一緒に `.codence/evidence/<ブランチ>.jsonl` に残す。`overview` はその記録を「確かめたこと」に載せ、ファイルが今も同じ実行だけを数える。レビューする人が読むのは、AI の説明ではなくコマンドの出力になる。`python3` が要る。人の手を離して回すなら、権限の設定で `python3 <plugin root>/scripts/evidence.py` を許可しておく。
 
 **規律の優先順位:** その場のユーザーの指示 → `config.yaml` → プロジェクトのルール → キットの規律。
 

@@ -32,9 +32,8 @@ A finding from `review` looks like this (an example):
 
 ```
 ### [SEC-1 authorization] — src/orders/refund.ts:42  (confidence: high)
-- Problem: the refund handler loads the order by id without checking it belongs to the caller's shop.
-- Breaking input: shop A posts orderId of shop B's order → B's order is refunded.
-- Proposed fix: load the order with both id and the caller's shopId; return not found otherwise.
+- What happens: shop A can send the number of shop B's order, and B's order gets refunded.
+- Fix: look the order up by its number and the calling shop together; if they do not match, answer "not found".
 
 ## LENS FINDINGS 1
 ```
@@ -117,6 +116,8 @@ Or invoke `update`: with your consent it runs these for every tool installed on 
 Every key is explained in the templates: [`templates/profile.md`](templates/profile.md) and [`templates/config.yaml`](templates/config.yaml).
 Among the optional ones, `on_doubt: log` lets `tdd-cycle` run unattended: it stops only for irreversible or foreign things, and otherwise decides the reversible way or parks the item, logging each decision. A request such as "run it overnight" switches one run.
 `diagram: on` makes `tdd-plan` and `review` draw their diagram on every run, without `--diagram`; "no diagram" in a request leaves it out of that run. The figures of these two and of `overview` are laid out by `scripts/figure.py` (needs `python3`; it only prints).
+
+`tdd-cycle` runs its final full run and checks through `scripts/evidence.py`, which keeps each command's exit code and last lines of output in `.codence/evidence/<branch>.jsonl`, with a hash of the files as they were. `overview` prints that record under "What was checked", counting a run only while the files are still the same, so what a reviewer reads comes from the commands, not from the agent's account. It needs `python3`; allow `python3 <plugin root>/scripts/evidence.py` in your permission settings if you run unattended.
 
 **Precedence:** the user's instruction in the moment, then `config.yaml`, then the project's rules, then the kit.
 

@@ -10,12 +10,19 @@ Never batch them with shell `cat`: they sit outside the project, and the shell s
 To check the surroundings, a search with a few lines of context is usually enough.
 Opening a file can pull in the project's rules scoped to that folder. Never re-read a rule or procedure you have already read.
 
-**Write everything the user reads in the profile's `language`**: the short lines you write between tool calls (what you found, what you do next), every question, and every report, all of their prose (`ja` means Japanese), even though this kit, the lens answers and the tools' output are in English. A line between tool calls is no exception, and an earlier line written in another language is no reason to go on in it. The fixed lines (headings, labels such as `Problem:`, last lines) stay in English exactly as the procedures write them; everything you fill into them and everything around them is in the profile's `language`.
+**Write everything the user reads in the profile's `language`**: the short lines you write between tool calls (what you found, what you do next), every question, and every report, all of their prose (`ja` means Japanese), even though this kit, the lens answers and the tools' output are in English. A line between tool calls is no exception, and an earlier line written in another language is no reason to go on in it. Only the lines other tools read stay in English exactly as the procedures write them: a finding's heading line (`### [SEC-1 <item>] — <file>:<line>  (confidence: high)`), the last `## LENS …` line, and the fixed lines of a report form (such as `Done:`). The labels inside a finding (`What happens:`, `Fix:` and the like) are written in the profile's `language`, as is everything you fill in.
 
 **In report prose, never use a symbol or internal name without saying what it is.** The first time a sentence mentions a scenario `A<n>`,
 a decision `D<n>`, an item mark, or a procedure or file name, add a short note on what it is (e.g. "A2 (the scenario that counts a book
 finished when no date is sent)"). Write the report's fixed forms that a procedure prescribes (lines in a code block, lines such as "Done:")
 in full and unchanged; put explanations in the prose outside them.
+
+**Write every report so that someone who knows neither programming nor this project understands it, and keep it short.**
+- The first line says the result and what the user has to decide, if anything (e.g. "Two problems found. One needs your decision: …"). Details come after, only as much as the user needs to act.
+- One point per sentence, in short sentences and everyday words. When a technical word is needed, say the first time what it does ("an index (a lookup table that makes searching faster)").
+  Prefer everyday words to the kit's own working words (entry, lens, surface, single layer, double loop, the item marks). Use one only when it helps, and then say what it means.
+- Say what happens and what to do first; file names and line numbers come after, as places to look.
+- Cut whatever does not help the reader act: no restating, no list of what went as expected, no background the user did not ask for. Shorter is better when nothing needed is lost.
 
 ## Activation
 
@@ -61,5 +68,6 @@ The prose after the profile's YAML is free-form notes about this project. Read i
 - **If the criteria file is loaded automatically, do not open it yourself.** When `lenses.<lens>.catalog_auto_loaded: true`,
   open one of the changed files first (you will read it anyway, and opening it loads the catalog). Open the catalog only if it is still not in context after that.
 - **Fix the return format.** Write findings with the heading form the lens prescribes, and make the last line `## LENS CLEAN` (no findings) or `## LENS FINDINGS <count>`.
+  Under the heading, at most three lines, each in plain words for someone who does not program: what happens (who sees what go wrong), the fix, and the one more line the lens asks for, if any.
   `acceptance` adds `## LENS UNVERIFIED <count>` and `## LENS STOPPED` (`lenses/acceptance.md`).
 - Write the report in the profile's `language`.

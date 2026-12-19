@@ -78,6 +78,14 @@
 3. **二重ループなら、触った受け入れテストを、データを空にした状態から走らせ直す**（`tdd.stack` の `reset` のあとに起動し直し、`run_default`。終わったら止める）。
    進行中のタグが残っているシナリオは対象にしない。動かしたままのスタックでデータの残りに助けられていた取りこぼしを、ここで拾う。
 
+2 と 3 のコマンド（と `tdd.checks`）は、キットの記録係を通して 1 コマンドずつ走らせる。確かめたことを、この報告ではなくコマンド自身の出力から残すため:
+```
+python3 <plugin root>/scripts/evidence.py run <スイート名かチェック名> --cwd <dir> -- <コマンド。語を引数として並べる>
+```
+`cd <dir> &&` は `--cwd <dir>` にし、環境変数はコマンドの前に `env NAME=value` で入れる。シェルを通さないので `&&`、パイプ、リダイレクトは使わない（出力はそのまま表示され、終了コードもコマンドのものになる）。
+最後の変更のあとに走らせる。報告は、走らせたときとファイルがまったく同じとき（コミットの有無は問わない）だけ数えるので、そのあとに直すと数えられなくなる。
+記録係が走らないとき（`python3` が無い、呼び出しが断られた）は、コマンドを直接走らせ、`Evidence: not recorded (<理由>)` と書く。そのために止まらない。
+
 赤なら、コミットを取り消さず、どの変更が原因かを報告して止まる（直すのは次の red の仕事）。
 
 緑なら、続けて:
@@ -135,6 +143,7 @@
 Done: <n> scenarios, <m> inner items / Left: <n'> scenarios, <m'> inner items (whether the item you stopped on stays [~] or went back to [ ])
 Commits: <hashes and subjects> (with commit: never, the proposed commits)
 Full run: <the full run after leaving the loop, and the acceptance tests from empty data: commands and results>
+Evidence: <`python3 <plugin root>/scripts/evidence.py report --base <base branch> --lang <language>` の出力。表の行をそのまま>
 Docs:     <stale facts fixed and their commit, and those only reported; "no drift" if none>
 Stack:    <stopped | not started>
 Stopped because: <which stop condition; "list ran out" if it ran to the end>

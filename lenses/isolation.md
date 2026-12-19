@@ -45,9 +45,8 @@ Confidence is written high/medium/low.
 
 ```
 ### [ISO-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
-- Problem: <1–2 lines>
-- How it mixes: <required for high. the steps, joined with →>
-- Proposed fix: <concrete>
+- What happens: <in plain words, whose data reaches whom. For high, the steps joined with →>
+- Fix: <concrete, one line>
 ```
 
 The last line is `## LENS CLEAN` or `## LENS FINDINGS <count>` (`discipline.md` "The lens contract").

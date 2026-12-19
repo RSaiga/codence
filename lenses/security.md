@@ -38,9 +38,8 @@ Use the id as the basis of a finding. If the project has items, suspect those fi
 
 ```
 ### [SEC-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
-- Problem: <1–2 lines>
-- Breaking input: <required for high. the input → what happens>
-- Proposed fix: <concrete>
+- What happens: <in plain words, who can do what they should not. For high, the input that breaks it → what happens>
+- Fix: <concrete, one line>
 ```
 
 The last line is `## LENS CLEAN` or `## LENS FINDINGS <count>` (`discipline.md` "The lens contract").

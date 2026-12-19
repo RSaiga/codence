@@ -26,6 +26,7 @@ Issues and pull requests are welcome, in English or Japanese.
    bench/tests/ja-sync.sh       # the Japanese translations under ja/ match the English files and headings
    bench/codex-stream.py        # converts Codex output into the form the grader reads (when running the bench with Codex)
    bench/summary.py             # per task and version: cost (mean, median, min, max) next to the four token counts
+   bench/tests/evidence.sh      # the evidence recorder keeps exit codes and output, and counts a run only while the files are the same
    bench/tests/summary.sh       # the summary groups runs and shows the token counts
    bench/fixtures/              # a practice project for checking the outer-loop stages
    ```
