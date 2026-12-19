@@ -75,8 +75,8 @@ Write each finding in this form (highest priority first):
 
 ```
 ### [<smell name>] — <file>:<line>  (confidence: high/medium/low)
-- Problem: <why that line is that smell. 1–2 lines>
-- Proposed move: <the move's name and the type that will hold the rule. the concrete fix>
+- What happens: <in plain words, what gets harder to change or easier to break, because of that line>
+- Fix: <the concrete fix, and where the rule will live. one line>
 - Basis: <the catalog file, or lenses/structure.md> → "<smell name>"
 ```
 

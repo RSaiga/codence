@@ -12,7 +12,7 @@ Of the conditions in `discipline.md` "Activation", only a missing `profile.md` o
 
 ## 2. Restate
 
-At the top of the first report, write the following three lines in `profile.md`'s `language`. Do not wait for confirmation (if they are wrong, the user stops you).
+At the top of the first report, write the following three lines in `profile.md`'s `language` (when the report starts with a line of its result, as `review`'s does, put them right after that line). Do not wait for confirmation (if they are wrong, the user stops you).
 - Goal: who becomes able to do what, or what they want to know
 - Problem: what is missing now, or what is wrong
 - Expected change: what, when observed, means the work is done

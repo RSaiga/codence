@@ -32,9 +32,8 @@ A finding from `review` looks like this (an example):
 
 ```
 ### [SEC-1 authorization] — src/orders/refund.ts:42  (confidence: high)
-- Problem: the refund handler loads the order by id without checking it belongs to the caller's shop.
-- Breaking input: shop A posts orderId of shop B's order → B's order is refunded.
-- Proposed fix: load the order with both id and the caller's shopId; return not found otherwise.
+- What happens: shop A can send the number of shop B's order, and B's order gets refunded.
+- Fix: look the order up by its number and the calling shop together; if they do not match, answer "not found".
 
 ## LENS FINDINGS 1
 ```
