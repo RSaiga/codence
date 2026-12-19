@@ -1085,3 +1085,11 @@ In a trial that put only the 3 central files in English, before the rule on repo
   - Small changes and plans: 0 of 7 runs had such an error. The large Rust change kept drawing the item query as reading one row, although it reads all rows of the product to rank them and only returns one; two rules did not fix it, and table boxes now give the query's conditions and never a row count. Then 0 of 4 figures had such an error; one overview still listed a question about a difference the code rules out.
   - Without a figure the cost stays as it was ($0.273 against $0.287 for 0.39.0, 3 runs each).
 - Seen, not changed: in the Rust runs the headings Before and After stayed in English. A review of the Rust change sometimes runs the acceptance check in 5 to 6 fresh contexts and sometimes skips it ($1.5 against $4).
+
+## Added (2026-12-18) What was checked, from the commands' own output (0.41.0)
+
+- `scripts/evidence.py run` runs a command, shows its output, passes its exit code through, and appends to `.codence/evidence/<branch>.jsonl` the command, exit code, time, last 40 lines and a hash of the files as they were. `evidence.py report` prints a Markdown section: the runs made on the files exactly as they are now (committed or not), and apart from them the runs made on other files. Paths of this machine are written as `<root>` and `~`.
+  - `tdd-cycle` runs its final full run and checks through it and adds an `Evidence:` line to the report; if it cannot run, it runs the commands directly and says `not recorded`.
+  - `overview` puts the report under "What was checked", as it is. It is the part a pull request's reviewer can rely on: it comes from the commands, not from the agent's account, as GitHub's pull request artifacts recommend for agent-written changes.
+- bench (practice project): the whole double loop, 3 runs each. Both versions passed 3/3; the new one recorded the unit and acceptance runs every time, re-ran them after a fix in the final re-read, and its report matched the record 3/3; cost $1.66 against $1.82. `overview` with a passing, a failing and an out-of-date run: 3/3 copied the section exactly, kept the failure and did not count the out-of-date run.
+  - The first run recorded the working folder as an absolute path with the user's name in it; it is now stored from the top of the tree and masked in the output.

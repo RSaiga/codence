@@ -79,6 +79,14 @@ Whatever the reason (ran through or stopped), do these in order.
 3. **For a double loop, rerun the acceptance tests you touched from empty data** (start the stack again after `tdd.stack`'s `reset`, then `run_default`. Stop it when done).
    Leave out scenarios that still carry the in-progress tag. This catches misses that leftover data in the running stack was covering for.
 
+Run each command of 2 and 3 (and `tdd.checks`) through the kit's recorder, one call per command, so that what was checked is kept from the command's own output and not from this report:
+```
+python3 <plugin root>/scripts/evidence.py run <suite name or check> --cwd <dir> -- <the command, its words as arguments>
+```
+`cd <dir> &&` becomes `--cwd <dir>`; an environment variable goes in as `env NAME=value` before the command. No shell: no `&&`, pipe or redirection (it shows the output and exits with the command's code).
+Run them after the last change. The report counts a run only when the files are exactly as they were when it ran (committed or not), so an edit after it leaves it out.
+If the recorder cannot run (no `python3`, or the call is refused), run the commands directly and write `Evidence: not recorded (<why>)`; never stop for it.
+
 If red, do not undo the commits; report which change causes it and stop (fixing it is the next red's job).
 
 If green, go on:
@@ -136,6 +144,7 @@ For a single layer, leave out the `[A<n>]` lines and list only the item blocks. 
 Done: <n> scenarios, <m> inner items / Left: <n'> scenarios, <m'> inner items (whether the item you stopped on stays [~] or went back to [ ])
 Commits: <hashes and subjects> (with commit: never, the proposed commits)
 Full run: <the full run after leaving the loop, and the acceptance tests from empty data: commands and results>
+Evidence: <the output of `python3 <plugin root>/scripts/evidence.py report --base <base branch> --lang <language>`, its table lines as they are>
 Docs:     <stale facts fixed and their commit, and those only reported; "no drift" if none>
 Stack:    <stopped | not started>
 Stopped because: <which stop condition; "list ran out" if it ran to the end>
