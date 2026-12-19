@@ -43,9 +43,8 @@ security の SEC-2（テナント分離）と concurrency の CON-8（テスト�
 
 ```
 ### [ISO-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
-- Problem: <1–2 lines>
-- How it mixes: <required for high. the steps, joined with →>
-- Proposed fix: <concrete>
+- What happens: <in plain words, whose data reaches whom. For high, the steps joined with →>
+- Fix: <concrete, one line>
 ```
 
 最後の行は `## LENS CLEAN` か `## LENS FINDINGS <count>`（`discipline.md`「観点の約束」）。

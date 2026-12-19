@@ -1093,3 +1093,10 @@ In a trial that put only the 3 central files in English, before the rule on repo
   - `overview` puts the report under "What was checked", as it is. It is the part a pull request's reviewer can rely on: it comes from the commands, not from the agent's account, as GitHub's pull request artifacts recommend for agent-written changes.
 - bench (practice project): the whole double loop, 3 runs each. Both versions passed 3/3; the new one recorded the unit and acceptance runs every time, re-ran them after a fix in the final re-read, and its report matched the record 3/3; cost $1.66 against $1.82. `overview` with a passing, a failing and an out-of-date run: 3/3 copied the section exactly, kept the failure and did not count the out-of-date run.
   - The first run recorded the working folder as an absolute path with the user's name in it; it is now stored from the top of the tree and masked in the output.
+
+## Changed (2026-12-19) Reports in plain words, shorter (0.42.0)
+
+- Every report is written so that someone who knows neither programming nor the project understands it: the first line says the result and what the user has to decide, one point per sentence in everyday words, a technical word explained the first time, the kit's own words only when they help and then explained, and nothing the reader does not need.
+- A finding is at most three lines under its heading: what happens, the fix, and the one line a lens asks for. The labels are in the user's language. The heading line and the last `## LENS` line are unchanged, since other tools read them.
+- `review` puts the one result line above its opening; the per-lens counts are one short line.
+- bench (review with findings, the structure and data model lenses, a plan; 0.41.0 against the new one, 3 runs each): grading 12/12 against 11/12; English labels 58 → 0; replies 7–34% shorter; the first line gave the result 12/12 (the old one 3 of 9 reviews); cost −7% to +5%. The plan's sentences were 0.8 characters longer on average (33.9 in the run before), taken as noise by the user's decision. The plan task's check for the mode's name now also accepts it said in plain words.
