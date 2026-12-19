@@ -91,8 +91,8 @@
 
 ```
 ### [DM-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
-- Problem: <why that line is that item. 1–2 lines>
-- Proposed fix: <concrete. how to split the table, what to declare>
+- What happens: <in plain words, what data goes wrong and when, because of that line>
+- Fix: <concrete, one line. how to split the table, what to declare>
 - Checked: <required for high. the places looked at (the referenced type, the code that UPDATEs)>
 ```
 

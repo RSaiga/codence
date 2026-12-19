@@ -39,8 +39,8 @@
 ```
 ### <rule> — holds / broken / cannot verify
 - Where: <file:line>
-- Basis: <why you can say so. 1–2 lines>
-- Breaking input: <only when broken. the input → the actual result / the promised result>
+- Why: <in plain words, why you can say so. one line>
+- What happens: <only when broken. the input → the actual result / the promised result>
 ```
 
 最後の行は 1 つだけ:

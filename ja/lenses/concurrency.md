@@ -43,9 +43,8 @@
 
 ```
 ### [CON-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
-- Problem: <1–2 lines>
-- How it breaks: <required for high. the steps, joined with →>
-- Proposed fix: <concrete>
+- What happens: <in plain words, what goes wrong when two things happen at once. For high, the steps joined with →>
+- Fix: <concrete, one line>
 ```
 
 最後の行は `## LENS CLEAN` か `## LENS FINDINGS <count>`（`discipline.md`「観点の約束」）。

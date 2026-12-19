@@ -38,9 +38,8 @@
 
 ```
 ### [SEC-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
-- Problem: <1–2 lines>
-- Breaking input: <required for high. the input → what happens>
-- Proposed fix: <concrete>
+- What happens: <in plain words, who can do what they should not. For high, the input that breaks it → what happens>
+- Fix: <concrete, one line>
 ```
 
 最後の行は `## LENS CLEAN` か `## LENS FINDINGS <count>`（`discipline.md`「観点の約束」）。

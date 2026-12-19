@@ -32,9 +32,8 @@ codence は、進め方を plan → red → green → refactor に固定し、�
 
 ```
 ### [SEC-1 authorization] — src/orders/refund.ts:42  (confidence: high)
-- Problem: 返金の処理が、注文を ID だけで読み、呼んだ店のものかを確かめていない。
-- Breaking input: 店 A が店 B の注文の orderId を送る → B の注文が返金される。
-- Proposed fix: ID と呼んだ店の shopId の両方で注文を読み、無ければ「見つからない」を返す。
+- 起きること: 店 A が店 B の注文の番号を送ると、店 B の注文が返金される。
+- 直し方: 注文の番号と、呼んだ店の両方で注文を探す。合わなければ「見つからない」と返す。
 
 ## LENS FINDINGS 1
 ```

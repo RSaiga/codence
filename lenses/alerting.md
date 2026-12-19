@@ -49,9 +49,8 @@ Confidence is written high/medium/low.
 
 ```
 ### [ALR-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
-- Problem: <1–2 lines>
-- Order of noticing: <required for high. the failure → what the user sees → what reaches the provider>
-- Proposed fix: <concrete>
+- What happens: <in plain words, what fails without anyone being told. For high, the failure → what the user sees → what reaches the provider>
+- Fix: <concrete, one line>
 ```
 
 The last line is `## LENS CLEAN` or `## LENS FINDINGS <count>` (`discipline.md` "The lens contract").

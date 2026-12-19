@@ -18,7 +18,7 @@ The logging entry point is `lenses.logging.logger` (if absent, find it in the co
 
 ```
 ### [LOG-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
-- Problem / During an incident (required for high) / Proposed fix
+- What happens (in plain words; for high, what cannot be traced during an incident) / Fix
 ### [LOG-5 Whether to keep it] — <file>:<line>  (question)
 - Event / If not kept / What to ask
 ```

@@ -47,9 +47,8 @@
 
 ```
 ### [ALR-<number> <item>] — <file>:<line>  (confidence: high/medium/low)
-- Problem: <1–2 lines>
-- Order of noticing: <required for high. the failure → what the user sees → what reaches the provider>
-- Proposed fix: <concrete>
+- What happens: <in plain words, what fails without anyone being told. For high, the failure → what the user sees → what reaches the provider>
+- Fix: <concrete, one line>
 ```
 
 最後の行は `## LENS CLEAN` か `## LENS FINDINGS <count>`（`discipline.md`「観点の約束」）。
