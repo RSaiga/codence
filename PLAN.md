@@ -1100,3 +1100,17 @@ In a trial that put only the 3 central files in English, before the rule on repo
 - A finding is at most three lines under its heading: what happens, the fix, and the one line a lens asks for. The labels are in the user's language. The heading line and the last `## LENS` line are unchanged, since other tools read them.
 - `review` puts the one result line above its opening; the per-lens counts are one short line.
 - bench (review with findings, the structure and data model lenses, a plan; 0.41.0 against the new one, 3 runs each): grading 12/12 against 11/12; English labels 58 → 0; replies 7–34% shorter; the first line gave the result 12/12 (the old one 3 of 9 reviews); cost −7% to +5%. The plan's sentences were 0.8 characters longer on average (33.9 in the run before), taken as noise by the user's decision. The plan task's check for the mode's name now also accepts it said in plain words.
+
+## Added (2026-12-21) `pr`: open the branch's pull request, or rewrite its body (0.43.0)
+
+- Motivation: `overview` prints a description to paste, and opening the pull request was left to the user. The body put the reviewer's part (what was decided along the way, the open questions) in the middle of a long text.
+- What it does: `/codence:pr` (also routed from `go` for "make the PR") writes the body, pushes the branch only if the remote lacks its commits, and runs `gh pr create`, or `gh pr edit` on the one already open (its title, reviewers, labels and draft state are left alone).
+  It never commits, merges, rebases, pulls or force-pushes, runs no tests and writes no file in the project. `--base <branch>` for a pull request on top of another, `--draft` for a draft.
+  - The body, in this order: a summary (what changes, and how many items the reviewer should look at; `Closes #n` only for an issue the list or a commit names; "merge #n first" when the base has an open pull request);
+    what it does; please look at (each decision with its reason, each open question with its answer, what was noticed in the code and not checked); tests (what `evidence.py` recorded, as printed); deploy notes (only what the diff shows); and the rest of `overview` folded.
+  - A repository's pull request template keeps its headings; the sections go under the heading that asks for them.
+- bench (practice project, the tags branch with its list, origin a local bare repository, `gh` a stand-in that logs): no pull request 3/3 (created against main, pushed with `-u`), one already open 2/2 (`gh pr edit` only), on top of another 2/2 (`--base prep`, "merge #5 first" in the summary).
+  In every run HEAD and the working tree were unchanged, no commit or force push, all 8 decisions, 6 questions and the noticed points in "please look at", no `Closes`.
+  Two errors found on the way and fixed: an unasked `--draft` (the skill's "pass --base and --draft" read as given), and headings translated differently each run (now fixed for `ja`).
+- Cost: 479k tokens a run against 277k for `overview` on the same branch (+73%; $0.66 against $0.45, +46%), over the +25% criterion. Reduced twice from 592k: the gathering back to one command (`git status -sb` instead of `@{upstream}`, which permissions refused), and the body written once, not drafted first and not read back.
+  What is left is the three round trips `overview` does not make (write the body to a file, push and open, report). Adopted by the user's decision.

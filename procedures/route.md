@@ -30,6 +30,7 @@ Check the rows from the top and choose the entry of the first row that matches. 
 | A request for a retrospective or a record (keep a record of what happened, check whether a countermeasure worked) | `retro` |
 | A request to turn written rules into lint rules (which rules a machine can check, make the conventions a lint) | `lint` |
 | A request to review the project's rules (make them lighter, find stale, duplicate or conflicting rules, cut what the agent reads every time) | `refactor-rules` |
+| A request to open or update this branch's pull request (make the PR, push and open it, rewrite its description) | `pr` |
 | A request to describe what was built (what this branch does, a PR description, an overview for a reviewer), writing no code | `overview` |
 | A request for a review (look at the working change, a branch, a commit range, a PR URL, or files) | `review` |
 | A request to tidy up without changing behaviour (refactor, reduce duplication, fix names or where things live) | `refactor` |
@@ -66,6 +67,7 @@ For an entry not in the table (a single TDD stage), read `skills/<entry>/SKILL.m
 | `lint` | `procedures/lint.md` | the rules in `tdd.rules` (or the files the request names) | `procedures/lint.md` |
 | `refactor-rules` | `procedures/refactor-rules.md` | the rules in `tdd.rules` | `procedures/refactor-rules.md` |
 | `overview` | `procedures/overview.md`, `procedures/figures.md` | with no target named: the list (may be absent), and the output of `git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` | `procedures/overview.md` |
+| `pr` | `procedures/pr.md`, `procedures/overview.md`, `procedures/figures.md` | the list (may be absent), and the output of `git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` | `procedures/pr.md` |
 | `init` | `procedures/init.md` | nothing | `procedures/init.md` |
 | `update` | `procedures/update.md` | nothing | `procedures/update.md` |
 
