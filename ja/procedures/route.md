@@ -29,6 +29,7 @@
 | 振り返り・記録の依頼（何が起きたかを残す、対策が効いたか確かめる） | `retro` |
 | 書いてある決まりを lint にする依頼（どの決まりを機械で確かめられるか、規約を lint にしたい） | `lint` |
 | プロジェクトの規約を見直す依頼（軽くする、古い・重複した・食い違う規則を探す、毎回読む分を削る） | `refactor-rules` |
+| このブランチの PR を作る・直す依頼（PR を作って、push して出して、説明を書き直して） | `pr` |
 | 作ったものを説明してほしいという依頼（このブランチが何をするか、PR の説明、レビューする人向けの全体像）で、コードは書かない | `overview` |
 | レビューの依頼（作業中の差分・ブランチ・コミットの範囲・PR の URL・ファイルを見てほしい） | `review` |
 | 振る舞いを変えない整理の依頼（リファクタ、重複を減らす、名前や置き場所を直す） | `refactor` |
@@ -65,6 +66,7 @@
 | `lint` | `procedures/lint.md` | `tdd.rules` の規約（または依頼が名指すファイル） | `procedures/lint.md` |
 | `refactor-rules` | `procedures/refactor-rules.md` | `tdd.rules` の規約 | `procedures/refactor-rules.md` |
 | `overview` | `procedures/overview.md`、`procedures/figures.md` | 対象の指定が無いとき: リスト（無くてもよい）と、`git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` の出力 | `procedures/overview.md` |
+| `pr` | `procedures/pr.md`、`procedures/overview.md`、`procedures/figures.md` | リスト（無くてもよい）と、`git log --oneline <diff_base>..HEAD; git diff --stat <diff_base>..HEAD` の出力 | `procedures/pr.md` |
 | `init` | `procedures/init.md` | なし | `procedures/init.md` |
 | `update` | `procedures/update.md` | なし | `procedures/update.md` |
 
