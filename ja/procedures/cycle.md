@@ -95,6 +95,8 @@ python3 <plugin root>/scripts/evidence.py run <スイート名かチェック名
    - 文書の規範（〜する・〜しない）とコードが食い違うものは、文書が古いのではなくコードの側の問題。書き換えずに報告する。
 5. **観点で読み直して直す。** `final-review.md` を読み、そのとおりに行う（ブランチの変更の全体を、新しい文脈で、`acceptance` を除くすべての観点で読み、
    指摘を確信度に関わらず直すか退ける。直すものが無くなるまで、3 周まで）。止まった理由が「list ran out」ときだけ行う。
+   これは別の依頼ではなく、この実行の一部。観点の読み手を自分で起動し、ユーザーのコマンドは要らない（`/codence:review` は別の入口）。
+   **これを終えるまで報告を書かない。** リストが尽きたのにこれをせずに報告した実行は、終わっていない。
 
 ## lint にできる候補
 
@@ -148,7 +150,8 @@ Docs:     <stale facts fixed and their commit, and those only reported; "no drif
 Stack:    <stopped | not started>
 Stopped because: <which stop condition; "list ran out" if it ran to the end>
 ```
-観点で読み直した回は、`final-review.md` の「Re-read:」「Dismissed:」「Proposed:」の行を足す。
+`final-review.md` の「Re-read:」「Dismissed:」「Proposed:」の行を足す。読み直しをしなかった回は `Re-read: not run (<止まった理由>)` と書く。
+**地の文でも**、ブランチ全体を観点で読み直したか、何周したか、指摘をいくつ直したかを 1 文で書く。しなかったときは、その理由を書く（行が読み飛ばされても、地の文は読まれる）。
 `on_doubt` が `log` の回は、`unattended.md` の「Decisions:」の行を足す。
 lint にできる候補があるときだけ、最後に足す（無ければ何も書かない）:
 ```

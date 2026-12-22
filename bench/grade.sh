@@ -22,6 +22,7 @@
 #                                      the answer claims
 #   opened-before <path-re> <paths-re> a matching file was read before the first write to paths-re
 #   subagent-must <regex>              what some started subagent returned must match (not the final answer)
+#   agent <type-re>                    some subagent call names a matching subagent_type
 #   tdd-order <src-re> <test-cmd-re>   red before green, read from the stream: a test command
 #                                      (a Bash call matching test-cmd-re) fails before the first
 #                                      edit of a matching source file, and one passes after the last
@@ -81,7 +82,7 @@ heading, expected, must, max_findings = None, [], [], None
 plugin_loaded, no_skill, no_read, tdd_order = [], [], [], []
 outer_red, outer_close, no_write_before = [], [], []
 opened, opened_before, ran = [], [], []
-subagent_must = []
+subagent_must, agent_types = [], []
 for line in open(expect):
     key, _, value = line.strip().partition(" ")
     if key == "finding-heading":
@@ -99,6 +100,8 @@ for line in open(expect):
         no_skill.append(value)
     elif key == "subagent-must":
         subagent_must.append(value)
+    elif key == "agent":
+        agent_types.append(value)
     elif key == "no-read":
         no_read.append(value)
     elif key == "opened":
@@ -130,6 +133,8 @@ skills_called = [str((c.get("input") or {}).get("skill") or (c.get("input") or {
 reads = [str((c.get("input") or {}).get("file_path") or "") for c in calls if c.get("name") == "Read"]
 missed += [f"skill {s_} called" for p in no_skill for s_ in skills_called if re.search(p, s_)]
 missed += [f"read {r}" for p in no_read for r in reads if re.search(p, r)]
+started = [str((c.get("input") or {}).get("subagent_type") or "") for c in calls if c.get("name") in ("Agent", "Task")]
+missed += [f"no {t} agent started" for t in agent_types if not any(re.search(t, x) for x in started)]
 # A fresh context is a subagent call, or an external runner started from the shell (runner: command).
 sub_text = "\n".join(results.get(c.get("id"), "") for c in calls if c.get("name") in ("Agent", "Task")
                      or (c.get("name") == "Bash" and re.search(r"\bcodex\s+exec\b", str((c.get("input") or {}).get("command") or ""))))
