@@ -96,6 +96,8 @@ If green, go on:
    - Where a document's norm (do this / never do that) disagrees with the code, the document is not stale; the problem is on the code's side. Report it without rewriting.
 5. **Re-read through the lenses and fix.** Read `final-review.md` and do as it says (read the whole of the branch's changes in a fresh context with every lens except `acceptance`,
    and fix or dismiss every finding whatever its confidence, until nothing is left to fix, up to three rounds). Do this only when the reason you stopped is "list ran out".
+   It is part of this run, not a separate request: it starts the lens runners itself and needs no command from the user (`/codence:review` is another entry).
+   **Never write the report before it is done.** A run whose list ran out and that reports without it is unfinished.
 
 ## Lint candidates
 
@@ -149,7 +151,8 @@ Docs:     <stale facts fixed and their commit, and those only reported; "no drif
 Stack:    <stopped | not started>
 Stopped because: <which stop condition; "list ran out" if it ran to the end>
 ```
-In a run with the lens re-read, add `final-review.md`'s "Re-read:", "Dismissed:" and "Proposed:" lines.
+Add `final-review.md`'s "Re-read:", "Dismissed:" and "Proposed:" lines; when the re-read did not run, write `Re-read: not run (<the reason you stopped>)`.
+**In the prose as well, say in one sentence** whether the whole branch was re-read through the lenses, in how many rounds, and how many findings were fixed; if it was not, say why (the prose is read even where the lines are skipped).
 In a run where `on_doubt` is `log`, add `unattended.md`'s "Decisions:" line.
 Only when there are lint candidates, add them at the end (if none, write nothing):
 ```
